@@ -13,10 +13,10 @@ import { valuesOf } from './soundboard-filter';
     @if (sound(); as s) {
       <div class="page">
         <div class="page-header">
-          <button class="icon-btn" type="button" title="Back to the board" (click)="cancel()"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back to the board" (click)="back()"><span class="icon">arrow_back</span></button>
           <h1>{{ name() }}</h1>
           <div class="actions">
-            <button class="btn" type="button" (click)="cancel()">Cancel</button>
+            <button class="btn" type="button" (click)="back()">Cancel</button>
             <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
           </div>
         </div>
@@ -294,11 +294,7 @@ export class SoundDetailPage {
     this.back();
   }
 
-  protected cancel(): void {
-    this.back();
-  }
-
-  private back(): void {
+  protected back(): void {
     void this.router.navigate(['/soundboards', this.id()]);
   }
 }

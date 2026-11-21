@@ -63,7 +63,7 @@ function restartElectron() {
 
 const watcher = run(process.execPath, ['scripts/build-electron.mjs', '--watch']);
 watcher.stdout.on('data', (d) => { if (electron && /rebuilt/.test(String(d))) restartElectron(); });
-run(process.execPath, ['scripts/ng.cjs', 'serve', '--port', PORT]);
+run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', PORT]);
 
 const deadline = Date.now() + 180_000;
 while (!(await up())) {

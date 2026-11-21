@@ -70,7 +70,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 <span class="title">{{ name(e.path) }}</span>
                 <span class="folder">{{ folder(e.path) }}</span>
                 @if (player.isMissing(e.path)) {
-                  <span class="chip miss" style="--c: var(--neon-red)">missing</span>
+                  <span class="chip" style="--c: var(--neon-red)">missing</span>
                 }
                 <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)"><span class="icon">close</span></button>
               </div>

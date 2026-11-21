@@ -25,7 +25,7 @@ export function matchesSearch(item: Item, query: string): boolean {
 }
 
 /** OR within a category, AND across categories. Empty selections are ignored. */
-export function matchesFilters(item: Item, categories: readonly Category[], filters: Filters): boolean {
+function matchesFilters(item: Item, categories: readonly Category[], filters: Filters): boolean {
   return categories.every((c) => {
     const f = filters[c.id];
     const vals = valuesOf(item.values[c.id]);

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotifyService } from './core/notify';
 import { BrowserHost } from './browser/browser-host';
 import { BrowserTabs } from './browser/browser-tabs';
@@ -16,7 +16,6 @@ import { PlayerBar } from './player/player-bar';
 export class App {
   protected readonly tabs = inject(BrowserTabs);
   protected readonly notify = inject(NotifyService);
-  protected readonly router = inject(Router);
   protected readonly nav = [
     { path: '/library', label: 'Library', icon: 'library_music' },
     { path: '/playlists', label: 'Playlists', icon: 'queue_music' },

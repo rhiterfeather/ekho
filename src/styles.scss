@@ -16,7 +16,6 @@
   --neon-lime: #a6ff3d; // playing / connected
   --neon-amber: #ffb02e;
   --neon-red: #ff4d6d; // danger / missing
-  --neon-violet: #9d7bff;
 
   --radius: 10px;
   --font: 'Segoe UI Variable', system-ui, sans-serif;
@@ -73,11 +72,6 @@ a {
 .mono {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-}
-
-// Glow helper: .glow (cyan) or .glow.lime etc. via --glow-c
-.glow {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--glow-c, var(--neon-cyan)) 50%, transparent);
 }
 
 // Scrollbars

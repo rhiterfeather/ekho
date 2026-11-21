@@ -4,7 +4,7 @@ import { BrowserTabs } from '../browser/browser-tabs';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import { PlaylistPlayer } from './playlist-player';
 
-export function formatTime(s: number): string {
+function formatTime(s: number): string {
   const t = Math.max(0, Math.floor(Number.isFinite(s) ? s : 0));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }

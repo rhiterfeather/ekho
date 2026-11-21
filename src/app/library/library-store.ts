@@ -4,7 +4,7 @@ import { DataStore } from '../core/data-store';
 import { echo, ipcErrorMessage } from '../core/echo';
 import { NotifyService } from '../core/notify';
 import { reconcile } from './library-reconcile';
-import { buildTree, visibleRows } from './library-tree';
+import { buildTree } from './library-tree';
 
 interface Move {
   from: string;
@@ -23,7 +23,6 @@ export class LibraryStore {
   readonly tree = computed(() => buildTree(this.scan() ?? { root: '', folders: [], files: [] }));
   /** Folders that are open in the page; kept while the app runs. */
   readonly expanded = signal<ReadonlySet<string>>(new Set());
-  readonly rows = computed(() => visibleRows(this.tree().root, this.expanded()));
 
   /** Track path -> names of the playlists / soundboards that hold it; one pass per data change. */
   readonly membership = computed(() => {

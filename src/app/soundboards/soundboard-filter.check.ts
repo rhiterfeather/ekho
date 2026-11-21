@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, valuesOf } from './soundboard-filter.ts';
+import type { Category } from '../../../shared/data.ts';
+import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, valuesOf, type Item } from './soundboard-filter.ts';
 
-const cats = [
+const cats: Category[] = [
   { id: 'mood', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
   { id: 'type', name: 'Type', kind: 'select', options: ['Loop', 'One-shot'], color: '#fff' },
   { id: 'note', name: 'Note', kind: 'text', options: [], color: '#fff' },
-] as const;
-const items = [
+];
+const items: Item[] = [
   { name: 'Rain', values: { mood: ['Calm'], type: 'Loop', note: 'soft drizzle' } },
   { name: 'Drums', values: { mood: ['Tense', 'Epic'], type: 'Loop' } },
   { name: 'Door Creak', values: { mood: [], type: 'One-shot', note: '' } },
@@ -38,10 +39,10 @@ assert.deepEqual(f('', { note: '' }), names(items));
 // search + filter combine
 assert.deepEqual(f('drum', { type: ['Loop'] }), ['Drums']);
 // counts
-const c = countValues(items, cats[0] as never);
+const c = countValues(items, cats[0]);
 assert.deepEqual(c.values, [{ value: 'Calm', count: 1 }, { value: 'Tense', count: 1 }, { value: 'Epic', count: 1 }]);
 assert.equal(c.empty, 2);
-assert.deepEqual(countValues([{ name: 'x', values: { type: 'Zed' } }], cats[1] as never).values, [{ value: 'Zed', count: 1 }]);
-assert.ok(isUsed(items, cats[2] as never) && !isUsed([items[3]], cats[0] as never));
+assert.deepEqual(countValues([{ name: 'x', values: { type: 'Zed' } }], cats[1]).values, [{ value: 'Zed', count: 1 }]);
+assert.ok(isUsed(items, cats[2]) && !isUsed([items[3]], cats[0]));
 assert.equal(activeFilterCount({ mood: ['a', 'b'], note: ' ', type: [] }), 2);
 console.log('soundboard-filter ok');

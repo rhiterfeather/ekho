@@ -56,7 +56,7 @@ function wav(file, freq, seconds) {
 if (flag('--fresh')) fs.rmSync(base, { recursive: true, force: true });
 
 if (!flag('--no-build')) {
-  run(process.execPath, ['scripts/ng.cjs', 'build', '--configuration', 'development', '--output-path', renderer], { CI: '1' });
+  run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'build', '--configuration', 'development', '--output-path', renderer], { CI: '1' });
   run(process.execPath, ['scripts/build-electron.mjs', '--outdir', electronOut]);
 }
 
