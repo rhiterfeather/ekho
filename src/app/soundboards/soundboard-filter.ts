@@ -21,8 +21,7 @@ const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.t
 
 export function matchesSearch(item: Item, query: string): boolean {
   const q = query.trim();
-  if (!q) return true;
-  return has(item.name, q) || Object.values(item.values).some((v) => valuesOf(v).some((s) => has(s, q)));
+  return !q || has(item.name, q); // names only; everything else is a filter
 }
 
 /** OR within a category, AND across categories. Empty selections are ignored. */

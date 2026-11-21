@@ -27,22 +27,23 @@ interface Row {
   template: `
     @if (board(); as b) {
       <div class="page">
-        <div class="page-header">
+        <div class="head">
           <button class="icon-btn" type="button" title="All soundboards" routerLink="/soundboards"><span class="icon">arrow_back</span></button>
-          <h1>{{ b.name }}</h1>
-          <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
-          <div class="actions">
-            <span class="icon dim">volume_up</span>
-            <input class="slider vol" type="range" min="0" max="1" step="0.01" title="Board volume" [value]="b.volume" [style.--p.%]="b.volume * 100" (input)="setBoardVolume(num($event))" />
-            <span class="mono pct">{{ (b.volume * 100).toFixed(0) }}%</span>
-          </div>
+          <h1>
+            {{ b.name }}
+            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
+          </h1>
+          <span class="sub">{{ b.sounds.length }} {{ b.sounds.length === 1 ? 'sound' : 'sounds' }}</span>
         </div>
-        <div class="toolbar">
-          <button class="btn primary" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
-          <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
+        <div class="toolbar controls-row">
+          <span class="icon vol-icon">{{ b.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
+          <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" (input)="setBoardVolume(num($event))" />
           <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset track volumes</button>
+          <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
           <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
-          <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete board</button>
+          <span class="spacer"></span>
+          <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
+          <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
         </div>
 
         @if (rows().length === 0) {
@@ -54,7 +55,7 @@ interface Row {
         } @else {
           <div class="searchbar">
             <span class="icon dim">search</span>
-            <input class="input search" type="search" placeholder="Search names and category values" [value]="search()" (input)="search.set(text($event))" />
+            <input class="input search" type="search" placeholder="Search sounds" [value]="search()" (input)="search.set(text($event))" />
             @if (usedCats().length) {
               <button class="btn" type="button" [class.on]="filterOpen()" (click)="filterOpen.set(!filterOpen())">
                 <span class="icon">filter_list</span>Filters
@@ -173,12 +174,33 @@ interface Row {
     .dim {
       color: var(--text-dim);
     }
-    .vol {
-      width: 160px;
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 22px;
+        font-weight: 600;
+      }
     }
-    .pct {
-      width: 40px;
+    .sub {
       color: var(--text-dim);
+    }
+    .spacer {
+      flex: 1;
+    }
+    .vol {
+      width: 120px;
+    }
+    .vol-icon {
+      color: var(--text-dim);
+    }
+    .controls-row {
+      margin-bottom: 16px;
     }
     .toolbar,
     .searchbar,
@@ -486,7 +508,7 @@ export class SoundboardPage {
     void this.router.navigate(['/library'], { queryParams: { addTo: 'soundboard:' + this.id() } });
   }
   protected manageCategories(): void {
-    void this.router.navigate(['/categories']);
+    void this.router.navigate(['/categories'], { queryParams: { board: this.id() } });
   }
   protected edit(soundId: string): void {
     void this.router.navigate(['/soundboards', this.id(), 'sounds', soundId]);

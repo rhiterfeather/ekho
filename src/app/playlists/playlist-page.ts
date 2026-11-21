@@ -4,15 +4,17 @@ import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
+import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 
 @Component({
   selector: 'echo-playlist-page',
-  imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle],
+  imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars],
   template: `
     <div class="page">
       @if (playlist(); as p) {
         <div class="head">
+          <button class="icon-btn" type="button" title="All playlists" routerLink="/playlists"><span class="icon">arrow_back</span></button>
           <h1>
             {{ p.name }}
             <button class="icon-btn" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
@@ -60,7 +62,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 <span class="grip" cdkDragHandle><span class="icon">drag_indicator</span></span>
                 <span class="pos mono">
                   @if (current() && player.entryId() === e.id) {
-                    <span class="icon filled eq">equalizer</span>
+                    <echo-eq-bars class="eq" [playing]="player.playing()" />
                   } @else {
                     {{ i + 1 }}
                   }
@@ -93,7 +95,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
   styles: `
     .head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 12px;
       margin-bottom: 14px;
       h1 {
@@ -165,7 +167,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
     }
     .eq {
       color: var(--neon-cyan);
-      vertical-align: middle;
+      font-size: 16px;
     }
     .title {
       flex: 1;

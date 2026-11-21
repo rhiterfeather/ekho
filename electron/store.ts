@@ -8,7 +8,7 @@ import { getLibraryRoot } from './settings.ts';
 const dataFile = (root: string) => path.join(root, '.echo', 'library.json');
 
 function readData(file: string): EchoData {
-  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); // editors may add a BOM
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
   // Fill anything missing so the renderer can rely on the shape.
   return { ...emptyData(), ...raw };

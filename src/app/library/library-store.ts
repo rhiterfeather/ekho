@@ -25,6 +25,22 @@ export class LibraryStore {
   readonly expanded = signal<ReadonlySet<string>>(new Set());
   readonly rows = computed(() => visibleRows(this.tree().root, this.expanded()));
 
+  /** Track path -> names of the playlists / soundboards that hold it; one pass per data change. */
+  readonly membership = computed(() => {
+    const out = new Map<string, { playlists: string[]; boards: string[] }>();
+    const seen = new Set<string>(); // path + container id: a playlist holding a track twice counts once
+    const add = (path: string, key: 'playlists' | 'boards', id: string, name: string) => {
+      if (seen.has(`${path}\n${id}`)) return;
+      seen.add(`${path}\n${id}`);
+      const m = out.get(path) ?? out.set(path, { playlists: [], boards: [] }).get(path)!;
+      m[key].push(name);
+    };
+    const d = this.data.data();
+    for (const p of d.playlists) for (const e of p.entries) add(e.path, 'playlists', p.id, p.name);
+    for (const b of d.soundboards) for (const s of b.sounds) add(s.path, 'boards', b.id, b.name);
+    return out;
+  });
+
   private started = false;
   private awaitingScan = false;
   private fetchSeq = 0;

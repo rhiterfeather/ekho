@@ -8,7 +8,8 @@ import { DialogService } from '../core/dialogs';
 import { NotifyService } from '../core/notify';
 import { AddToDialog } from './add-to-dialog';
 import { LibraryStore } from './library-store';
-import type { TreeNode } from './library-tree';
+import { pickDiff, pickSummary } from './library-pick';
+import { visibleRows, type TreeNode } from './library-tree';
 
 type Kind = 'playlist' | 'soundboard';
 const dirOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0));
@@ -23,9 +24,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         <div class="banner">
           <span class="icon">{{ t.kind === 'playlist' ? 'queue_music' : 'grid_view' }}</span>
           <span class="what">Adding to {{ t.kind }} <b>{{ t.name }}</b></span>
-          <span class="count">{{ checked().size }} selected</span>
+          <span class="count">+{{ diff().add.length }} −{{ diff().remove.length }}</span>
           <button class="btn" type="button" (click)="leave()">Cancel</button>
-          <button class="btn primary" type="button" [disabled]="!checked().size" (click)="save()">Save</button>
+          <button class="btn primary" type="button" [disabled]="!diff().add.length && !diff().remove.length" (click)="save()">Save</button>
         </div>
       } @else if (addTo()) {
         <div class="empty-state">
@@ -36,17 +37,40 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       }
 
       <div class="page-header">
-        <h1>Library</h1>
-        @if (lib.scan(); as scan) {
+        @if (cwd()) {
+          <button class="icon-btn" type="button" title="Back" (click)="go(dirOf(cwd()))"><span class="icon">arrow_back</span></button>
+        }
+        <h1>{{ cwd() ? lib.tree().nodes.get(cwd())?.name : 'Library' }}</h1>
+        @if (!cwd() && lib.scan(); as scan) {
           <span class="root mono" [title]="scan.root">{{ scan.root }}</span>
         }
         @if (!addTo()) {
           <div class="actions">
             <button class="btn" type="button" (click)="newFolder(headerParent())"><span class="icon">create_new_folder</span>New folder</button>
-            <button class="btn" type="button" (click)="lib.open('')"><span class="icon">folder_open</span>Open folder</button>
+            <button class="btn" type="button" (click)="lib.open(cwd())"><span class="icon">folder_open</span>Open in Explorer</button>
           </div>
         }
       </div>
+      @if (cwd()) {
+        <nav class="crumbs">
+          @for (c of crumbs(); track c.path; let last = $last) {
+            @if (last) {
+              <span class="here">{{ c.name }}</span>
+            } @else {
+              <button
+                type="button"
+                class="crumb"
+                [class.drop]="crumbDrop() === c.path"
+                (click)="go(c.path)"
+                (dragover)="onCrumbOver($event, c.path)"
+                (dragleave)="crumbDrop.set(null)"
+                (drop)="onCrumbDrop($event, c.path)"
+              >{{ c.name }}</button>
+              <span class="icon sep">chevron_right</span>
+            }
+          }
+        </nav>
+      }
 
       @if (!lib.scan()) {
         <div class="empty-state"><span class="icon">hourglass_top</span>Scanning the library…</div>
@@ -56,13 +80,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
             <span class="icon">library_music</span>
             <p>Echo lists the audio files in your library folder.</p>
             <p>Put some mp3, wav, ogg, flac or m4a files in it (folders are fine), and they show up here.</p>
-            <button class="btn" type="button" (click)="lib.open('')"><span class="icon">folder_open</span>Open folder</button>
+            <button class="btn" type="button" (click)="lib.open('')"><span class="icon">folder_open</span>Open in Explorer</button>
           </div>
         }
         <div
           class="tree"
           tabindex="0"
-          [class.drop-root]="dropTarget() === ''"
+          [class.drop-root]="dropTarget() === cwd()"
           [cdkContextMenuTriggerFor]="menu"
           [cdkContextMenuDisabled]="!!addTo()"
           (click)="onClick($event)"
@@ -75,14 +99,13 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
           (drop)="onDrop($event)"
           (dragend)="endDrag()"
         >
-          @for (n of lib.rows(); track n.path) {
+          @for (n of rows(); track n.path) {
             <div
               class="row"
               [attr.data-path]="n.path"
-              [style.padding-left.px]="8 + n.depth * 20"
+              [style.padding-left.px]="8 + (n.depth - base()) * 20"
               [class.sel]="selected().has(n.path)"
               [class.drop]="dropTarget() === n.path"
-              [class.off]="isOff(n)"
               [attr.draggable]="addTo() ? null : 'true'"
             >
               @if (n.isFolder) {
@@ -100,12 +123,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
               } @else {
                 <span class="ext">{{ n.ext }}</span>
               }
-              @if (note(n); as text) {
-                <span class="chip note">{{ text }}</span>
+              @if (!n.isFolder && lib.membership().get(n.path); as m) {
+                <span class="member">
+                  @if (m.playlists.length) {
+                    <span [title]="m.playlists.join('\n')"><span class="icon">queue_music</span>{{ m.playlists.length }}</span>
+                  }
+                  @if (m.boards.length) {
+                    <span [title]="m.boards.join('\n')"><span class="icon">grid_view</span>{{ m.boards.length }}</span>
+                  }
+                </span>
               }
             </div>
           }
-          <div class="tail"></div>
+          @if (cwd() && !rows().length) {
+            <div class="hint">This folder has no audio files.</div>
+          }
         </div>
       }
     </div>
@@ -182,8 +214,42 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
     .page-header .actions {
       margin-left: auto;
     }
+    .crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      margin: -8px 0 12px;
+      color: var(--text-dim);
+      .crumb {
+        padding: 2px 6px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: none;
+        color: var(--text-dim);
+        cursor: pointer;
+        &:hover {
+          color: var(--text);
+        }
+        &.drop {
+          border-color: var(--neon-cyan);
+          box-shadow: var(--glow);
+        }
+      }
+      .here {
+        padding: 2px 6px;
+        color: var(--text);
+      }
+      .sep {
+        font-size: 16px;
+        color: var(--text-faint);
+      }
+    }
+    .hint {
+      padding: 14px;
+      color: var(--text-faint);
+    }
     .tree {
-      min-height: 280px;
       padding: 6px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -193,9 +259,6 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         border-color: var(--neon-cyan);
         box-shadow: var(--glow);
       }
-    }
-    .tail {
-      height: 120px;
     }
     .row {
       display: flex;
@@ -219,9 +282,6 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         background: color-mix(in srgb, var(--neon-cyan) 22%, var(--bg-2));
         border-color: var(--neon-cyan);
         box-shadow: var(--glow);
-      }
-      &.off {
-        opacity: 0.5;
       }
       .chev {
         color: var(--text-dim);
@@ -257,9 +317,21 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
-      .note {
-        --c: var(--neon-violet);
+      .member {
+        display: flex;
+        gap: 10px;
         margin-left: auto;
+        color: var(--text-dim);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        > span {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+        }
+        .icon {
+          font-size: 16px;
+        }
       }
     }
   `,
@@ -267,6 +339,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export class LibraryPage {
   /** Query param `addTo=playlist:<id>` or `soundboard:<id>` (add mode). */
   readonly addTo = input<string>();
+  /** Query param `dir`: the folder being shown (library-relative; absent = root). */
+  readonly dir = input<string>();
+  protected readonly dirOf = dirOf;
 
   protected readonly lib = inject(LibraryStore);
   private readonly data = inject(DataStore);
@@ -278,6 +353,26 @@ export class LibraryPage {
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly checked = signal<ReadonlySet<string>>(new Set());
   protected readonly dropTarget = signal<string | null>(null);
+  protected readonly crumbDrop = signal<string | null>(null);
+
+  /** The folder shown: `dir`, or its nearest existing ancestor ('' = root). */
+  protected readonly cwd = computed(() => {
+    const nodes = this.lib.tree().nodes;
+    let d = this.lib.scan() ? this.dir() ?? '' : '';
+    while (d && !nodes.get(d)?.isFolder) d = dirOf(d);
+    return d;
+  });
+  protected readonly base = computed(() => this.lib.tree().nodes.get(this.cwd())?.depth ?? -1);
+  protected readonly rows = computed(() => {
+    const n = this.lib.tree().nodes.get(this.cwd());
+    return n ? visibleRows(n, this.lib.expanded()) : [];
+  });
+  protected readonly crumbs = computed(() => {
+    const out = [{ path: '', name: 'Library' }];
+    let p = '';
+    for (const part of this.cwd().split('/').filter(Boolean)) out.push({ path: (p = p ? `${p}/${part}` : part), name: part });
+    return out;
+  });
   /** Row that was right-clicked (null = empty area). */
   private readonly ctx = signal<string | null>(null);
   private anchor: string | null = null;
@@ -298,20 +393,22 @@ export class LibraryPage {
     return b ? { kind: 'soundboard' as Kind, id, name: b.name, has: new Set(b.sounds.map((s) => s.path)) } : null;
   });
 
-  /** Folder check state in add mode: -1 nothing pickable, 0 none, 1 some, 2 all. */
+  /** Add mode: the change Save would make. */
+  protected readonly diff = computed(() => {
+    const t = this.target();
+    const checked = this.checked();
+    return t ? pickDiff(t.has, checked, this.lib.filesUnder(checked)) : { add: [], remove: [] };
+  });
+
+  /** Folder check state in add mode: 0 none, 1 some, 2 all. */
   private readonly folderState = computed(() => {
     const out = new Map<string, number>();
     if (!this.target()) return out;
     const checked = this.checked();
     for (const [path, n] of this.lib.tree().nodes) {
       if (!n.isFolder || !path) continue;
-      let pick = 0, on = 0;
-      for (const l of n.leaves) {
-        if (!this.canPick(l)) continue;
-        pick++;
-        if (checked.has(l)) on++;
-      }
-      out.set(path, !pick ? -1 : !on ? 0 : on === pick ? 2 : 1);
+      const on = n.leaves.filter((l) => checked.has(l)).length;
+      out.set(path, !on ? 0 : on === n.leaves.length ? 2 : 1);
     }
     return out;
   });
@@ -323,13 +420,23 @@ export class LibraryPage {
   });
 
   constructor() {
-    // Another target (or none): start from a clean selection.
+    // Another target (or none): start from a clean selection; add mode starts with what the target holds checked.
     effect(() => {
       this.addTo();
       untracked(() => {
-        this.checked.set(new Set());
+        this.checked.set(new Set(this.target()?.has));
         this.selected.set(new Set());
       });
+    });
+    // Entering another folder clears the selection (add-mode checks stay).
+    effect(() => {
+      this.cwd();
+      untracked(() => this.selected.set(new Set()));
+    });
+    // The folder in the URL is gone: show (and link to) its nearest existing ancestor.
+    effect(() => {
+      const cwd = this.cwd(), dir = this.dir() ?? '';
+      if (this.lib.scan() && cwd !== dir) untracked(() => this.go(cwd, true));
     });
     // Forget selected items that no longer exist.
     effect(() => {
@@ -344,23 +451,14 @@ export class LibraryPage {
 
   // ---- rows ----
 
-  private canPick(path: string): boolean {
-    const t = this.target();
-    return !!t && (t.kind === 'playlist' || !t.has.has(path));
-  }
-
-  protected isOff(n: TreeNode): boolean {
-    return !!this.target() && (n.isFolder ? this.folderState().get(n.path) === -1 : !this.canPick(n.path));
+  /** Shows a folder ('' = library root), keeping the add-mode target in the URL. */
+  protected go(dir: string, replace = false): void {
+    void this.router.navigate(['/library'], { queryParams: { dir: dir || null }, queryParamsHandling: 'merge', replaceUrl: replace });
   }
 
   protected boxIcon(n: TreeNode): string {
     const s = n.isFolder ? this.folderState().get(n.path) : this.checked().has(n.path) ? 2 : 0;
     return s === 2 ? 'check_box' : s === 1 ? 'indeterminate_check_box' : 'check_box_outline_blank';
-  }
-
-  protected note(n: TreeNode): string {
-    const t = this.target();
-    return t && !n.isFolder && t.has.has(n.path) ? (t.kind === 'playlist' ? 'In playlist' : 'On board') : '';
   }
 
   private nodeAt(e: Event): TreeNode | null {
@@ -376,7 +474,7 @@ export class LibraryPage {
     if (n.isFolder && (e.target as HTMLElement).closest('.chev')) return this.lib.toggleExpanded(n.path);
     if (this.addTo()) return this.pick(n);
     if (e.shiftKey && this.anchor && this.lib.tree().nodes.has(this.anchor)) {
-      const rows = this.lib.rows();
+      const rows = this.rows();
       const a = rows.findIndex((r) => r.path === this.anchor), b = rows.findIndex((r) => r.path === n.path);
       if (a >= 0 && b >= 0) {
         this.selected.set(new Set(rows.slice(Math.min(a, b), Math.max(a, b) + 1).map((r) => r.path)));
@@ -395,14 +493,14 @@ export class LibraryPage {
 
   protected onDblClick(e: MouseEvent): void {
     const n = this.nodeAt(e);
-    if (!n || this.addTo()) return;
-    if (n.isFolder) this.lib.toggleExpanded(n.path);
-    else void this.lib.open(n.path);
+    if (!n || (e.target as HTMLElement).closest('.chev')) return;
+    if (n.isFolder) this.go(n.path);
+    else if (!this.addTo()) void this.lib.open(n.path);
   }
 
   /** Add mode: toggle a track, or check/uncheck everything in a folder. */
   private pick(n: TreeNode): void {
-    const paths = (n.isFolder ? n.leaves : [n.path]).filter((p) => this.canPick(p));
+    const paths = n.isFolder ? n.leaves : [n.path];
     if (!paths.length) return;
     const next = new Set(this.checked());
     if (paths.every((p) => next.has(p))) paths.forEach((p) => next.delete(p));
@@ -416,7 +514,7 @@ export class LibraryPage {
     else if (e.key === 'Delete') void this.trash();
     else if (e.key === 'a' && e.ctrlKey) {
       e.preventDefault();
-      this.selected.set(new Set(this.lib.rows().map((r) => r.path)));
+      this.selected.set(new Set(this.rows().map((r) => r.path)));
     }
   }
 
@@ -435,7 +533,7 @@ export class LibraryPage {
 
   private parentOf(path: string | null): string {
     const n = path === null ? undefined : this.lib.tree().nodes.get(path);
-    return !n ? '' : n.isFolder ? n.path : dirOf(n.path);
+    return !n ? this.cwd() : n.isFolder ? n.path : dirOf(n.path);
   }
 
   protected contextParent(): string {
@@ -443,7 +541,7 @@ export class LibraryPage {
   }
 
   protected headerParent(): string {
-    return this.selected().size === 1 ? this.parentOf([...this.selected()][0]) : '';
+    return this.parentOf(this.selected().size === 1 ? [...this.selected()][0] : null);
   }
 
   // ---- operations ----
@@ -472,7 +570,8 @@ export class LibraryPage {
   }
 
   protected reveal(): void {
-    void this.lib.reveal(this.selected().size === 1 ? [...this.selected()][0] : '');
+    if (this.selected().size === 1) void this.lib.reveal([...this.selected()][0]);
+    else void this.lib.open(this.cwd());
   }
 
   protected async trash(): Promise<void> {
@@ -528,7 +627,17 @@ export class LibraryPage {
   protected save(): void {
     const t = this.target();
     if (!t) return;
-    this.addPaths(t, this.lib.filesUnder(this.checked()));
+    const { add, remove } = this.diff();
+    if (remove.length) {
+      const gone = new Set(remove);
+      this.data.update((d) =>
+        t.kind === 'playlist'
+          ? { ...d, playlists: d.playlists.map((p) => (p.id === t.id ? { ...p, entries: p.entries.filter((e) => !gone.has(e.path)) } : p)) }
+          : { ...d, soundboards: d.soundboards.map((b) => (b.id === t.id ? { ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) } : b)) },
+      );
+    }
+    if (add.length) (t.kind === 'playlist' ? this.data.addToPlaylist(t.id, add) : this.data.addToSoundboard(t.id, add));
+    this.notify.info(pickSummary(add.length, remove.length));
     this.leave();
   }
 
@@ -552,9 +661,28 @@ export class LibraryPage {
   private dropDest(e: Event): string | null {
     if (!this.dragging.length) return null;
     const n = this.nodeAt(e);
-    const dest = n ? this.parentOf(n.path) : '';
+    return this.okDest(n ? this.parentOf(n.path) : this.cwd());
+  }
+
+  private okDest(dest: string): string | null {
     const bad = this.dragging.some((p) => dest === p || dest.startsWith(p + '/'));
     return bad || this.dragging.every((p) => dirOf(p) === dest) ? null : dest;
+  }
+
+  protected onCrumbOver(e: DragEvent, dest: string): void {
+    const ok = this.okDest(dest) !== null;
+    this.crumbDrop.set(ok ? dest : null);
+    if (!ok) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  }
+
+  protected async onCrumbDrop(e: DragEvent, dest: string): Promise<void> {
+    const paths = this.dragging, ok = this.okDest(dest) !== null;
+    this.endDrag();
+    if (!ok) return;
+    e.preventDefault();
+    await this.lib.move(paths, dest);
   }
 
   protected onDragOver(e: DragEvent): void {
@@ -584,5 +712,6 @@ export class LibraryPage {
   protected endDrag(): void {
     this.dragging = [];
     this.dropTarget.set(null);
+    this.crumbDrop.set(null);
   }
 }

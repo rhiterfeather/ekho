@@ -30,7 +30,7 @@ export interface ConfirmOptions {
         class="input"
         [value]="value()"
         (input)="value.set(field.value)"
-        (keydown.enter)="ok()"
+        (keydown.enter)="$event.preventDefault(); ok()"
         spellcheck="false"
       />
     </label>
@@ -56,6 +56,8 @@ export class PromptDialog {
     });
   }
 
+  // preventDefault on Enter matters: closing returns focus to the button that opened the dialog, and the
+  // Enter keypress would otherwise "click" that button and reopen the dialog.
   protected ok(): void {
     const v = this.value().trim();
     if (v) this.ref.close(v);

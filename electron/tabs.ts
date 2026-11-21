@@ -1,4 +1,4 @@
-import { ElectronBlocker } from '@ghostery/adblocker-electron';
+import { ElectronBlocker, Request } from '@ghostery/adblocker-electron';
 import { app, ipcMain, session, WebContentsView, type BrowserWindow } from 'electron';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
@@ -53,20 +53,33 @@ export function registerTabs(win: BrowserWindow): void {
   ses.setUserAgent(ses.getUserAgent().replace(/ Electron\/\S+/g, '').replace(appToken, ''));
 
   const allowed = new Set(['fullscreen', 'clipboard-sanitized-write']);
-  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(allowed.has(permission)));
+  // The mixer's tab capture asks the captured tab's session, as 'display-capture' from the mixer's file:// origin.
+  const isMixerCapture = (permission: string, details: object) =>
+    permission === 'display-capture' && 'securityOrigin' in details && String(details.securityOrigin).startsWith('file:');
+  ses.setPermissionRequestHandler((_wc, permission, callback, details) => callback(allowed.has(permission) || isMixerCapture(permission, details)));
   ses.setPermissionCheckHandler((_wc, permission) => allowed.has(permission));
 
   // --- Ad blocking -------------------------------------------------------------------------------------
   let blocker: Promise<ElectronBlocker | null> | null = null;
+  let engine: ElectronBlocker | null = null; // the loaded blocker, for the synchronous scriptlet lookup
   let toasted = false;
   const cacheFile = path.join(app.getPath('userData'), 'adblock-engine.bin');
-  const loadBlocker = () => (blocker ??= ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, {
+  // YouTube changes its ad delivery often, so a cache older than 3 days is refreshed (Ghostery downloads fresh lists
+  // when the read fails); offline, the stale cache is still better than no blocking.
+  const MAX_CACHE_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+  const build = (allowStale: boolean) => ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, {
     path: cacheFile,
-    // ponytail: the cached engine never expires; delete adblock-engine.bin to refresh the lists.
-    read: (p) => fs.promises.readFile(p),
+    read: async (p) => {
+      if (!allowStale && Date.now() - (await fs.promises.stat(p)).mtimeMs > MAX_CACHE_AGE_MS) throw new Error('stale ad block cache');
+      return fs.promises.readFile(p);
+    },
     write: (p, buf) => fs.promises.writeFile(p, buf),
-  }).then((b) => {
+  });
+  const loadBlocker = () => (blocker ??= build(false).catch(() => build(true)).then((b) => {
     if (smoke) b.on('request-blocked', (r) => console.log(`[tabs] blocked ${r.url.slice(0, 90)}`));
+    // Scriptlets run from tab-preload.ts instead (see 'tabs:scriptlets'); Ghostery's own preload keeps the styles.
+    b.getCosmeticsFilters = (o) => ElectronBlocker.prototype.getCosmeticsFilters.call(b, { ...o, getInjectionRules: false });
+    engine = b;
     return b;
   }).catch((err) => {
     blocker = null; // retried at the next tab
@@ -87,6 +100,24 @@ export function registerTabs(win: BrowserWindow): void {
   settingsEvents.on('changed', (next, prev) => {
     if (next.adblock !== prev.adblock && (next.adblock || blocker)) void applyAdblock();
   });
+
+  // Ghostery's Electron wiring runs scriptlets (uBO's YouTube fixes) too late, after an async round trip, and
+  // each as its own global script, where re-declared uBO helpers break each other (Function.prototype.toString
+  // recursing forever, 'JSONPath' already declared). tab-preload.ts asks here synchronously at document start
+  // and runs them as one script, each in its own block.
+  ipcMain.on('tabs:scriptlets', (e, url: unknown) => {
+    // returnValue replies on first assignment: set it exactly once.
+    if (!engine?.isBlockingEnabled(ses) || e.sender.session !== ses || typeof url !== 'string') {
+      e.returnValue = '';
+      return;
+    }
+    const { hostname, domain } = Request.fromRawDetails({ url });
+    const { scripts } = ElectronBlocker.prototype.getCosmeticsFilters.call(engine, {
+      url, hostname, domain, getBaseRules: false, getInjectionRules: true, getExtendedRules: false, getRulesFromHostname: true, getRulesFromDOM: false,
+    });
+    e.returnValue = scripts.map((s) => `try {\n${s}\n} catch (err) { console.error('ad block scriptlet failed', err); }`).join('\n');
+  });
+  ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'tab-preload.js') });
 
   // --- Tabs --------------------------------------------------------------------------------------------
   const get = (id: unknown): Tab => {
@@ -128,6 +159,10 @@ export function registerTabs(win: BrowserWindow): void {
     view.setBounds(bounds);
     view.setVisible(false);
     win.contentView.addChildView(view);
+    if (smoke) {
+      wc.setAudioMuted(true); // test tabs never reach the speakers, captured or not
+      wc.on('console-message', (e) => { if (e.level === 'error') console.log(`[tab ${id}:error] ${e.message.slice(0, 200)}`); });
+    }
 
     const update = () => {
       if (!wc.isDestroyed()) send('tabs:updated', snapshot(id, t));

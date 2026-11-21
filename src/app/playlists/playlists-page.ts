@@ -4,12 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
+import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 import type { Playlist } from '../../../shared/data';
 
 @Component({
   selector: 'echo-playlists-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars],
   template: `
     <div class="page">
       <div class="page-header">
@@ -26,7 +27,7 @@ import type { Playlist } from '../../../shared/data';
               <div class="art" [style.--c]="color(i)">
                 <span class="icon">queue_music</span>
                 @if (player.playlistId() === p.id && player.playing()) {
-                  <span class="now"><span class="icon filled">equalizer</span>Playing</span>
+                  <span class="now"><echo-eq-bars />Playing</span>
                 }
                 <button
                   class="icon-btn play"
@@ -112,9 +113,8 @@ import type { Playlist } from '../../../shared/data';
       color: var(--neon-lime);
       font-size: 11.5px;
       font-weight: 600;
-      .icon {
-        font-size: 16px;
-        opacity: 1;
+      echo-eq-bars {
+        font-size: 14px;
       }
     }
     .play {

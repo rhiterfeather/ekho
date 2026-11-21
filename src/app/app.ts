@@ -21,6 +21,5 @@ export class App {
     { path: '/library', label: 'Library', icon: 'library_music' },
     { path: '/playlists', label: 'Playlists', icon: 'queue_music' },
     { path: '/soundboards', label: 'Soundboards', icon: 'grid_view' },
-    { path: '/categories', label: 'Categories', icon: 'sell' },
   ];
 }

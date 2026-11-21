@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Category, CategoryKind } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
@@ -14,9 +15,15 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
 
 @Component({
   selector: 'echo-categories-page',
+  imports: [RouterLink],
   template: `
     <div class="page">
-      <div class="page-header"><h1>Categories</h1></div>
+      <div class="page-header">
+        <button class="icon-btn" type="button" [title]="board() ? 'Back to the board' : 'All soundboards'" [routerLink]="board() ? ['/soundboards', board()] : ['/soundboards']">
+          <span class="icon">arrow_back</span>
+        </button>
+        <h1>Categories</h1>
+      </div>
       <p class="intro">
         Categories describe your tracks so soundboards can be searched and filtered. Values belong to the track and apply everywhere it is used.
       </p>
@@ -79,8 +86,8 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
               }
             </div>
             <div class="add">
-              <input class="input" placeholder="Add a value" #nv (keydown.enter)="addOpt(c, nv.value); nv.value = ''" spellcheck="false" />
-              <button class="btn" type="button" (click)="addOpt(c, nv.value); nv.value = ''"><span class="icon">add</span>Add</button>
+              <input class="input" placeholder="Add a value" #nv (keydown.enter)="addOpt(c, nv)" spellcheck="false" />
+              <button class="btn" type="button" (click)="addOpt(c, nv)"><span class="icon">add</span>Add</button>
             </div>
           }
         </div>
@@ -211,6 +218,10 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
 export class CategoriesPage {
   private readonly store = inject(DataStore);
   private readonly dialogs = inject(DialogService);
+  private readonly injector = inject(Injector);
+
+  /** Query param: the board this page was opened from (back goes there). */
+  readonly board = input<string>();
 
   protected readonly kinds = KINDS;
   protected readonly colors = CHIP_COLORS;
@@ -263,8 +274,12 @@ export class CategoriesPage {
     if (ok) this.store.update((x) => deleteCategory(x, c.id));
   }
 
-  protected addOpt(c: Category, value: string): void {
-    this.store.update((d) => addOption(d, c.id, value));
+  /** Adds the input's value, keeps focus in it and scrolls it into view once the new option has pushed it down. */
+  protected addOpt(c: Category, input: HTMLInputElement): void {
+    this.store.update((d) => addOption(d, c.id, input.value));
+    input.value = '';
+    input.focus();
+    afterNextRender(() => input.scrollIntoView({ block: 'nearest' }), { injector: this.injector });
   }
 
   protected async renameOpt(c: Category, option: string): Promise<void> {

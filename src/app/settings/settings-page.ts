@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { SettingsStore } from '../core/settings-store';
 import { BrowserSettings } from '../browser/browser-settings';
@@ -9,7 +10,10 @@ import { DiscordSettings } from '../discord/discord-settings';
   imports: [DiscordSettings, BrowserSettings],
   template: `
     <div class="page">
-      <div class="page-header"><h1>Settings</h1></div>
+      <div class="page-header">
+        <button class="icon-btn" type="button" title="Back" (click)="back()"><span class="icon">arrow_back</span></button>
+        <h1>Settings</h1>
+      </div>
       <div class="sections">
         <section class="card">
           <h2>Library</h2>
@@ -57,6 +61,13 @@ import { DiscordSettings } from '../discord/discord-settings';
   `,
 })
 export class SettingsPage {
+  private readonly router = inject(Router);
   protected readonly settings = inject(SettingsStore);
+
+  /** Back to the page Settings was opened from (the gear is reachable from anywhere). */
+  protected back(): void {
+    const from = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl;
+    void this.router.navigateByUrl(from && !from.toString().startsWith('/settings') ? from : '/library');
+  }
   protected readonly data = inject(DataStore);
 }

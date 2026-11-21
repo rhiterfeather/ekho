@@ -31,7 +31,7 @@ export class DataStore {
     this.flush();
     try {
       const res = await echo.invoke<{ root: string; data: EchoData | null }>('store:load');
-      const data = res.data ?? emptyData();
+      const data = withCurrentColors(res.data ?? emptyData());
       this.saved = data;
       this._root.set(res.root);
       this._data.set(data);
@@ -126,6 +126,14 @@ export class DataStore {
       };
     });
   }
+}
+
+/** Palette colors that were replaced (old -> new); categories saved with an old one get the new one. */
+const RENAMED_COLORS: Record<string, string> = { '#ff3dcb': '#ff3db4', '#e83dff': '#c04dff' };
+
+function withCurrentColors(d: EchoData): EchoData {
+  if (!d.categories.some((c) => RENAMED_COLORS[c.color.toLowerCase()])) return d;
+  return { ...d, categories: d.categories.map((c) => ({ ...c, color: RENAMED_COLORS[c.color.toLowerCase()] ?? c.color })) };
 }
 
 function withTracks(tracks: Record<string, TrackMeta>, paths: string[]): Record<string, TrackMeta> {

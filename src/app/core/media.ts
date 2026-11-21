@@ -8,7 +8,7 @@ export function mediaUrl(path: string): string {
 /** Neon palette for category chips (any CSS color is allowed, these are the defaults to offer). */
 export const CHIP_COLORS: readonly string[] = [
   '#22e4ff', // cyan
-  '#ff3dcb', // magenta
+  '#ff3db4', // magenta
   '#a6ff3d', // lime
   '#ffb02e', // amber
   '#ff4d6d', // red
@@ -16,5 +16,5 @@ export const CHIP_COLORS: readonly string[] = [
   '#3dffa8', // mint
   '#ff7a3d', // orange
   '#3d8bff', // blue
-  '#e83dff', // purple
+  '#c04dff', // purple (kept apart from magenta and violet)
 ];

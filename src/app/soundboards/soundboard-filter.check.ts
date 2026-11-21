@@ -17,10 +17,11 @@ const f = (search: string, filters = {}) => names(filterItems(items, cats, searc
 
 assert.deepEqual(valuesOf(['a', ' ', '']), ['a']);
 assert.deepEqual(valuesOf(undefined), []);
-// search: name or any value, case-insensitive
+// search: names only, case-insensitive (values are not searched)
 assert.deepEqual(f('RAIN'), ['Rain']);
-assert.deepEqual(f('epic'), ['Drums']);
-assert.deepEqual(f('drizzle'), ['Rain']);
+assert.deepEqual(f('epic'), []);
+assert.deepEqual(f('drizzle'), []);
+assert.deepEqual(f('oor cre'), ['Door Creak']);
 assert.deepEqual(f('  '), names(items));
 assert.ok(!matchesSearch(items[3], 'x'));
 // OR within a category

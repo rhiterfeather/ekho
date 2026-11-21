@@ -42,46 +42,28 @@ import { valuesOf } from './soundboard-filter';
             <div class="field">
               <label class="lbl" [for]="'f-' + c.id"><span class="dot" [style.background]="c.color"></span>{{ c.name }}</label>
               <div class="editor">
-                @switch (c.kind) {
-                  @case ('text') {
-                    <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" (input)="set(c, val($event))" spellcheck="false" />
-                  }
-                  @case ('select') {
-                    <select class="input" [id]="'f-' + c.id" (change)="set(c, val($event))">
-                      <option value="" [selected]="!one(c)">(none)</option>
-                      @for (o of optionsWith(c); track o) {
-                        <option [value]="o" [selected]="one(c) === o">{{ o }}</option>
-                      }
-                    </select>
-                  }
-                  @case ('multi') {
-                    <div class="chips">
-                      @for (o of optionsWith(c); track o) {
-                        <button class="chip toggle" type="button" [class.on]="many(c).includes(o)" [style.--c]="c.color" (click)="toggle(c, o)">{{ o }}</button>
-                      } @empty {
-                        <span class="faint">No options yet. Add some on the Categories page.</span>
-                      }
-                    </div>
-                  }
-                  @case ('tags') {
-                    <div class="chips">
-                      @for (t of many(c); track t) {
-                        <span class="chip" [style.--c]="c.color">{{ t }}<button class="x" type="button" title="Remove" (click)="remove(c, t)">&times;</button></span>
-                      }
-                      <input class="input tag" [id]="'f-' + c.id" [attr.list]="'dl-' + c.id" placeholder="Add tag…" title="Enter or comma adds a tag" spellcheck="false"
-                        (keydown)="tagKey($event, c)" (blur)="commitTag($event, c)" />
-                      <datalist [id]="'dl-' + c.id">
-                        @for (o of c.options; track o) {
-                          <option [value]="o"></option>
-                        }
-                      </datalist>
+                @if (c.kind === 'text') {
+                  <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" (input)="set(c, val($event))" spellcheck="false" />
+                } @else {
+                  <div class="chips">
+                    @for (o of optionsWith(c); track o) {
+                      <button class="chip toggle" type="button" [class.on]="many(c).includes(o)" [disabled]="c.kind === 'select' && !!one(c) && !many(c).includes(o)"
+                        [style.--c]="c.color" (click)="toggle(c, o)">{{ o }}</button>
+                    } @empty {
+                      <span class="faint">{{ c.kind === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.' }}</span>
+                    }
+                  </div>
+                  @if (c.kind === 'tags') {
+                    <div class="add">
+                      <input class="input tag" #nt [id]="'f-' + c.id" placeholder="Add a tag" spellcheck="false" (keydown.enter)="addTag(c, nt)" />
+                      <button class="btn" type="button" (click)="addTag(c, nt)"><span class="icon">add</span>Add</button>
                     </div>
                   }
                 }
               </div>
             </div>
           } @empty {
-            <p class="faint">No categories yet. <a class="link" routerLink="/categories">Create some</a> to describe your tracks.</p>
+            <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ board: id() }">Create some</a> to describe your tracks.</p>
           }
           <p class="note"><span class="icon">info</span>Category values belong to the track and apply everywhere it is used.</p>
         </div>
@@ -179,18 +161,17 @@ import { valuesOf } from './soundboard-filter';
         box-shadow: 0 0 8px color-mix(in srgb, var(--c) 35%, transparent);
       }
     }
-    .x {
-      padding: 0 0 0 2px;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
+    .chip.toggle:disabled {
+      opacity: 0.2;
+      cursor: not-allowed;
     }
-    .tag {
-      width: 240px;
-      height: 26px;
+    .add {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      .input {
+        width: 220px;
+      }
     }
     .faint {
       color: var(--text-faint);
@@ -283,19 +264,14 @@ export class SoundDetailPage {
     const cur = this.many(c);
     this.values.update((v) => ({ ...v, [c.id]: cur.includes(option) ? cur.filter((x) => x !== option) : [...cur, option] }));
   }
-  protected remove(c: Category, tag: string): void {
-    this.values.update((v) => ({ ...v, [c.id]: this.many(c).filter((x) => x !== tag) }));
-  }
-  protected tagKey(e: KeyboardEvent, c: Category): void {
-    if (e.key !== 'Enter' && e.key !== ',') return;
-    e.preventDefault();
-    this.commitTag(e, c);
-  }
-  protected commitTag(e: Event, c: Category): void {
-    const input = e.target as HTMLInputElement;
+  /** Adds the typed tag (an existing option matches case-insensitively) and selects it. */
+  protected addTag(c: Category, input: HTMLInputElement): void {
     const tag = input.value.trim();
     input.value = '';
-    if (tag && !this.many(c).includes(tag)) this.values.update((v) => ({ ...v, [c.id]: [...this.many(c), tag] }));
+    input.focus();
+    if (!tag) return;
+    const value = this.optionsWith(c).find((o) => o.toLowerCase() === tag.toLowerCase()) ?? tag;
+    if (!this.many(c).includes(value)) this.values.update((v) => ({ ...v, [c.id]: [...this.many(c), value] }));
   }
 
   protected save(): void {
