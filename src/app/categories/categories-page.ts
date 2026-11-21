@@ -4,6 +4,7 @@ import type { Category, CategoryKind } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
+import { plural } from '../core/plural';
 import { addOption, deleteCategory, deleteOption, optionUsage, renameOption } from './category-ops';
 
 const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
@@ -35,10 +36,10 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
       </div>
 
       <div class="card create">
-        <h2>New category</h2>
+        <h2 class="eyebrow">New category</h2>
         <div class="form">
-          <input class="input" placeholder="Name" [value]="newName()" (input)="newName.set(val($event))" (keydown.enter)="create()" spellcheck="false" />
-          <select class="input" title="Kind" (change)="newKind.set(kindOf($event))">
+          <input class="input" placeholder="Name" [value]="newName()" #nameBox (input)="newName.set(nameBox.value)" (keydown.enter)="create()" spellcheck="false" />
+          <select class="input" title="Kind" #kindBox (change)="newKind.set(kindOf(kindBox.value))">
             @for (k of kinds; track k.kind) {
               <option [value]="k.kind" [selected]="k.kind === newKind()">{{ k.label }}</option>
             }
@@ -127,11 +128,6 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
       margin-bottom: 14px;
       h2 {
         margin-bottom: 10px;
-        color: var(--text-dim);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
       }
     }
     .form {
@@ -174,15 +170,9 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
         font-size: 14px;
       }
     }
-    .spacer {
-      flex: 1;
-    }
     .note {
       margin-bottom: 12px;
       font-size: 12px;
-    }
-    .faint {
-      color: var(--text-faint);
     }
     .options {
       display: flex;
@@ -230,11 +220,9 @@ export class CategoriesPage {
   protected readonly newKind = signal<CategoryKind>('select');
   protected readonly newColor = signal(CHIP_COLORS[0]);
 
-  protected val(e: Event): string {
-    return (e.target as HTMLInputElement).value;
-  }
-  protected kindOf(e: Event): CategoryKind {
-    return this.val(e) as CategoryKind;
+  /** The <select> only offers KINDS values. */
+  protected kindOf(value: string): CategoryKind {
+    return value as CategoryKind;
   }
   protected kindLabel(kind: CategoryKind): string {
     return KINDS.find((k) => k.kind === kind)!.label;
@@ -258,7 +246,7 @@ export class CategoriesPage {
   }
 
   protected async rename(c: Category): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'Rename category', label: 'Name', value: c.name, okText: 'Rename' });
+    const name = await this.dialogs.promptRename('category', c.name);
     if (name) this.patch(c.id, { name });
   }
 
@@ -267,7 +255,7 @@ export class CategoriesPage {
     const n = Object.values(d.tracks).filter((t) => t.values[c.id] !== undefined).length;
     const ok = await this.dialogs.confirm({
       title: 'Delete category',
-      message: `Delete "${c.name}"? Its values are removed from ${n} ${n === 1 ? 'track' : 'tracks'}.`,
+      message: `Delete "${c.name}"? Its values are removed from ${plural(n, 'track')}.`,
       okText: 'Delete',
       danger: true,
     });
@@ -291,7 +279,7 @@ export class CategoriesPage {
     const n = this.usage(c, option);
     const ok = await this.dialogs.confirm({
       title: 'Delete value',
-      message: `Delete "${option}"? It is removed from ${n} ${n === 1 ? 'track' : 'tracks'}.`,
+      message: `Delete "${option}"? It is removed from ${plural(n, 'track')}.`,
       okText: 'Delete',
       danger: true,
     });

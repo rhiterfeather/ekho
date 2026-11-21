@@ -2,14 +2,9 @@ import { protocol } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { isAudioPath } from '../shared/data.ts';
+import { AUDIO_TYPES, isAudioPath } from '../shared/data.ts';
 import { getLibraryRoot } from './settings.ts';
 import { parseRange } from './http-range.ts';
-
-const TYPES: Record<string, string> = {
-  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
-  m4a: 'audio/mp4', aac: 'audio/aac', weba: 'audio/webm', webm: 'audio/webm',
-};
 
 /** Must run before app ready. */
 export function registerMediaScheme(): void {
@@ -45,7 +40,7 @@ export function registerMediaProtocol(): void {
       return status(404);
     }
 
-    const type = TYPES[abs.slice(abs.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
+    const type = AUDIO_TYPES[abs.slice(abs.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
     if (size === 0) return new Response(null, { status: 200, headers: { ...CORS, 'Content-Type': type, 'Content-Length': '0' } });
     const range = parseRange(request.headers.get('range'), size);
     if (range === 'invalid') return status(416, { 'Content-Range': `bytes */${size}` });

@@ -95,12 +95,15 @@ export interface LibraryFile {
   ino: string;
 }
 
-/** Lower-case extensions (no dot) Echo treats as audio: the formats Chromium plays natively. */
-export const AUDIO_EXTENSIONS: readonly string[] = ['mp3', 'wav', 'ogg', 'oga', 'opus', 'flac', 'm4a', 'aac', 'weba', 'webm'];
+/** What Echo treats as audio (the formats Chromium plays natively): lower-case extension, no dot -> MIME type. */
+export const AUDIO_TYPES: Readonly<Record<string, string>> = {
+  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
+  m4a: 'audio/mp4', aac: 'audio/aac', weba: 'audio/webm', webm: 'audio/webm',
+};
 
 export function isAudioPath(path: string): boolean {
   const dot = path.lastIndexOf('.');
-  return dot > path.lastIndexOf('/') && AUDIO_EXTENSIONS.includes(path.slice(dot + 1).toLowerCase());
+  return dot > path.lastIndexOf('/') && Object.hasOwn(AUDIO_TYPES, path.slice(dot + 1).toLowerCase());
 }
 
 /** Display name of a track: file name without extension. */

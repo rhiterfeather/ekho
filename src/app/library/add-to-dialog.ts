@@ -2,6 +2,7 @@ import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { PluralPipe } from '../core/plural';
 
 export interface AddToDialogData {
   kind: 'playlist' | 'soundboard';
@@ -11,9 +12,10 @@ export interface AddToDialogData {
 /** Pick an existing playlist/soundboard or create one. Closes with its id (undefined when cancelled). */
 @Component({
   selector: 'echo-add-to-dialog',
+  imports: [PluralPipe],
   host: { class: 'echo-dialog-body' },
   template: `
-    <h2>Add {{ opts.count }} {{ opts.count === 1 ? 'track' : 'tracks' }} to {{ playlist ? 'a playlist' : 'a soundboard' }}</h2>
+    <h2>Add {{ opts.count | plural: 'track' }} to {{ playlist ? 'a playlist' : 'a soundboard' }}</h2>
     <div class="list">
       @for (t of targets(); track t.id) {
         <button class="item" type="button" (click)="ref.close(t.id)">
@@ -96,11 +98,7 @@ export class AddToDialog {
   });
 
   protected async create(): Promise<void> {
-    const name = await this.dialogs.prompt({
-      title: this.playlist ? 'New playlist' : 'New soundboard',
-      label: 'Name',
-      okText: 'Create',
-    });
+    const name = await this.dialogs.promptNew(this.playlist ? 'playlist' : 'soundboard');
     if (name) this.ref.close(this.playlist ? this.data.createPlaylist(name) : this.data.createSoundboard(name));
   }
 }

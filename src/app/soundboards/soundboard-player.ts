@@ -86,7 +86,7 @@ export class SoundboardPlayer {
     const sound = board?.sounds.find((s) => s.id === soundId);
     if (!board || !sound) return;
     const name = trackName(sound.path);
-    if (this.library.scan() !== null && !this.library.hasFile(sound.path)) {
+    if (this.library.isMissing(sound.path)) {
       this.notify.error(`"${name}" is missing from the library.`);
       return;
     }

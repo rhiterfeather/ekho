@@ -3,11 +3,12 @@ import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { PluralPipe } from '../core/plural';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'echo-soundboards-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe],
   template: `
     <div class="page">
       <div class="page-header">
@@ -31,7 +32,7 @@ import { SoundboardPlayer } from './soundboard-player';
               <div class="info">
                 <div class="name">{{ b.name }}</div>
                 <div class="meta">
-                  {{ b.sounds.length }} {{ b.sounds.length === 1 ? 'sound' : 'sounds' }}
+                  {{ b.sounds.length | plural: 'sound' }}
                   @if (player.playingOnBoard(b.id); as n) {
                     <span class="now"><span class="led on"></span>{{ n }} playing</span>
                   }
@@ -120,17 +121,16 @@ export class SoundboardsPage {
   }
 
   protected async create(): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'New soundboard', label: 'Name', okText: 'Create' });
+    const name = await this.dialogs.promptNew('soundboard');
     if (name) this.open(this.store.createSoundboard(name));
   }
 
   protected async rename(id: string, current: string): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'Rename soundboard', label: 'Name', value: current, okText: 'Rename' });
-    if (name) this.store.update((d) => ({ ...d, soundboards: d.soundboards.map((b) => (b.id === id ? { ...b, name } : b)) }));
+    const name = await this.dialogs.promptRename('soundboard', current);
+    if (name) this.store.updateSoundboard(id, (b) => ({ ...b, name }));
   }
 
   protected async remove(id: string, name: string): Promise<void> {
-    if (!(await this.dialogs.confirm({ title: 'Delete soundboard', message: `Delete "${name}"? The audio files stay in your library.`, okText: 'Delete', danger: true }))) return;
-    this.store.update((d) => ({ ...d, soundboards: d.soundboards.filter((b) => b.id !== id) }));
+    if (await this.dialogs.confirmDelete('soundboard', name)) this.store.deleteSoundboard(id);
   }
 }

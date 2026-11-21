@@ -6,6 +6,7 @@ import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
+import { PluralPipe } from '../core/plural';
 import { LibraryStore } from '../library/library-store';
 import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, valuesOf, type Filters } from './soundboard-filter';
 import { SoundboardPlayer } from './soundboard-player';
@@ -23,7 +24,7 @@ interface Row {
 
 @Component({
   selector: 'echo-soundboard-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe],
   template: `
     @if (board(); as b) {
       <div class="page">
@@ -33,13 +34,13 @@ interface Row {
             {{ b.name }}
             <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
           </h1>
-          <span class="sub">{{ b.sounds.length }} {{ b.sounds.length === 1 ? 'sound' : 'sounds' }}</span>
+          <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
         </div>
         <div class="toolbar controls-row">
           <span class="icon vol-icon">{{ b.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
-          <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" (input)="setBoardVolume(num($event))" />
+          <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" #boardVol (input)="setBoardVolume(+boardVol.value)" />
           <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset track volumes</button>
           <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span class="icon">repeat</span>Loop all</button>
           <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
@@ -57,7 +58,7 @@ interface Row {
         } @else {
           <div class="searchbar">
             <span class="icon dim">search</span>
-            <input class="input search" type="search" placeholder="Search sounds" [value]="search()" (input)="search.set(text($event))" />
+            <input class="input search" type="search" placeholder="Search sounds" [value]="search()" #searchBox (input)="search.set(searchBox.value)" />
             @if (usedCats().length) {
               <button class="btn" type="button" [class.on]="filterOpen()" (click)="filterOpen.set(!filterOpen())">
                 <span class="icon">filter_list</span>Filters
@@ -82,9 +83,9 @@ interface Row {
               <aside class="panel filters">
                 @for (f of facets(); track f.cat.id) {
                   <section>
-                    <h3><span class="dot" [style.background]="f.cat.color"></span>{{ f.cat.name }}</h3>
+                    <h3 class="eyebrow"><span class="dot" [style.background]="f.cat.color"></span>{{ f.cat.name }}</h3>
                     @if (f.cat.kind === 'text') {
-                      <input class="input" type="search" placeholder="Contains..." [value]="textFilter(f.cat.id)" (input)="setText(f.cat.id, text($event))" />
+                      <input class="input" type="search" placeholder="Contains..." [value]="textFilter(f.cat.id)" #contains (input)="setText(f.cat.id, contains.value)" />
                     } @else {
                       @for (v of f.counts.values; track v.value) {
                         <label class="opt">
@@ -102,7 +103,7 @@ interface Row {
                   </section>
                 }
                 <section>
-                  <h3>Legend</h3>
+                  <h3 class="eyebrow">Legend</h3>
                   <div class="chips">
                     @for (c of usedCats(); track c.id) {
                       <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
@@ -142,7 +143,7 @@ interface Row {
                         <span class="icon">repeat</span>
                       </button>
                       <input class="slider" type="range" min="0" max="1" step="0.01" title="Sound volume" [value]="r.sound.volume" [style.--p.%]="r.sound.volume * 100"
-                        (input)="patch(r.sound.id, { volume: num($event) })" />
+                        #soundVol (input)="patch(r.sound.id, { volume: +soundVol.value })" />
                       <button class="icon-btn" type="button" title="Edit track details" (click)="edit(r.sound.id)"><span class="icon">edit</span></button>
                       <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span class="icon">more_vert</span></button>
                       <ng-template #menu>
@@ -191,9 +192,6 @@ interface Row {
     }
     .sub {
       color: var(--text-dim);
-    }
-    .spacer {
-      flex: 1;
     }
     .vol {
       width: 120px;
@@ -252,11 +250,6 @@ interface Row {
         align-items: center;
         gap: 6px;
         margin-bottom: 6px;
-        color: var(--text-dim);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
       }
       .input {
         width: 100%;
@@ -281,9 +274,6 @@ interface Row {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-      .faint {
-        color: var(--text-faint);
       }
     }
     .chips {
@@ -409,7 +399,7 @@ export class SoundboardPage {
           values,
           chips,
           tooltip: chips.map((c) => `${c.cat}: ${c.value}`).join('\n'),
-          missing: this.library.scan() !== null && !this.library.hasFile(sound.path),
+          missing: this.library.isMissing(sound.path),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -434,12 +424,6 @@ export class SoundboardPage {
     }),
   );
 
-  protected num(e: Event): number {
-    return +(e.target as HTMLInputElement).value;
-  }
-  protected text(e: Event): string {
-    return (e.target as HTMLInputElement).value;
-  }
 
   // --- filters
   protected isOn(catId: string, value: string): boolean {
@@ -485,12 +469,11 @@ export class SoundboardPage {
     this.updateBoard((b) => ({ ...b, volume }));
   }
   private updateBoard(fn: (b: Soundboard) => Soundboard): void {
-    const id = this.id();
-    this.store.update((d) => ({ ...d, soundboards: d.soundboards.map((b) => (b.id === id ? fn(b) : b)) }));
+    this.store.updateSoundboard(this.id(), fn);
   }
 
   protected async rename(): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'Rename soundboard', label: 'Name', value: this.board()?.name, okText: 'Rename' });
+    const name = await this.dialogs.promptRename('soundboard', this.board()?.name);
     if (name) this.updateBoard((b) => ({ ...b, name }));
   }
 
@@ -505,8 +488,8 @@ export class SoundboardPage {
 
   protected async remove(): Promise<void> {
     const b = this.board();
-    if (!b || !(await this.dialogs.confirm({ title: 'Delete soundboard', message: `Delete "${b.name}"? The audio files stay in your library.`, okText: 'Delete', danger: true }))) return;
-    this.store.update((d) => ({ ...d, soundboards: d.soundboards.filter((x) => x.id !== b.id) }));
+    if (!b || !(await this.dialogs.confirmDelete('soundboard', b.name))) return;
+    this.store.deleteSoundboard(b.id);
     void this.router.navigate(['/soundboards']);
   }
 

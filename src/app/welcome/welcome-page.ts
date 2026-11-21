@@ -8,7 +8,7 @@ import { SettingsStore } from '../core/settings-store';
   template: `
     <div class="wrap">
       <div class="card welcome">
-        <div class="wordmark">ECHO</div>
+        <div class="wordmark gradient-text">ECHO</div>
         <p>
           Echo mirrors the audio files and folders inside the folder you choose. Playlists, soundboards and
           tags are saved next to them, so your library travels with the folder.
@@ -45,10 +45,6 @@ import { SettingsStore } from '../core/settings-store';
       font-weight: 800;
       letter-spacing: 0.4em;
       padding-left: 0.4em;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
       filter: drop-shadow(0 0 10px color-mix(in srgb, var(--neon-cyan) 40%, transparent));
     }
     p {

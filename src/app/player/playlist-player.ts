@@ -130,24 +130,19 @@ export class PlaylistPlayer {
     this.playing.set(false);
   }
 
-  /** True when a scan arrived and the file is not in it. */
-  isMissing(path: string): boolean {
-    return this.library.scan() !== null && !this.library.hasFile(path);
-  }
-
   private byId(id: string | null): Playlist | null {
     return this.store.data().playlists.find((p) => p.id === id) ?? null;
   }
 
   private patch(id: string | null, change: Partial<Playlist>): void {
-    this.store.update((d) => ({ ...d, playlists: d.playlists.map((p) => (p.id === id ? { ...p, ...change } : p)) }));
+    if (id) this.store.updatePlaylist(id, (p) => ({ ...p, ...change }));
   }
 
   private ctx(p: Playlist): QueueCtx {
     const path = new Map(p.entries.map((e) => [e.id, e.path]));
     return {
       ids: p.entries.map((e) => e.id),
-      ok: (id) => !this.failed.has(id) && !this.isMissing(path.get(id) ?? ''),
+      ok: (id) => !this.failed.has(id) && !this.library.isMissing(path.get(id) ?? ''),
       loop: p.loop,
       shuffle: p.shuffle,
       rand: Math.random,

@@ -4,13 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
+import { PluralPipe } from '../core/plural';
 import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 import type { Playlist } from '../../../shared/data';
 
 @Component({
   selector: 'echo-playlists-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe],
   template: `
     <div class="page">
       <div class="page-header">
@@ -30,7 +31,7 @@ import type { Playlist } from '../../../shared/data';
                   <span class="now"><echo-eq-bars />Playing</span>
                 }
                 <button
-                  class="icon-btn play"
+                  class="icon-btn play accent"
                   [disabled]="!p.entries.length"
                   title="Play from the start"
                   (click)="$event.stopPropagation(); player.play(p.id)"
@@ -41,7 +42,7 @@ import type { Playlist } from '../../../shared/data';
               <div class="meta">
                 <div class="text">
                   <div class="name" [title]="p.name">{{ p.name }}</div>
-                  <div class="count">{{ p.entries.length }} {{ p.entries.length === 1 ? 'track' : 'tracks' }}</div>
+                  <div class="count">{{ p.entries.length | plural: 'track' }}</div>
                 </div>
                 <button class="icon-btn" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
                   <span class="icon">more_vert</span>
@@ -121,18 +122,11 @@ import type { Playlist } from '../../../shared/data';
       position: absolute;
       right: 8px;
       bottom: 8px;
-      background: var(--neon-cyan);
-      color: #06222a;
       opacity: 0;
       transition: opacity 0.12s;
       .icon {
         font-size: 22px;
         opacity: 1;
-      }
-      &:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--neon-cyan) 85%, white);
-        color: #06222a;
-        box-shadow: var(--glow);
       }
     }
     .tile:hover .play,
@@ -171,22 +165,16 @@ export class PlaylistsPage {
   }
 
   protected async create(): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'New playlist', label: 'Name', okText: 'Create' });
+    const name = await this.dialogs.promptNew('playlist');
     if (name) void this.router.navigate(['/playlists', this.store.createPlaylist(name)]);
   }
 
   protected async rename(p: Playlist): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'Rename playlist', label: 'Name', value: p.name, okText: 'Rename' });
-    if (name) this.store.update((d) => ({ ...d, playlists: d.playlists.map((x) => (x.id === p.id ? { ...x, name } : x)) }));
+    const name = await this.dialogs.promptRename('playlist', p.name);
+    if (name) this.store.updatePlaylist(p.id, (x) => ({ ...x, name }));
   }
 
   protected async remove(p: Playlist): Promise<void> {
-    const ok = await this.dialogs.confirm({
-      title: 'Delete playlist',
-      message: `Delete "${p.name}"? The audio files stay in your library.`,
-      okText: 'Delete',
-      danger: true,
-    });
-    if (ok) this.store.update((d) => ({ ...d, playlists: d.playlists.filter((x) => x.id !== p.id) }));
+    if (await this.dialogs.confirmDelete('playlist', p.name)) this.store.deletePlaylist(p.id);
   }
 }

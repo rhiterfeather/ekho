@@ -122,21 +122,6 @@ type Led = 'on' | 'joining' | 'error';
       font-size: 8.5px;
       font-weight: 700;
     }
-    .led.joining {
-      background: var(--neon-amber);
-      box-shadow: 0 0 8px var(--neon-amber);
-      animation: pulse 0.9s ease-in-out infinite alternate;
-    }
-    .led.error {
-      background: var(--neon-red);
-      box-shadow: 0 0 8px var(--neon-red);
-    }
-    @keyframes pulse {
-      to {
-        opacity: 0.25;
-        box-shadow: none;
-      }
-    }
     .hint {
       display: block;
       padding: 10px 12px 4px;

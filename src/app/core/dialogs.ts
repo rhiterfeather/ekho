@@ -97,4 +97,18 @@ export class DialogService {
     const ref = this.dialog.open<boolean>(ConfirmDialog, { data: options, panelClass: 'echo-dialog' });
     return (await firstValueFrom(ref.closed, { defaultValue: false })) === true;
   }
+
+  // The app's standard wording, so every page asks the same way. `kind` is the lower-case noun ('playlist').
+  promptNew(kind: string): Promise<string | null> {
+    return this.prompt({ title: `New ${kind}`, label: 'Name', okText: 'Create' });
+  }
+
+  promptRename(kind: string, current: string | undefined): Promise<string | null> {
+    return this.prompt({ title: `Rename ${kind}`, label: 'Name', value: current, okText: 'Rename' });
+  }
+
+  /** For playlists and soundboards: deleting one never touches the audio files. */
+  confirmDelete(kind: string, name: string): Promise<boolean> {
+    return this.confirm({ title: `Delete ${kind}`, message: `Delete "${name}"? The audio files stay in your library.`, okText: 'Delete', danger: true });
+  }
 }

@@ -70,9 +70,9 @@ export class LibraryStore {
     });
   }
 
-  /** True when the file exists in the library (false while no scan has arrived yet). */
-  hasFile(path: string): boolean {
-    return this.filePaths().has(path);
+  /** True when a scan has arrived and the file is not in it (no scan yet = not missing). */
+  isMissing(path: string): boolean {
+    return this.scan() !== null && !this.filePaths().has(path);
   }
 
   /** Subscribes to changes made in Windows. Safe to call more than once. */

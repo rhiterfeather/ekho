@@ -6,14 +6,13 @@ import { firstValueFrom } from 'rxjs';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { NotifyService } from '../core/notify';
+import { plural } from '../core/plural';
 import { AddToDialog } from './add-to-dialog';
 import { LibraryStore } from './library-store';
 import { pickDiff, pickSummary } from './library-pick';
-import { visibleRows, type TreeNode } from './library-tree';
+import { dirOf, visibleRows, type TreeNode } from './library-tree';
 
 type Kind = 'playlist' | 'soundboard';
-const dirOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0));
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 @Component({
   selector: 'echo-library-page',
@@ -619,13 +618,11 @@ export class LibraryPage {
       this.notify.info(`Added ${plural(paths.length, 'track')} to ${t.name}`);
       return;
     }
-    const have = new Set(this.data.data().soundboards.find((b) => b.id === t.id)?.sounds.map((s) => s.path));
-    const fresh = paths.filter((p) => !have.has(p));
-    const dup = paths.length - fresh.length;
-    this.data.addToSoundboard(t.id, fresh);
+    const added = this.data.addToSoundboard(t.id, paths);
+    const dup = paths.length - added;
     this.notify.info(
-      fresh.length
-        ? `Added ${plural(fresh.length, 'sound')} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already on the board)` : '')
+      added
+        ? `Added ${plural(added, 'sound')} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already on the board)` : '')
         : `Nothing added: ${dup === 1 ? 'that sound was' : `all ${dup} sounds were`} already on ${t.name}`,
     );
   }
@@ -638,11 +635,8 @@ export class LibraryPage {
     const { add, remove } = this.diff();
     if (remove.length) {
       const gone = new Set(remove);
-      this.data.update((d) =>
-        t.kind === 'playlist'
-          ? { ...d, playlists: d.playlists.map((p) => (p.id === t.id ? { ...p, entries: p.entries.filter((e) => !gone.has(e.path)) } : p)) }
-          : { ...d, soundboards: d.soundboards.map((b) => (b.id === t.id ? { ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) } : b)) },
-      );
+      if (t.kind === 'playlist') this.data.updatePlaylist(t.id, (p) => ({ ...p, entries: p.entries.filter((e) => !gone.has(e.path)) }));
+      else this.data.updateSoundboard(t.id, (b) => ({ ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) }));
     }
     if (add.length) (t.kind === 'playlist' ? this.data.addToPlaylist(t.id, add) : this.data.addToSoundboard(t.id, add));
     this.notify.info(pickSummary(add.length, remove.length));

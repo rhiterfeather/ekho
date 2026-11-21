@@ -10,7 +10,7 @@ import { SettingsStore } from '../core/settings-store';
     <section class="card">
       <h2>Browser</h2>
       <label class="row">
-        <input type="checkbox" [checked]="adblock()" (change)="toggle($any($event.target).checked)" />
+        <input type="checkbox" class="switch" [checked]="adblock()" #adblockBox (change)="toggle(adblockBox.checked)" />
         <span>Block ads and trackers in browser tabs</span>
       </label>
       <p class="note">
@@ -33,13 +33,8 @@ import { SettingsStore } from '../core/settings-store';
     .row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
-    }
-    input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--neon-cyan);
     }
     .clear {
       display: flex;

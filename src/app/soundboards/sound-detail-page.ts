@@ -24,10 +24,10 @@ import { valuesOf } from './soundboard-filter';
         <p class="board">On soundboard <a [routerLink]="['/soundboards', id()]">{{ board()?.name }}</a></p>
 
         <div class="card playback">
-          <h2>Playback</h2>
+          <h2 class="eyebrow">Playback</h2>
           <div class="row">
             <span class="lbl">Volume</span>
-            <input class="slider" type="range" min="0" max="1" step="0.01" [value]="volume()" [style.--p.%]="volume() * 100" (input)="volume.set(+val($event))" />
+            <input class="slider" type="range" min="0" max="1" step="0.01" [value]="volume()" [style.--p.%]="volume() * 100" #vol (input)="volume.set(+vol.value)" />
             <span class="mono pct">{{ (volume() * 100).toFixed(0) }}%</span>
           </div>
           <div class="row">
@@ -37,13 +37,13 @@ import { valuesOf } from './soundboard-filter';
         </div>
 
         <div class="card cats">
-          <h2>Categories</h2>
+          <h2 class="eyebrow">Categories</h2>
           @for (c of categories(); track c.id) {
             <div class="field">
               <label class="lbl" [for]="'f-' + c.id"><span class="dot" [style.background]="c.color"></span>{{ c.name }}</label>
               <div class="editor">
                 @if (c.kind === 'text') {
-                  <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" (input)="set(c, val($event))" spellcheck="false" />
+                  <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" #field (input)="set(c, field.value)" spellcheck="false" />
                 } @else {
                   <div class="chips">
                     @for (o of optionsWith(c); track o) {
@@ -98,11 +98,6 @@ import { valuesOf } from './soundboard-filter';
       margin-bottom: 16px;
       h2 {
         margin-bottom: 12px;
-        color: var(--text-dim);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
       }
     }
     .row,
@@ -173,9 +168,6 @@ import { valuesOf } from './soundboard-filter';
         width: 220px;
       }
     }
-    .faint {
-      color: var(--text-faint);
-    }
     .link {
       color: var(--neon-cyan);
     }
@@ -243,9 +235,6 @@ export class SoundDetailPage {
     return !this.dirty() || this.dialogs.confirm({ title: 'Discard changes?', message: 'This sound has unsaved changes.', okText: 'Discard', danger: true });
   }
 
-  protected val(e: Event): string {
-    return (e.target as HTMLInputElement).value;
-  }
   protected one(c: Category): string {
     return valuesOf(this.values()[c.id])[0] ?? '';
   }

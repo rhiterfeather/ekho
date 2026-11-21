@@ -29,9 +29,9 @@ const QUICK_LINKS = [
           spellcheck="false"
           placeholder="Search or type an address"
           [value]="draft()"
-          (input)="draft.set($any($event.target).value)"
-          (focus)="$any($event.target).select()"
-          (keydown.enter)="go(t.id, draft()); $any($event.target).blur()"
+          #address (input)="draft.set(address.value)"
+          (focus)="address.select()"
+          (keydown.enter)="go(t.id, draft()); address.blur()"
         />
         <button
           type="button"
@@ -47,12 +47,12 @@ const QUICK_LINKS = [
       <div class="area" #area>
         @if (t.id < 0 && !t.url) {
           <div class="start">
-            <h1>Where to?</h1>
+            <h1 class="gradient-text">Where to?</h1>
             <input
               class="input search"
               spellcheck="false"
               placeholder="Search the web or type an address"
-              (keydown.enter)="go(t.id, $any($event.target).value)"
+              #where (keydown.enter)="go(t.id, where.value)"
             />
             <div class="links">
               @for (l of links; track l.name) {
@@ -117,10 +117,6 @@ const QUICK_LINKS = [
       font-size: 30px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
     }
     .search {
       width: min(520px, 80%);

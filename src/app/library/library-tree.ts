@@ -21,7 +21,8 @@ export interface Tree {
   order: Map<string, number>;
 }
 
-const dirOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0));
+/** Parent folder of a library path ('' = the root). */
+export const dirOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('/'), 0));
 
 export function buildTree(scan: LibraryScan): Tree {
   const nodes = new Map<string, TreeNode>();

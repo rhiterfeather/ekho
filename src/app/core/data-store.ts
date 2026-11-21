@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { emptyData, type EchoData, type TrackMeta } from '../../../shared/data';
+import { emptyData, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
@@ -81,6 +81,24 @@ export class DataStore {
     return id;
   }
 
+  updatePlaylist(id: string, fn: (p: Playlist) => Playlist): void {
+    this.update((d) => ({ ...d, playlists: d.playlists.map((p) => (p.id === id ? fn(p) : p)) }));
+  }
+
+  /** The audio files stay in the library; only the playlist goes. */
+  deletePlaylist(id: string): void {
+    this.update((d) => ({ ...d, playlists: d.playlists.filter((p) => p.id !== id) }));
+  }
+
+  updateSoundboard(id: string, fn: (b: Soundboard) => Soundboard): void {
+    this.update((d) => ({ ...d, soundboards: d.soundboards.map((b) => (b.id === id ? fn(b) : b)) }));
+  }
+
+  /** The audio files stay in the library; only the soundboard goes. */
+  deleteSoundboard(id: string): void {
+    this.update((d) => ({ ...d, soundboards: d.soundboards.filter((b) => b.id !== id) }));
+  }
+
   /** Appends the paths in the given order (duplicates allowed). */
   addToPlaylist(id: string, paths: string[]): void {
     this.update((d) => ({
@@ -92,8 +110,9 @@ export class DataStore {
     }));
   }
 
-  /** Adds the paths that are not on the board yet. */
-  addToSoundboard(id: string, paths: string[]): void {
+  /** Adds the paths that are not on the board yet; returns how many were added. */
+  addToSoundboard(id: string, paths: string[]): number {
+    let count = 0;
     this.update((d) => ({
       ...d,
       tracks: withTracks(d.tracks, paths),
@@ -101,9 +120,11 @@ export class DataStore {
         if (b.id !== id) return b;
         const have = new Set(b.sounds.map((s) => s.path));
         const added = paths.filter((p) => !have.has(p) && have.add(p));
+        count = added.length;
         return { ...b, sounds: [...b.sounds, ...added.map((path) => ({ id: crypto.randomUUID(), path, volume: 1, loop: false }))] };
       }),
     }));
+    return count;
   }
 
   /** Re-points references after files moved: old path -> new path. Moved metadata wins over existing metadata at the target. */

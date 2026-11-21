@@ -32,7 +32,7 @@ function formatTime(s: number): string {
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Previous" (click)="pl.previous()">
             <span class="icon filled">skip_previous</span>
           </button>
-          <button class="icon-btn main" [disabled]="!pl.playlist()" [title]="pl.playing() ? 'Pause' : 'Play'" (click)="pl.toggle()">
+          <button class="icon-btn accent" [disabled]="!pl.playlist()" [title]="pl.playing() ? 'Pause' : 'Play'" (click)="pl.toggle()">
             <span class="icon filled">{{ pl.playing() ? 'pause' : 'play_arrow' }}</span>
           </button>
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Next" (click)="pl.next()">
@@ -54,7 +54,7 @@ function formatTime(s: number): string {
             [value]="pl.currentTime()"
             [disabled]="!pl.playlist() || !pl.duration()"
             [style.--p]="seekPct() + '%'"
-            (input)="pl.seek(+$any($event.target).value)"
+            #seekBar (input)="pl.seek(+seekBar.value)"
           />
           <span class="mono time">{{ fmt(pl.duration()) }}</span>
         </div>
@@ -74,7 +74,7 @@ function formatTime(s: number): string {
           [value]="volume()"
           [disabled]="!pl.playlist()"
           [style.--p]="volume() * 100 + '%'"
-          (input)="pl.setVolume(+$any($event.target).value)"
+          #volBar (input)="pl.setVolume(+volBar.value)"
         />
       </div>
     </div>
@@ -136,15 +136,6 @@ function formatTime(s: number): string {
     }
     .icon-btn.active {
       filter: drop-shadow(0 0 5px var(--neon-cyan));
-    }
-    .icon-btn.main {
-      background: var(--neon-cyan);
-      color: #06222a;
-      &:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--neon-cyan) 85%, white);
-        color: #06222a;
-        box-shadow: var(--glow);
-      }
     }
     .scrub {
       display: flex;

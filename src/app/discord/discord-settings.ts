@@ -55,7 +55,7 @@ import { DiscordService } from './discord';
       </div>
 
       <label class="toggle">
-        <input type="checkbox" class="switch" [checked]="state().multipleOutputs" (change)="setMultiple($any($event.target).checked)" />
+        <input type="checkbox" class="switch" [checked]="state().multipleOutputs" #multiBox (change)="setMultiple(multiBox.checked)" />
         <span>
           Multiple outputs
           <span class="note">Play to This Computer and voice channels at the same time. When off, picking an output replaces the current one.</span>
@@ -102,21 +102,6 @@ import { DiscordService } from './discord';
       gap: 8px;
       color: var(--text-dim);
       font-size: 12.5px;
-    }
-    .led.joining {
-      background: var(--neon-amber);
-      box-shadow: 0 0 8px var(--neon-amber);
-      animation: pulse 0.9s ease-in-out infinite alternate;
-    }
-    .led.error {
-      background: var(--neon-red);
-      box-shadow: 0 0 8px var(--neon-red);
-    }
-    @keyframes pulse {
-      to {
-        opacity: 0.25;
-        box-shadow: none;
-      }
     }
     .lead {
       color: var(--text-dim);
@@ -167,37 +152,7 @@ import { DiscordService } from './discord';
       font-size: 12.5px;
     }
     .switch {
-      appearance: none;
-      position: relative;
-      flex: none;
-      width: 34px;
-      height: 18px;
-      margin: 1px 0 0;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-3);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-      &::before {
-        content: '';
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--text-dim);
-        transition: transform 0.15s, background 0.15s;
-      }
-      &:checked {
-        border-color: var(--neon-cyan);
-        background: color-mix(in srgb, var(--neon-cyan) 30%, var(--bg-3));
-        box-shadow: var(--glow);
-        &::before {
-          transform: translateX(16px);
-          background: var(--neon-cyan);
-        }
-      }
+      margin-top: 1px;
     }
     .howto {
       margin-top: 14px;

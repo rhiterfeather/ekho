@@ -31,10 +31,6 @@
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.32em;
-  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--neon-cyan) 40%, transparent));
 }
 

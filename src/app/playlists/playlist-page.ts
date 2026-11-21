@@ -3,13 +3,15 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { LibraryStore } from '../library/library-store';
 import { trackName } from '../core/media';
+import { PluralPipe } from '../core/plural';
 import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 
 @Component({
   selector: 'echo-playlist-page',
-  imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars],
+  imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars, PluralPipe],
   template: `
     <div class="page">
       @if (playlist(); as p) {
@@ -19,7 +21,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
             {{ p.name }}
             <button class="icon-btn" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
           </h1>
-          <span class="sub">{{ p.entries.length }} {{ p.entries.length === 1 ? 'track' : 'tracks' }}</span>
+          <span class="sub">{{ p.entries.length | plural: 'track' }}</span>
         </div>
         <div class="toolbar">
           <button class="btn primary" [disabled]="!p.entries.length" (click)="playPause()">
@@ -42,7 +44,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
             aria-label="Playlist volume"
             [value]="p.volume"
             [style.--p]="p.volume * 100 + '%'"
-            (input)="player.setVolume(+$any($event.target).value, p.id)"
+            #volBar (input)="player.setVolume(+volBar.value, p.id)"
           />
           <span class="spacer"></span>
           <a class="btn" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"><span class="icon">add</span>Add tracks</a>
@@ -56,7 +58,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 class="row"
                 cdkDrag
                 [class.playing]="current() && player.entryId() === e.id"
-                [class.missing]="player.isMissing(e.path)"
+                [class.missing]="library.isMissing(e.path)"
                 (dblclick)="player.play(p.id, e.id)"
               >
                 <span class="grip" cdkDragHandle><span class="icon">drag_indicator</span></span>
@@ -69,7 +71,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 </span>
                 <span class="title">{{ name(e.path) }}</span>
                 <span class="folder">{{ folder(e.path) }}</span>
-                @if (player.isMissing(e.path)) {
+                @if (library.isMissing(e.path)) {
                   <span class="chip" style="--c: var(--neon-red)">missing</span>
                 }
                 <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)"><span class="icon">close</span></button>
@@ -121,9 +123,6 @@ import { PlaylistPlayer } from '../player/playlist-player';
     .vol-icon {
       margin-left: 8px;
       color: var(--text-dim);
-    }
-    .spacer {
-      flex: 1;
     }
     .list {
       display: flex;
@@ -210,6 +209,7 @@ export class PlaylistPage {
 
   protected readonly store = inject(DataStore);
   protected readonly player = inject(PlaylistPlayer);
+  protected readonly library = inject(LibraryStore);
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
 
@@ -229,48 +229,30 @@ export class PlaylistPage {
   }
 
   protected drop(e: CdkDragDrop<unknown>): void {
-    this.move(e.previousIndex, e.currentIndex);
-  }
-
-  /** Moves an entry (called by the drop handler); persisted through DataStore. */
-  move(from: number, to: number): void {
+    const { previousIndex: from, currentIndex: to } = e;
     if (from === to) return;
-    this.store.update((d) => ({
-      ...d,
-      playlists: d.playlists.map((p) => {
-        if (p.id !== this.id()) return p;
-        const entries = [...p.entries];
-        moveItemInArray(entries, from, to);
-        return { ...p, entries };
-      }),
-    }));
+    this.store.updatePlaylist(this.id(), (p) => {
+      const entries = [...p.entries];
+      moveItemInArray(entries, from, to);
+      return { ...p, entries };
+    });
   }
 
   protected removeEntry(entryId: string): void {
-    this.store.update((d) => ({
-      ...d,
-      playlists: d.playlists.map((p) => (p.id === this.id() ? { ...p, entries: p.entries.filter((e) => e.id !== entryId) } : p)),
-    }));
+    this.store.updatePlaylist(this.id(), (p) => ({ ...p, entries: p.entries.filter((e) => e.id !== entryId) }));
   }
 
   protected async rename(): Promise<void> {
     const p = this.playlist();
     if (!p) return;
-    const name = await this.dialogs.prompt({ title: 'Rename playlist', label: 'Name', value: p.name, okText: 'Rename' });
-    if (name) this.store.update((d) => ({ ...d, playlists: d.playlists.map((x) => (x.id === p.id ? { ...x, name } : x)) }));
+    const name = await this.dialogs.promptRename('playlist', p.name);
+    if (name) this.store.updatePlaylist(p.id, (x) => ({ ...x, name }));
   }
 
   protected async remove(): Promise<void> {
     const p = this.playlist();
-    if (!p) return;
-    const ok = await this.dialogs.confirm({
-      title: 'Delete playlist',
-      message: `Delete "${p.name}"? The audio files stay in your library.`,
-      okText: 'Delete',
-      danger: true,
-    });
-    if (!ok) return;
+    if (!p || !(await this.dialogs.confirmDelete('playlist', p.name))) return;
     void this.router.navigate(['/playlists']);
-    this.store.update((d) => ({ ...d, playlists: d.playlists.filter((x) => x.id !== p.id) }));
+    this.store.deletePlaylist(p.id);
   }
 }
