@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { addOption, deleteCategory, deleteOption, optionUsage, renameOption } from './category-ops.ts';
+import { addOption, deleteCategory, deleteOption, optionUsage, renameOption, usageKey } from './category-ops.ts';
 
 const base = () => ({
   version: 1,
@@ -17,8 +17,11 @@ const base = () => ({
 }) as never as import('../../../shared/data').EchoData;
 
 let d = base();
-assert.equal(optionUsage(d, 'm', 'Calm'), 2);
-assert.equal(optionUsage(d, 't', 'Shot'), 0);
+const usage = optionUsage(d.tracks);
+assert.equal(usage.get(usageKey('m', 'Calm')), 2);
+assert.equal(usage.get(usageKey('t', 'Shot')), undefined);
+assert.equal(usage.get(usageKey('t', 'Loop')), 1);
+assert.equal(optionUsage({ x: { values: { m: ['Calm', 'Calm'] } } }).get(usageKey('m', 'Calm')), 1); // a track counts once
 
 d = renameOption(d, 'm', 'Calm', 'Chill');
 assert.deepEqual(d.tracks['a'].values['m'], ['Chill', 'Tense']);

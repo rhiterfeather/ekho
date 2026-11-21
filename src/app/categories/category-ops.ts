@@ -19,10 +19,15 @@ function mapValues(d: EchoData, catId: string, fn: (vals: string[]) => string[])
   return { ...d, tracks };
 }
 
-/** How many tracks carry the option. */
-export function optionUsage(d: EchoData, catId: string, value: string): number {
-  return Object.values(d.tracks).filter((t) => t.values[catId] !== undefined && list(t.values[catId]).includes(value)).length;
+/** How many tracks carry each value, keyed by `usageKey(catId, value)`; one pass over the tracks. */
+export function optionUsage(tracks: Record<string, TrackMeta>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const t of Object.values(tracks))
+    for (const [catId, v] of Object.entries(t.values))
+      for (const value of new Set(list(v))) out.set(usageKey(catId, value), (out.get(usageKey(catId, value)) ?? 0) + 1);
+  return out;
 }
+export const usageKey = (catId: string, value: string) => `${catId}\n${value}`;
 
 export function addOption(d: EchoData, catId: string, value: string): EchoData {
   const v = value.trim();

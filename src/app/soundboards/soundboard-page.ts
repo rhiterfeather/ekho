@@ -7,21 +7,22 @@ import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
+import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
 import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, valuesOf, type Filters } from './soundboard-filter';
 import { SoundboardPlayer } from './soundboard-player';
 
 const MAX_CHIPS = 6; // ponytail: a fixed chip count approximates "two rows"; the rest go into "+N".
 
-interface Row {
-  sound: SoundboardSound;
+/** A board track's display data: everything except the sound's own volume/loop. */
+interface TrackRow {
+  path: string;
   name: string;
   values: Record<string, CategoryValue>;
   missing: boolean;
   chips: { color: string; value: string; cat: string }[];
   tooltip: string;
 }
-
 @Component({
   selector: 'echo-soundboard-page',
   imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe],
@@ -49,7 +50,7 @@ interface Row {
           <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
         </div>
 
-        @if (rows().length === 0) {
+        @if (b.sounds.length === 0) {
           <div class="empty-state">
             <span class="icon">library_music</span>
             <p>This board is empty. Add tracks from your library.</p>
@@ -386,28 +387,40 @@ export class SoundboardPage {
 
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
 
-  /** Sounds sorted by name, with their track values and chips. */
-  protected readonly rows = computed<Row[]>(() => {
-    const { tracks, categories } = this.store.data();
-    return (this.board()?.sounds ?? [])
-      .map((sound) => {
-        const values = tracks[sound.path]?.values ?? {};
+  // Rows, facets and filtering depend on paths, track values and categories only: a volume/loop
+  // edit changes `board` but none of these, so only the cheap join in `shown` re-runs while dragging.
+  private readonly paths = computed(() => (this.board()?.sounds ?? []).map((s) => s.path), { equal: sameList });
+  private readonly tracks = computed(() => this.store.data().tracks);
+  private readonly categories = computed(() => this.store.data().categories);
+
+  /** Board tracks sorted by name, with their values and chips. */
+  private readonly rows = computed<TrackRow[]>(() => {
+    const tracks = this.tracks();
+    const categories = this.categories();
+    return this.paths()
+      .map((path) => {
+        const values = tracks[path]?.values ?? {};
         const chips = categories.flatMap((c) => valuesOf(values[c.id]).map((value) => ({ color: c.color, value, cat: c.name })));
         return {
-          sound,
-          name: trackName(sound.path),
+          path,
+          name: trackName(path),
           values,
           chips,
           tooltip: chips.map((c) => `${c.cat}: ${c.value}`).join('\n'),
-          missing: this.library.isMissing(sound.path),
+          missing: this.library.isMissing(path),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   });
 
-  protected readonly usedCats = computed(() => this.store.data().categories.filter((c) => isUsed(this.rows(), c)));
+  protected readonly usedCats = computed(() => this.categories().filter((c) => isUsed(this.rows(), c)));
   protected readonly facets = computed(() => this.usedCats().map((cat) => ({ cat, counts: countValues(this.rows(), cat) })));
-  protected readonly shown = computed(() => filterItems(this.rows(), this.usedCats(), this.search(), this.filters()));
+  private readonly matched = computed(() => filterItems(this.rows(), this.usedCats(), this.search(), this.filters()));
+  /** The matching rows joined with their sounds (a board holds each path once). */
+  protected readonly shown = computed(() => {
+    const byPath = new Map((this.board()?.sounds ?? []).map((s) => [s.path, s]));
+    return this.matched().map((r) => ({ ...r, sound: byPath.get(r.path)! }));
+  });
   protected readonly activeCount = computed(() => activeFilterCount(this.filters()));
 
   protected readonly activeChips = computed(() =>

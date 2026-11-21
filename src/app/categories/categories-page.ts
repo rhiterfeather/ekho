@@ -5,7 +5,7 @@ import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
 import { plural } from '../core/plural';
-import { addOption, deleteCategory, deleteOption, optionUsage, renameOption } from './category-ops';
+import { addOption, deleteCategory, deleteOption, optionUsage, renameOption, usageKey } from './category-ops';
 
 const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
   { kind: 'text', label: 'Free text', help: 'One piece of text per track, such as a note. Filter by "contains".' },
@@ -227,8 +227,9 @@ export class CategoriesPage {
   protected kindLabel(kind: CategoryKind): string {
     return KINDS.find((k) => k.kind === kind)!.label;
   }
+  private readonly usageMap = computed(() => optionUsage(this.store.data().tracks));
   protected usage(c: Category, option: string): number {
-    return optionUsage(this.store.data(), c.id, option);
+    return this.usageMap().get(usageKey(c.id, option)) ?? 0;
   }
 
   protected create(): void {

@@ -166,14 +166,19 @@ export class BrowserHost {
   });
 
   constructor() {
-    // Puts the native view on the placeholder (idempotent). Runs on every size change of the placeholder and window.
+    // Puts the native view on the placeholder. Runs on every size change of the placeholder and window;
+    // skips the IPC when that view already sits at those bounds (main only hides views when told to below).
+    let shown = '';
     const sync = () => {
       const r = this.area()?.nativeElement.getBoundingClientRect();
       if (!r || !r.width || !r.height) return;
       const b = { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
       this.tabs.areaBounds = b;
       const id = this.viewId();
-      if (id !== null) echo.send('tabs:show', id, b);
+      const key = `${id} ${b.x} ${b.y} ${b.width} ${b.height}`;
+      if (id === null || key === shown) return;
+      shown = key;
+      echo.send('tabs:show', id, b);
     };
     const observer = new ResizeObserver(sync);
     const destroyRef = inject(DestroyRef);
@@ -187,7 +192,10 @@ export class BrowserHost {
       const el = this.area();
       observer.disconnect();
       if (el) observer.observe(el.nativeElement); // fires once on observe: that is the first sync of a new placeholder
-      if (this.viewId() === null) echo.send('tabs:hide-all');
+      if (this.viewId() === null) {
+        shown = '';
+        echo.send('tabs:hide-all');
+      }
     });
     // A view appearing for the active tab (created lazily) or the active tab changing: sync again.
     effect(() => {

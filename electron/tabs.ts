@@ -254,12 +254,6 @@ export function registerTabs(win: BrowserWindow): void {
   ipcMain.on('tabs:hide-all', () => {
     for (const t of tabs.values()) t.view.setVisible(false);
   });
-  ipcMain.on('tabs:set-bounds', (_e, id: unknown, bounds: Bounds) => {
-    const t = find(id);
-    if (!t) return;
-    t.bounds = toBounds(bounds);
-    if (!t.fullscreen) t.view.setBounds(t.bounds);
-  });
   ipcMain.on('tabs:navigate', (_e, id: unknown, url: unknown) => {
     const t = find(id);
     let href: string;

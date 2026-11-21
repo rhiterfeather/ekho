@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from '../../../shared/tabs';
 import { echo, ipcErrorMessage } from '../core/echo';
 import { NotifyService } from '../core/notify';
+import { sameList } from '../core/same-list';
 import { SettingsStore } from '../core/settings-store';
 import { hostOf, resolveInput } from './url-input';
 
@@ -27,6 +28,7 @@ export class BrowserTabs {
   /** Active tab id; null = the Echo home tab. */
   readonly activeTab = signal<number | null>(null);
   readonly current = computed(() => this.tabs().find((t) => t.id === this.activeTab()) ?? null);
+  private readonly urls = computed(() => this.tabs().map((t) => t.url).filter(Boolean), { equal: sameList });
   /** Where the host's placeholder sits; new views are created there. */
   areaBounds: Bounds = { x: 0, y: 0, width: 800, height: 600 };
 
@@ -42,8 +44,9 @@ export class BrowserTabs {
     const saved = this.settings.settings()?.tabs ?? [];
     this.tabs.set(saved.map((url) => this.blank(url)));
     // Persist the open tabs' URLs (debounced); the first run happens after the restore above, so it never wipes them.
+    // Reads `urls`, not `tabs`: title/loading/playing updates don't trigger a save.
     effect((onCleanup) => {
-      const urls = this.tabs().map((t) => t.url).filter(Boolean);
+      const urls = this.urls();
       const timer = setTimeout(() => void this.settings.set({ tabs: urls }), 500);
       onCleanup(() => clearTimeout(timer));
     });

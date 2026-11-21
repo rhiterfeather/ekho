@@ -19,6 +19,7 @@ export class LibraryStore {
 
   readonly scan = signal<LibraryScan | null>(null);
   private readonly filePaths = computed(() => new Set(this.scan()?.files.map((f) => f.path)));
+  private readonly tracks = computed(() => this.data.data().tracks);
 
   readonly tree = computed(() => buildTree(this.scan() ?? { root: '', folders: [], files: [] }));
   /** Folders that are open in the page; kept while the app runs. */
@@ -50,12 +51,13 @@ export class LibraryStore {
       this.data.root();
       untracked(() => void this.fetch());
     });
-    // Keep tracked paths and file ids in line with the files on disk.
+    // Keep tracked paths and file ids in line with the files on disk. Depends on `tracks` only, so
+    // playlist/soundboard edits (volume drags etc.) don't re-run it; new tracks and moves still do.
     effect(() => {
       const scan = this.scan();
-      const data = this.data.data();
+      const tracks = this.tracks();
       if (!scan || !this.data.loaded() || scan.root !== this.data.root() || this.awaitingScan) return;
-      const { moves, inos } = reconcile(data.tracks, scan.files);
+      const { moves, inos } = reconcile(tracks, scan.files);
       if (moves.size) {
         this.data.applyPathMoves(moves);
         this.notify.info(`Re-linked ${moves.size} track${moves.size === 1 ? ' that was' : 's that were'} moved outside Echo`);

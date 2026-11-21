@@ -15,7 +15,7 @@ export interface QueueState {
   cur: string | null;
   /** Last known index of `cur` in `ids`: where its successor ends up if `cur` is removed while it plays. */
   idx: number;
-  /** Shuffle: every entry played so far, oldest first, `cur` last. */
+  /** Shuffle: entries played so far (the last HISTORY_MAX), oldest first, `cur` last. */
   history: string[];
   /** Shuffle: entries played in the current bag. */
   used: string[];
@@ -26,6 +26,8 @@ export interface QueueState {
 export const EMPTY_QUEUE: QueueState = { cur: null, idx: 0, history: [], used: [], queue: [] };
 /** Previous restarts the track when more than this many seconds in. */
 export const RESTART_AFTER = 3;
+/** Shuffle history kept for Previous; older entries are dropped (shuffle + loop otherwise grows it forever). */
+export const HISTORY_MAX = 500;
 
 function shuffled(a: string[], rand: () => number): string[] {
   const r = [...a];
@@ -64,8 +66,10 @@ export function advance(s: QueueState, ctx: QueueCtx): QueueState | null {
     return id === undefined ? null : mk(ctx, id, [id], [], [], s.idx);
   }
   // Drop removed/unplayable entries from the bag, add entries that appeared since it was made.
-  let queue = s.queue.filter((id) => ids.includes(id) && ok(id));
-  const added = ids.filter((id) => ok(id) && !s.used.includes(id) && !queue.includes(id));
+  const live = new Set(ids);
+  let queue = s.queue.filter((id) => live.has(id) && ok(id));
+  const taken = new Set([...s.used, ...queue]);
+  const added = ids.filter((id) => ok(id) && !taken.has(id));
   queue = [...queue, ...shuffled(added, ctx.rand)];
   let used = s.used;
   if (!queue.length) {
@@ -76,7 +80,7 @@ export function advance(s: QueueState, ctx: QueueCtx): QueueState | null {
   }
   const id = queue[0];
   if (id === undefined) return null;
-  return mk(ctx, id, [...s.history, id], [...used, id], queue.slice(1), s.idx);
+  return mk(ctx, id, [...s.history, id].slice(-HISTORY_MAX), [...used, id], queue.slice(1), s.idx);
 }
 
 /** Previous: restart when `elapsed` > 3 s (or when there is nowhere to go back to), else the previous entry. */
@@ -91,10 +95,11 @@ export function retreat(s: QueueState, ctx: QueueCtx, elapsed: number): { state:
     return id === undefined ? restart : { state: mk(ctx, id, [id], [], [], s.idx), restart: false };
   }
   // ponytail: shuffle with no history restarts the track, even with loop on.
-  const past = s.history.slice(0, -1).filter((id) => ids.includes(id) && ok(id));
+  const live = new Set(ids);
+  const past = s.history.slice(0, -1).filter((id) => live.has(id) && ok(id));
   const prev = past.at(-1);
   if (prev === undefined) return restart;
-  const replay = ids.includes(s.cur) && ok(s.cur) ? [s.cur] : [];
+  const replay = live.has(s.cur) && ok(s.cur) ? [s.cur] : [];
   const next = mk(ctx, prev, past, s.used.filter((id) => id !== s.cur), [...replay, ...s.queue], s.idx);
   return { state: next, restart: false };
 }

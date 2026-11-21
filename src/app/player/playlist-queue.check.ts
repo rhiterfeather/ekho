@@ -1,6 +1,6 @@
 // Run: node src/app/player/playlist-queue.check.ts
 import assert from 'node:assert/strict';
-import { advance, retreat, rebuild, start, track, type QueueCtx, type QueueState } from './playlist-queue.ts';
+import { HISTORY_MAX, advance, retreat, rebuild, start, track, type QueueCtx, type QueueState } from './playlist-queue.ts';
 
 let seed = 7;
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -110,6 +110,15 @@ const S = (s: QueueState | null) => s!;
   assert.deepEqual(got.map((g) => g.cur).sort(), ['b', 'n']);
   s4 = S(start(mkCtx(['a', 'b', 'c'], { shuffle: true }), 'a'));
   assert.ok(!['b'].includes(S(advance(s4, mkCtx(['a', 'c'], { shuffle: true }))).cur!));
+}
+
+// shuffle + loop keeps a bounded history
+{
+  const c = mkCtx(['a', 'b', 'c'], { shuffle: true, loop: true });
+  let s = S(start(c));
+  for (let i = 0; i < HISTORY_MAX + 50; i++) s = S(advance(s, c));
+  assert.equal(s.history.length, HISTORY_MAX);
+  assert.equal(s.history.at(-1), s.cur);
 }
 
 // Toggling shuffle while playing
