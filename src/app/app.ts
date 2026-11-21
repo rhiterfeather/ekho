@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotifyService } from './core/notify';
+import { Bookmarks } from './browser/bookmarks';
 import { BrowserHost } from './browser/browser-host';
 import { BrowserTabs } from './browser/browser-tabs';
 import { TabBar } from './browser/tab-bar';
@@ -9,7 +10,7 @@ import { PlayerBar } from './player/player-bar';
 
 @Component({
   selector: 'echo-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, OutputList, PlayerBar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, OutputList, PlayerBar],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

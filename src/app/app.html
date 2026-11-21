@@ -6,6 +6,7 @@
         <span class="icon">settings</span>
       </a>
     </div>
+    <echo-bookmarks />
     <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
       @for (n of nav; track n.path) {
         <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()">

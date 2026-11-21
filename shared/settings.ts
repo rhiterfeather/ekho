@@ -1,5 +1,13 @@
 // Machine settings (main <-> renderer). Stored in <userData>/settings.json.
+export interface Bookmark {
+  id: string;
+  name: string;
+  url: string;
+}
+
 export interface AppSettings {
+  /** Sidebar bookmarks. */
+  bookmarks: Bookmark[];
   libraryPath: string | null;
   /** Browser tabs ad blocking. */
   adblock: boolean;
@@ -15,6 +23,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   libraryPath: null,
   adblock: true,
   tabs: [],
+  bookmarks: [],
   multipleOutputs: false,
   outputs: ['local'],
 };

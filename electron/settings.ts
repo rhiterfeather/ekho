@@ -37,6 +37,7 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     if (v === undefined) continue;
     const d = DEFAULT_SETTINGS[key];
     const ok = key === 'libraryPath' ? v === null || typeof v === 'string'
+      : key === 'bookmarks' ? Array.isArray(v) && (v as unknown as Record<string, unknown>[]).every((b) => typeof b?.['id'] === 'string' && typeof b['name'] === 'string' && typeof b['url'] === 'string')
       : Array.isArray(d) ? Array.isArray(v) && v.every((x) => typeof x === 'string')
       : typeof v === typeof d;
     if (ok) next[key] = v;
