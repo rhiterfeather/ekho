@@ -155,8 +155,10 @@ export function registerTabs(win: BrowserWindow): void {
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'tab-preload.js') });
 
   // --- Tabs --------------------------------------------------------------------------------------------
+  // A tab can close while a message for it is in flight: one-way messages ignore unknown ids.
+  const find = (id: unknown): Tab | undefined => (typeof id === 'number' ? tabs.get(id) : undefined);
   const get = (id: unknown): Tab => {
-    const t = typeof id === 'number' ? tabs.get(id) : undefined;
+    const t = find(id);
     if (!t) throw new Error('No such tab');
     return t;
   };
@@ -242,7 +244,7 @@ export function registerTabs(win: BrowserWindow): void {
   });
   ipcMain.on('tabs:close', (_e, id: unknown) => closeTab(id as number));
   ipcMain.on('tabs:show', (_e, id: unknown, bounds: Bounds) => {
-    const t = tabs.get(id as number);
+    const t = find(id);
     if (!t) return;
     for (const other of tabs.values()) if (other !== t) other.view.setVisible(false);
     t.bounds = toBounds(bounds);
@@ -253,18 +255,25 @@ export function registerTabs(win: BrowserWindow): void {
     for (const t of tabs.values()) t.view.setVisible(false);
   });
   ipcMain.on('tabs:set-bounds', (_e, id: unknown, bounds: Bounds) => {
-    const t = tabs.get(id as number);
+    const t = find(id);
     if (!t) return;
     t.bounds = toBounds(bounds);
     if (!t.fullscreen) t.view.setBounds(t.bounds);
   });
   ipcMain.on('tabs:navigate', (_e, id: unknown, url: unknown) => {
-    void get(id).view.webContents.loadURL(httpUrl(url)).catch(() => undefined);
+    const t = find(id);
+    let href: string;
+    try {
+      href = httpUrl(url);
+    } catch {
+      return; // the renderer only sends http(s); anything else is dropped, not a main-process crash
+    }
+    void t?.view.webContents.loadURL(href).catch(() => undefined);
   });
-  ipcMain.on('tabs:back', (_e, id: unknown) => get(id).view.webContents.navigationHistory.goBack());
-  ipcMain.on('tabs:forward', (_e, id: unknown) => get(id).view.webContents.navigationHistory.goForward());
-  ipcMain.on('tabs:reload', (_e, id: unknown) => get(id).view.webContents.reload());
-  ipcMain.on('tabs:stop', (_e, id: unknown) => get(id).view.webContents.stop());
+  ipcMain.on('tabs:back', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goBack());
+  ipcMain.on('tabs:forward', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goForward());
+  ipcMain.on('tabs:reload', (_e, id: unknown) => find(id)?.view.webContents.reload());
+  ipcMain.on('tabs:stop', (_e, id: unknown) => find(id)?.view.webContents.stop());
   // Cookies, site storage and cache of the browser session (the app's own data and the ad block lists are untouched).
   // Open tabs reload so sites see the cleared state right away.
   ipcMain.handle('tabs:clear-data', async () => {

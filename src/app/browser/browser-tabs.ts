@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from '../../../shared/tabs';
-import { echo } from '../core/echo';
+import { echo, ipcErrorMessage } from '../core/echo';
+import { NotifyService } from '../core/notify';
 import { SettingsStore } from '../core/settings-store';
 import { hostOf, resolveInput } from './url-input';
 
@@ -20,6 +21,7 @@ export interface BrowserTab {
 @Injectable({ providedIn: 'root' })
 export class BrowserTabs {
   private readonly settings = inject(SettingsStore);
+  private readonly notify = inject(NotifyService);
 
   readonly tabs = signal<BrowserTab[]>([]);
   /** Active tab id; null = the Echo home tab. */
@@ -122,8 +124,8 @@ export class BrowserTabs {
       }
       if (this.activeTab() === tab.id) this.activeTab.set(snap.id);
       this.patch(tab.id, { ...snap, title: snap.title || hostOf(snap.url || tab.url) });
-    } catch {
-      // ponytail: an address main refuses (not http/https) is silently ignored.
+    } catch (err) {
+      this.notify.error(`Could not open ${tab.url}: ${ipcErrorMessage(err)}`);
     } finally {
       this.creating.delete(tab.id);
     }

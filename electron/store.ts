@@ -7,6 +7,12 @@ import { getLibraryRoot } from './settings.ts';
 
 const dataFile = (root: string) => path.join(root, '.echo', 'library.json');
 
+/**
+ * Library roots handed to the renderer by 'store:load'; saves go only there. Not just the current root: after a
+ * library switch the renderer still flushes the previous library's pending changes to its own folder.
+ */
+const loadedRoots = new Set<string>();
+
 function readData(file: string): EchoData {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); // editors may add a BOM
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
@@ -18,6 +24,7 @@ function load(): { root: string; data: EchoData | null } {
   const root = getLibraryRoot();
   if (!root) throw new Error('No library folder is selected.');
   if (!fs.existsSync(root)) throw new Error(`The library folder was not found: ${root}`);
+  loadedRoots.add(root);
   const file = dataFile(root);
   if (!fs.existsSync(file)) return { root, data: null };
   try {
@@ -40,6 +47,7 @@ function load(): { root: string; data: EchoData | null } {
 function save(root: unknown, data: unknown): void {
   try {
     if (typeof root !== 'string' || !data || typeof data !== 'object') throw new Error('invalid save request');
+    if (!loadedRoots.has(root)) throw new Error(`refusing to write outside a loaded library: ${root}`);
     if (!fs.existsSync(root)) throw new Error(`library folder not found: ${root}`);
     const dir = path.join(root, '.echo');
     const file = dataFile(root);

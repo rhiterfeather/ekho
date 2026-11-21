@@ -154,7 +154,9 @@ export class LibraryStore {
     if (!moves) return null;
     this.applyMoves(moves);
     const nodes = this.tree().nodes;
-    return paths.map((from) => {
+    // Same rule as main (library.ts topLevel): an item inside another moved folder moves with it.
+    const top = paths.filter((p) => !paths.some((q) => q !== p && p.startsWith(q + '/')));
+    return top.map((from) => {
       const to = dest ? `${dest}/${from.slice(from.lastIndexOf('/') + 1)}` : from.slice(from.lastIndexOf('/') + 1);
       if (nodes.get(from)?.isFolder) this.remapExpanded(from, to);
       return to;
