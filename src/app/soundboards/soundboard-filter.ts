@@ -1,0 +1,63 @@
+// Pure search/filter semantics for soundboard sounds (and counts for the filter panel).
+import type { Category, CategoryValue } from '../../../shared/data';
+
+/** Filter value meaning "the track has no value in this category". */
+export const EMPTY = '\u0000empty';
+
+/** categoryId -> selected values (select/multi/tags, may include EMPTY) or a substring (text). */
+export type Filters = Record<string, string[] | string>;
+
+export interface Item {
+  name: string;
+  values: Record<string, CategoryValue>;
+}
+
+/** A value as a list of non-blank strings. */
+export function valuesOf(v: CategoryValue | undefined): string[] {
+  return (Array.isArray(v) ? v : v === undefined ? [] : [v]).filter((s) => s.trim() !== '');
+}
+
+const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.toLowerCase());
+
+export function matchesSearch(item: Item, query: string): boolean {
+  const q = query.trim();
+  if (!q) return true;
+  return has(item.name, q) || Object.values(item.values).some((v) => valuesOf(v).some((s) => has(s, q)));
+}
+
+/** OR within a category, AND across categories. Empty selections are ignored. */
+export function matchesFilters(item: Item, categories: readonly Category[], filters: Filters): boolean {
+  return categories.every((c) => {
+    const f = filters[c.id];
+    const vals = valuesOf(item.values[c.id]);
+    if (c.kind === 'text') return typeof f !== 'string' || !f.trim() || vals.some((s) => has(s, f.trim()));
+    if (!Array.isArray(f) || !f.length) return true;
+    return f.some((x) => (x === EMPTY ? vals.length === 0 : vals.includes(x)));
+  });
+}
+
+export function filterItems<T extends Item>(items: readonly T[], categories: readonly Category[], search: string, filters: Filters): T[] {
+  return items.filter((i) => matchesSearch(i, search) && matchesFilters(i, categories, filters));
+}
+
+/** Value counts for a list-kind category: options first (in order), then unknown values; only values in use. `empty` = items without a value. */
+export function countValues(items: readonly Item[], cat: Category): { values: { value: string; count: number }[]; empty: number } {
+  const counts = new Map<string, number>();
+  let empty = 0;
+  for (const i of items) {
+    const vals = valuesOf(i.values[cat.id]);
+    if (!vals.length) empty++;
+    for (const v of new Set(vals)) counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  const order = [...cat.options.filter((o) => counts.has(o)), ...[...counts.keys()].filter((v) => !cat.options.includes(v)).sort()];
+  return { values: order.map((value) => ({ value, count: counts.get(value)! })), empty };
+}
+
+/** True when any item has a value in the category. */
+export function isUsed(items: readonly Item[], cat: Category): boolean {
+  return items.some((i) => valuesOf(i.values[cat.id]).length > 0);
+}
+
+export function activeFilterCount(filters: Filters): number {
+  return Object.values(filters).reduce<number>((n, f) => n + (Array.isArray(f) ? f.length : f.trim() ? 1 : 0), 0);
+}

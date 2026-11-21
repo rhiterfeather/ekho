@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, valuesOf } from './soundboard-filter.ts';
+
+const cats = [
+  { id: 'mood', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
+  { id: 'type', name: 'Type', kind: 'select', options: ['Loop', 'One-shot'], color: '#fff' },
+  { id: 'note', name: 'Note', kind: 'text', options: [], color: '#fff' },
+] as const;
+const items = [
+  { name: 'Rain', values: { mood: ['Calm'], type: 'Loop', note: 'soft drizzle' } },
+  { name: 'Drums', values: { mood: ['Tense', 'Epic'], type: 'Loop' } },
+  { name: 'Door Creak', values: { mood: [], type: 'One-shot', note: '' } },
+  { name: 'Bare', values: {} },
+];
+const names = (r: { name: string }[]) => r.map((i) => i.name);
+const f = (search: string, filters = {}) => names(filterItems(items, cats, search, filters));
+
+assert.deepEqual(valuesOf(['a', ' ', '']), ['a']);
+assert.deepEqual(valuesOf(undefined), []);
+// search: name or any value, case-insensitive
+assert.deepEqual(f('RAIN'), ['Rain']);
+assert.deepEqual(f('epic'), ['Drums']);
+assert.deepEqual(f('drizzle'), ['Rain']);
+assert.deepEqual(f('  '), names(items));
+assert.ok(!matchesSearch(items[3], 'x'));
+// OR within a category
+assert.deepEqual(f('', { mood: ['Calm', 'Epic'] }), ['Rain', 'Drums']);
+// AND across categories
+assert.deepEqual(f('', { mood: ['Calm', 'Tense'], type: ['One-shot'] }), []);
+assert.deepEqual(f('', { mood: ['Tense'], type: ['Loop'] }), ['Drums']);
+// (empty)
+assert.deepEqual(f('', { mood: [EMPTY] }), ['Door Creak', 'Bare']);
+assert.deepEqual(f('', { mood: [EMPTY, 'Calm'] }), ['Rain', 'Door Creak', 'Bare']);
+// text substring (only text categories use strings)
+assert.deepEqual(f('', { note: 'DRIZ' }), ['Rain']);
+assert.deepEqual(f('', { note: '' }), names(items));
+// search + filter combine
+assert.deepEqual(f('drum', { type: ['Loop'] }), ['Drums']);
+// counts
+const c = countValues(items, cats[0] as never);
+assert.deepEqual(c.values, [{ value: 'Calm', count: 1 }, { value: 'Tense', count: 1 }, { value: 'Epic', count: 1 }]);
+assert.equal(c.empty, 2);
+assert.deepEqual(countValues([{ name: 'x', values: { type: 'Zed' } }], cats[1] as never).values, [{ value: 'Zed', count: 1 }]);
+assert.ok(isUsed(items, cats[2] as never) && !isUsed([items[3]], cats[0] as never));
+assert.equal(activeFilterCount({ mood: ['a', 'b'], note: ' ', type: [] }), 2);
+console.log('soundboard-filter ok');

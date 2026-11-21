@@ -1,0 +1,93 @@
+import { app, dialog, ipcMain } from 'electron';
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings.ts';
+import { startLibrary } from './library.ts';
+
+/** Emits 'changed' (next: AppSettings, prev: AppSettings). */
+export const settingsEvents = new EventEmitter();
+
+// Everything in settings.json: AppSettings plus main-only keys (e.g. discordToken) that never reach the renderer.
+let stored: Record<string, unknown> = {};
+let file = '';
+
+function persist(): void {
+  const tmp = file + '.tmp';
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(stored, null, 2));
+    fs.renameSync(tmp, file);
+  } catch (err) {
+    console.error('settings: save failed', err);
+  }
+}
+
+export function getSettings(): AppSettings {
+  const s: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const key of Object.keys(DEFAULT_SETTINGS)) if (stored[key] !== undefined) s[key] = stored[key];
+  return s as unknown as AppSettings;
+}
+
+export function updateSettings(patch: Partial<AppSettings>): AppSettings {
+  const prev = getSettings();
+  const next: Record<string, unknown> = { ...prev };
+  // Only known keys with values of the right type: the renderer is not trusted to be bug-free.
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof AppSettings)[]) {
+    const v = patch[key];
+    if (v === undefined) continue;
+    const d = DEFAULT_SETTINGS[key];
+    const ok = key === 'libraryPath' ? v === null || typeof v === 'string'
+      : Array.isArray(d) ? Array.isArray(v) && v.every((x) => typeof x === 'string')
+      : typeof v === typeof d;
+    if (ok) next[key] = v;
+  }
+  if (JSON.stringify(next) === JSON.stringify(prev)) return prev;
+  Object.assign(stored, next);
+  persist();
+  settingsEvents.emit('changed', next, prev);
+  return next as unknown as AppSettings;
+}
+
+export function getLibraryRoot(): string | null {
+  const p = getSettings().libraryPath;
+  return p ? path.resolve(p) : null;
+}
+
+/** Main-only values (never sent to the renderer), e.g. the Discord token. */
+export function getStoredValue(key: string): unknown {
+  return stored[key];
+}
+
+export function setStoredValue(key: string, value: unknown): void {
+  if (value === undefined) delete stored[key];
+  else stored[key] = value;
+  persist();
+}
+
+export function registerSettings(): void {
+  file = path.join(app.getPath('userData'), 'settings.json');
+  try {
+    stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+      console.error('settings: unreadable, starting fresh', err);
+      try { fs.renameSync(file, file + `.corrupt-${Date.now()}`); } catch { /* keep going */ }
+    }
+    stored = {};
+  }
+  if (process.env['ECHO_LIBRARY']) updateSettings({ libraryPath: process.env['ECHO_LIBRARY'] });
+
+  ipcMain.handle('settings:get', () => getSettings());
+  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => {
+    const prev = getLibraryRoot();
+    const next = updateSettings(patch ?? {});
+    const root = getLibraryRoot();
+    if (root !== prev) startLibrary(root && fs.existsSync(root) ? root : null);
+    return next;
+  });
+  ipcMain.handle('app:pick-folder', async () => {
+    const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
+    return r.canceled ? null : (r.filePaths[0] ?? null);
+  });
+  ipcMain.handle('app:path-exists', (_e, p: unknown) => typeof p === 'string' && fs.existsSync(p));
+}

@@ -1,0 +1,98 @@
+import { Dialog, DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
+import { Component, ElementRef, Injectable, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+export interface PromptOptions {
+  title: string;
+  label?: string;
+  value?: string;
+  okText?: string;
+}
+
+export interface ConfirmOptions {
+  title: string;
+  message: string;
+  okText?: string;
+  danger?: boolean;
+}
+
+@Component({
+  selector: 'echo-prompt-dialog',
+  host: { class: 'echo-dialog-body' },
+  template: `
+    <h2>{{ opts.title }}</h2>
+    <label>
+      @if (opts.label) {
+        {{ opts.label }}
+      }
+      <input
+        #field
+        class="input"
+        [value]="value()"
+        (input)="value.set(field.value)"
+        (keydown.enter)="ok()"
+        spellcheck="false"
+      />
+    </label>
+    <div class="buttons">
+      <button class="btn" type="button" (click)="ref.close(null)">Cancel</button>
+      <button class="btn primary" type="button" [disabled]="!value().trim()" (click)="ok()">
+        {{ opts.okText ?? 'OK' }}
+      </button>
+    </div>
+  `,
+})
+export class PromptDialog {
+  protected readonly opts = inject<PromptOptions>(DIALOG_DATA);
+  protected readonly ref = inject<DialogRef<string | null>>(DialogRef);
+  protected readonly value = signal(this.opts.value ?? '');
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+
+  constructor() {
+    afterNextRender(() => {
+      const el = this.field().nativeElement;
+      el.focus();
+      el.select();
+    });
+  }
+
+  protected ok(): void {
+    const v = this.value().trim();
+    if (v) this.ref.close(v);
+  }
+}
+
+@Component({
+  selector: 'echo-confirm-dialog',
+  host: { class: 'echo-dialog-body' },
+  template: `
+    <h2>{{ opts.title }}</h2>
+    <p class="message">{{ opts.message }}</p>
+    <div class="buttons">
+      <button class="btn" type="button" (click)="ref.close(false)">Cancel</button>
+      <button class="btn" [class.danger]="opts.danger" [class.primary]="!opts.danger" type="button" (click)="ref.close(true)">
+        {{ opts.okText ?? 'OK' }}
+      </button>
+    </div>
+  `,
+})
+export class ConfirmDialog {
+  protected readonly opts = inject<ConfirmOptions>(DIALOG_DATA);
+  protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
+}
+
+@Injectable({ providedIn: 'root' })
+export class DialogService {
+  private readonly dialog = inject(Dialog);
+
+  /** Resolves with the trimmed text, or null when cancelled. */
+  async prompt(options: PromptOptions): Promise<string | null> {
+    const ref = this.dialog.open<string | null>(PromptDialog, { data: options, panelClass: 'echo-dialog' });
+    return (await firstValueFrom(ref.closed, { defaultValue: null })) ?? null;
+  }
+
+  async confirm(options: ConfirmOptions): Promise<boolean> {
+    const ref = this.dialog.open<boolean>(ConfirmDialog, { data: options, panelClass: 'echo-dialog' });
+    return (await firstValueFrom(ref.closed, { defaultValue: false })) === true;
+  }
+}

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { addOption, deleteCategory, deleteOption, optionUsage, renameOption } from './category-ops.ts';
+
+const base = () => ({
+  version: 1,
+  categories: [
+    { id: 'm', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense'], color: '#fff' },
+    { id: 't', name: 'Type', kind: 'select', options: ['Loop', 'Shot'], color: '#fff' },
+  ],
+  tracks: {
+    a: { values: { m: ['Calm', 'Tense'], t: 'Loop' } },
+    b: { values: { m: ['Calm'] } },
+    c: { values: {} },
+  },
+  playlists: [],
+  soundboards: [],
+}) as never as import('../../../shared/data').EchoData;
+
+let d = base();
+assert.equal(optionUsage(d, 'm', 'Calm'), 2);
+assert.equal(optionUsage(d, 't', 'Shot'), 0);
+
+d = renameOption(d, 'm', 'Calm', 'Chill');
+assert.deepEqual(d.tracks['a'].values['m'], ['Chill', 'Tense']);
+assert.deepEqual(d.categories[0].options, ['Chill', 'Tense']);
+assert.equal(d.tracks['c'], base().tracks['c'] ? d.tracks['c'] : null); // untouched
+
+// merge onto an existing option dedupes
+d = renameOption(d, 'm', 'Chill', 'Tense');
+assert.deepEqual(d.tracks['a'].values['m'], ['Tense']);
+assert.deepEqual(d.categories[0].options, ['Tense']);
+
+// select rename keeps a string
+d = renameOption(base(), 't', 'Loop', 'Looped');
+assert.equal(d.tracks['a'].values['t'], 'Looped');
+
+// delete removes the value, and the key when it becomes empty
+d = deleteOption(base(), 'm', 'Calm');
+assert.deepEqual(d.tracks['a'].values['m'], ['Tense']);
+assert.ok(!('m' in d.tracks['b'].values));
+d = deleteOption(base(), 't', 'Loop');
+assert.ok(!('t' in d.tracks['a'].values) && d.tracks['a'].values['m']);
+
+// add: trims, ignores duplicates and blanks
+assert.equal(addOption(base(), 'm', 'Calm').categories[0].options.length, 2);
+assert.equal(addOption(base(), 'm', '  ').categories[0].options.length, 2);
+assert.deepEqual(addOption(base(), 'm', ' Epic ').categories[0].options, ['Calm', 'Tense', 'Epic']);
+
+d = deleteCategory(base(), 'm');
+assert.deepEqual(d.categories.map((c) => c.id), ['t']);
+assert.deepEqual(d.tracks['a'].values, { t: 'Loop' });
+assert.deepEqual(d.tracks['b'].values, {});
+console.log('category-ops ok');

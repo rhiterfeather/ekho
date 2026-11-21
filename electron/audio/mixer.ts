@@ -1,0 +1,160 @@
+import { BrowserWindow, ipcMain, webContents, type WebContents } from 'electron';
+import path from 'node:path';
+import { LOCAL_OUTPUT } from '../../shared/discord.ts';
+import { notify } from '../notify.ts';
+import { getSettings, settingsEvents } from '../settings.ts';
+import { tabEvents } from '../tabs.ts';
+import { FRAME_BYTES } from './opus.ts';
+
+// Main side of the hidden mixer window (mixer.html + mixer-preload.ts): hands it every audio source to
+// tab-capture (the main window, where playlists and soundboards play, and every browser tab), forwards tab
+// mutes and the "This Computer" selection, and receives the mixed PCM frames.
+
+let mixer: BrowserWindow | null = null;
+let ready = false;
+/** Sources to capture by webContents id: the main window and the open browser tabs. */
+const sources = new Map<number, WebContents>();
+const captured = new Set<number>();
+/** Muted tabs, also those not captured yet. */
+const muted = new Set<number>();
+const sinks = new Set<(pcm: Buffer) => void>();
+
+function send(channel: string, ...args: unknown[]): void {
+  if (ready && mixer && !mixer.isDestroyed()) mixer.webContents.send(channel, ...args);
+}
+
+/**
+ * Subscribes to the mix: 20 ms frames of 48 kHz stereo s16le PCM (FRAME_BYTES each). The mixer only streams
+ * frames while someone is subscribed. Returns the unsubscribe function.
+ */
+export function onPcm(sink: (pcm: Buffer) => void): () => void {
+  sinks.add(sink);
+  send('mixer:stream', true);
+  return () => {
+    sinks.delete(sink);
+    send('mixer:stream', sinks.size > 0);
+  };
+}
+
+/** Whether the mixer currently captures the webContents with this id (self-test). */
+export function isCaptured(id: number): boolean {
+  return captured.has(id);
+}
+
+/** The mixer window's webContents (self-test). */
+export function mixerContents(): WebContents | null {
+  return mixer && !mixer.isDestroyed() ? mixer.webContents : null;
+}
+
+function capture(id: number): void {
+  const wc = sources.get(id);
+  if (!ready || !mixer || !wc || wc.isDestroyed()) return;
+  try {
+    // Valid for 10 s and only for the mixer: used right away.
+    mixer.webContents.send('mixer:capture', id, wc.getMediaSourceId(mixer.webContents));
+  } catch (err) {
+    notify('error', `Audio capture failed: ${(err as Error).message}`);
+  }
+}
+
+function addSource(wc: WebContents): void {
+  sources.set(wc.id, wc);
+  capture(wc.id);
+}
+
+function dropSource(id: number): void {
+  sources.delete(id);
+  captured.delete(id);
+  muted.delete(id);
+  send('mixer:drop', id);
+}
+
+const localOn = () => getSettings().outputs.includes(LOCAL_OUTPUT);
+
+export function registerAudio(win: BrowserWindow): void {
+  const mainWc = win.webContents;
+  const m = new BrowserWindow({
+    show: false,
+    skipTaskbar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'mixer-preload.js'),
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+      autoplayPolicy: 'no-user-gesture-required',
+      // Test runs never play anything on the speakers.
+      additionalArguments: process.env['ECHO_SMOKE'] === '1' ? ['--echo-silent'] : [],
+    },
+  });
+  mixer = m;
+  const mwc = m.webContents;
+  const fromMixer = (e: Electron.IpcMainEvent) => e.sender === mwc;
+
+  mwc.on('console-message', (e) => {
+    if (e.level === 'warning' || e.level === 'error') console.log(`[mixer:${e.level}] ${e.message}`);
+  });
+  mwc.on('preload-error', (_e, _file, err) => notify('error', `The audio mixer failed to start: ${err.message}`));
+  mwc.on('did-fail-load', (_e, _code, desc) => notify('error', `The audio mixer failed to load (${desc}).`));
+  mwc.on('render-process-gone', (_e, d) => {
+    ready = false;
+    captured.clear();
+    notify('error', `The audio mixer stopped (${d.reason}). Restarting it.`);
+    mwc.reload();
+  });
+  void m.loadFile(path.join(__dirname, 'mixer.html'));
+
+  // Ready (also after a crash restart): bring the mixer up to date and capture everything.
+  ipcMain.on('mixer:ready', (e) => {
+    if (!fromMixer(e)) return;
+    ready = true;
+    send('mixer:local', localOn());
+    send('mixer:stream', sinks.size > 0);
+    for (const id of muted) send('mixer:set-muted', id, true);
+    for (const id of sources.keys()) capture(id);
+  });
+  ipcMain.on('mixer:captured', (e, id: number) => {
+    if (fromMixer(e)) captured.add(id);
+  });
+  ipcMain.on('mixer:ended', (e, id: number) => {
+    if (!fromMixer(e)) return;
+    captured.delete(id);
+    console.log(`audio: capture of ${id} ended unexpectedly; capturing it again`);
+    setTimeout(() => capture(id), 1000);
+  });
+  ipcMain.on('mixer:error', (e, message: string) => {
+    if (fromMixer(e)) notify('error', String(message));
+  });
+  ipcMain.on('mixer:pcm', (e, data: ArrayBuffer) => {
+    if (!fromMixer(e) || !sinks.size) return;
+    const pcm = Buffer.from(data);
+    if (pcm.length !== FRAME_BYTES) return;
+    for (const sink of sinks) sink(pcm);
+  });
+
+  // The browser tabs' mute buttons (main renderer).
+  ipcMain.on('mixer:set-muted', (e, id: unknown, mute: unknown) => {
+    if (e.sender !== mainWc || typeof id !== 'number' || typeof mute !== 'boolean') return;
+    if (mute) muted.add(id);
+    else muted.delete(id);
+    send('mixer:set-muted', id, mute);
+  });
+
+  settingsEvents.on('changed', () => send('mixer:local', localOn()));
+
+  // The main window as early as possible, and again after every (re)load.
+  addSource(mainWc);
+  mainWc.on('did-finish-load', () => capture(mainWc.id));
+  tabEvents.on('opened', (id) => {
+    const wc = webContents.fromId(id);
+    if (wc) addSource(wc);
+  });
+  tabEvents.on('closed', dropSource);
+
+  // The hidden window must never keep the app alive.
+  win.on('closed', () => {
+    ready = false;
+    mixer = null;
+    if (!m.isDestroyed()) m.destroy();
+  });
+}

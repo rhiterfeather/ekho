@@ -1,0 +1,41 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-top drag">
+      <span class="wordmark">ECHO</span>
+      <a class="icon-btn no-drag" routerLink="/settings" routerLinkActive="active" title="Settings" (click)="tabs.showHome()">
+        <span class="icon">settings</span>
+      </a>
+    </div>
+    <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
+      @for (n of nav; track n.path) {
+        <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()">
+          <span class="icon">{{ n.icon }}</span>
+          {{ n.label }}
+        </a>
+      }
+    </nav>
+    <div class="section-label">OUTPUT</div>
+    <echo-output-list />
+  </aside>
+
+  <main class="main">
+    <echo-tab-bar />
+    <div class="content">
+      <div class="routed" [hidden]="tabs.activeTab() !== null">
+        <router-outlet />
+      </div>
+      <echo-browser-host [hidden]="tabs.activeTab() === null" />
+    </div>
+  </main>
+
+  <echo-player-bar class="player" />
+
+  <div class="toasts">
+    @for (t of notify.toasts(); track t.id) {
+      <div class="toast" [class.error]="t.kind === 'error'" (click)="notify.dismiss(t.id)">
+        <span class="icon">{{ t.kind === 'error' ? 'error' : 'info' }}</span>
+        <span class="msg">{{ t.message }}</span>
+      </div>
+    }
+  </div>
+</div>

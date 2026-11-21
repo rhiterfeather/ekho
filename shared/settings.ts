@@ -1,0 +1,26 @@
+// Machine settings (main <-> renderer). Stored in <userData>/settings.json.
+export interface AppSettings {
+  libraryPath: string | null;
+  /** Browser tabs ad blocking. */
+  adblock: boolean;
+  /** URLs of open browser tabs, restored on launch. */
+  tabs: string[];
+  /** Allow several outputs at once. */
+  multipleOutputs: boolean;
+  /** Selected outputs: 'local' or Discord voice channel ids. */
+  outputs: string[];
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  libraryPath: null,
+  adblock: true,
+  tabs: [],
+  multipleOutputs: false,
+  outputs: ['local'],
+};
+
+/** Payload of the `app:notify` event (main -> renderer toast). */
+export interface NotifyPayload {
+  kind: 'info' | 'error';
+  message: string;
+}

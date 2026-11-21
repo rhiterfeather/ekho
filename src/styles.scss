@@ -1,0 +1,428 @@
+// Echo theme: slate backdrop, neon accents, thin borders, subtle glows.
+// Tokens + global primitives. Feature components should use these instead of inventing styles.
+
+:root {
+  --bg-0: #121519; // backdrop
+  --bg-1: #1a1e24; // sidebar / tab bar / player bar
+  --bg-2: #222831; // cards / panels
+  --bg-3: #2c333e; // hover / inputs
+  --border: #343c48;
+  --text: #e6ebf2;
+  --text-dim: #93a0b3;
+  --text-faint: #5f6b7d;
+
+  --neon-cyan: #22e4ff; // primary accent
+  --neon-magenta: #ff3dcb;
+  --neon-lime: #a6ff3d; // playing / connected
+  --neon-amber: #ffb02e;
+  --neon-red: #ff4d6d; // danger / missing
+  --neon-violet: #9d7bff;
+
+  --radius: 10px;
+  --font: 'Segoe UI Variable', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', ui-monospace, monospace;
+  --glow: 0 0 10px color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text);
+  font: 14px/1.4 var(--font);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+// Glow helper: .glow (cyan) or .glow.lime etc. via --glow-c
+.glow {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--glow-c, var(--neon-cyan)) 50%, transparent);
+}
+
+// Scrollbars
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-3) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+// Focus rings
+:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 1px;
+  box-shadow: var(--glow);
+}
+
+// Icons (Material Symbols Rounded)
+.icon {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  flex: none;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+  &.filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+// Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  &:hover:not(:disabled) {
+    background: var(--bg-3);
+    border-color: var(--text-faint);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  &.primary {
+    background: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    color: #06222a;
+    font-weight: 600;
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--neon-cyan) 85%, white);
+      box-shadow: var(--glow);
+    }
+  }
+  &.danger {
+    color: var(--neon-red);
+    border-color: color-mix(in srgb, var(--neon-red) 45%, var(--border));
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--neon-red) 14%, var(--bg-2));
+      border-color: var(--neon-red);
+    }
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  &:hover:not(:disabled) {
+    background: var(--bg-3);
+    color: var(--text);
+  }
+  &.active {
+    color: var(--neon-cyan);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Inputs
+.input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-3);
+  color: var(--text);
+  font: inherit;
+  user-select: text;
+  &::placeholder {
+    color: var(--text-faint);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--neon-cyan);
+    box-shadow: var(--glow);
+  }
+}
+select.input {
+  padding-right: 6px;
+  option {
+    background: var(--bg-2);
+  }
+}
+
+// Range slider; set --p (0-100%) on the element for the neon fill.
+.slider {
+  --p: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--neon-cyan) var(--p), var(--bg-3) var(--p));
+  }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--text);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--neon-cyan) 60%, transparent);
+  }
+  &:hover::-webkit-slider-thumb {
+    background: #fff;
+  }
+}
+
+// Surfaces
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.chip {
+  --c: var(--neon-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--bg-3);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+// Status dot
+.led {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  &.on {
+    background: var(--neon-lime);
+    box-shadow: 0 0 8px var(--neon-lime);
+  }
+}
+
+// Page scaffolding
+.page {
+  padding: 24px 28px;
+  min-height: 100%;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  h1 {
+    flex: 1;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--text-faint);
+  text-align: center;
+  .icon {
+    font-size: 40px;
+  }
+}
+
+// Context menus (@angular/cdk/menu)
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible,
+  &.cdk-menu-item-active {
+    background: var(--bg-3);
+    outline: none;
+    box-shadow: none;
+  }
+  &.danger {
+    color: var(--neon-red);
+  }
+  .icon {
+    color: var(--text-dim);
+  }
+}
+
+// Dialogs (@angular/cdk/dialog; panelClass 'echo-dialog')
+.cdk-overlay-dark-backdrop {
+  background: rgba(8, 10, 13, 0.6);
+}
+.echo-dialog .cdk-dialog-container,
+.cdk-dialog-container.echo-dialog {
+  outline: none;
+}
+.echo-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  padding: 20px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--neon-cyan) 10%, transparent);
+  h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .message {
+    color: var(--text-dim);
+    user-select: text;
+  }
+  .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

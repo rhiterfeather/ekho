@@ -1,0 +1,151 @@
+import { app, BrowserWindow, powerSaveBlocker, shell } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import { registerAudio } from './audio/mixer.ts';
+import { selfTestAudio } from './audio/selftest.ts';
+import { registerDiscord } from './discord.ts';
+import { registerLibrary, startLibrary } from './library.ts';
+import { registerMediaProtocol, registerMediaScheme } from './media-protocol.ts';
+import { setNotifyTarget } from './notify.ts';
+import { getLibraryRoot, registerSettings } from './settings.ts';
+import { registerStore } from './store.ts';
+import { registerTabs } from './tabs.ts';
+
+const env = process.env;
+const smoke = env['ECHO_SMOKE'] === '1';
+
+// Isolated runs (tests, parallel agents) set ECHO_USER_DATA and must not fight over the single-instance lock.
+if (env['ECHO_USER_DATA']) app.setPath('userData', path.resolve(env['ECHO_USER_DATA']));
+registerMediaScheme();
+
+let mainWindow: BrowserWindow | null = null;
+
+if (!env['ECHO_USER_DATA'] && !app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  });
+  app.whenReady().then(start);
+  app.on('window-all-closed', () => app.quit());
+}
+
+function start(): void {
+  registerSettings();
+  registerStore();
+  registerMediaProtocol();
+  powerSaveBlocker.start('prevent-app-suspension');
+
+  const win = createWindow();
+  mainWindow = win;
+  setNotifyTarget(win);
+  registerLibrary(win);
+  registerTabs(win);
+  registerAudio(win);
+  registerDiscord(win);
+  const root = getLibraryRoot();
+  if (root && fs.existsSync(root)) startLibrary(root);
+
+  // The hidden mixer window must not keep the app alive.
+  win.on('closed', () => app.quit());
+  if (smoke) runSmoke(win);
+}
+
+function createWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 960,
+    minHeight: 600,
+    show: false,
+    backgroundColor: '#121519',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#1a1e24', symbolColor: '#93a0b3', height: 40 },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+      spellcheck: false,
+    },
+  });
+  if (!smoke) win.once('ready-to-show', () => win.show());
+
+  const wc = win.webContents;
+  wc.on('will-navigate', (e, url) => {
+    if (url !== wc.getURL()) e.preventDefault();
+  });
+  wc.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  wc.on('console-message', (e) => {
+    console.log(`[renderer:${e.level}] ${e.message} (${e.sourceId}:${e.lineNumber})`);
+  });
+
+  const route = smoke ? env['ECHO_SMOKE_ROUTE']?.replace(/^\/?/, '') : undefined;
+  const hash = route ? `/${route}` : undefined;
+  if (env['ECHO_DEV_URL']) {
+    void win.loadURL(env['ECHO_DEV_URL'] + (hash ? `#${hash}` : ''));
+  } else {
+    const dir = env['ECHO_RENDERER_DIR'] ? path.resolve(env['ECHO_RENDERER_DIR']) : path.join(app.getAppPath(), 'dist', 'echo', 'browser');
+    void win.loadFile(path.join(dir, 'index.html'), hash ? { hash } : undefined);
+  }
+  return win;
+}
+
+/** ECHO_SMOKE: load, wait, optionally screenshot, then exit 0 (ECHO_SMOKE_OK) or 1 (ECHO_SMOKE_FAIL <reason>). */
+function runSmoke(win: BrowserWindow): void {
+  const wc = win.webContents;
+  const failures: string[] = [];
+  const fail = (reason: string) => failures.push(reason);
+  wc.on('console-message', (e) => {
+    if (e.level === 'error') fail(`renderer console error: ${e.message}`);
+  });
+  wc.on('preload-error', (_e, file, err) => fail(`preload error in ${file}: ${err.message}`));
+  wc.on('render-process-gone', (_e, d) => fail(`render process gone: ${d.reason}`));
+  wc.on('did-fail-load', (_e, code, desc, url) => fail(`load failed: ${desc} (${code}) ${url}`));
+
+  const finish = () => {
+    if (failures.length) {
+      console.log(`ECHO_SMOKE_FAIL ${failures.join(' | ')}`);
+      app.exit(1);
+    } else {
+      console.log('ECHO_SMOKE_OK');
+      app.exit(0);
+    }
+  };
+  // Hard stop so a hung load can never leave a test run hanging.
+  setTimeout(() => { fail('timeout waiting for did-finish-load'); finish(); }, 60_000 + Number(env['ECHO_SMOKE_HOLD'] ?? 3000)).unref();
+
+  wc.once('did-finish-load', async () => {
+    await new Promise((r) => setTimeout(r, Number(env['ECHO_SMOKE_HOLD'] ?? 3000)));
+    const audioFailure = await selfTestAudio(win); // ECHO_SELFTEST_AUDIO=1 only
+    if (audioFailure) fail(audioFailure);
+    // ECHO_SMOKE_SCRIPT: a JS file evaluated in the renderer (may return a promise). Its result is logged;
+    // a throw/rejection or any console.error fails the run. Dev builds expose `ng.getComponent(el)`.
+    const script = env['ECHO_SMOKE_SCRIPT'];
+    if (script) {
+      try {
+        const result = await wc.executeJavaScript(fs.readFileSync(path.resolve(script), 'utf8'), true);
+        console.log(`ECHO_SMOKE_SCRIPT_RESULT ${JSON.stringify(result) ?? 'undefined'}`);
+      } catch (err) {
+        fail(`smoke script failed: ${(err as Error).message}`);
+      }
+    }
+    const shot = env['ECHO_SMOKE_SCREENSHOT'];
+    if (shot) {
+      try {
+        const img = await wc.capturePage();
+        fs.mkdirSync(path.dirname(path.resolve(shot)), { recursive: true });
+        fs.writeFileSync(shot, img.toPNG());
+      } catch (err) {
+        fail(`screenshot failed: ${(err as Error).message}`);
+      }
+    }
+    finish();
+  });
+}
