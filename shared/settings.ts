@@ -13,6 +13,8 @@ export interface AppSettings {
   adblock: boolean;
   /** URLs of open browser tabs, restored on launch. */
   tabs: string[];
+  /** Sidebar nav order (route paths). */
+  navOrder: string[];
   /** Allow several outputs at once. */
   multipleOutputs: boolean;
   /** Selected outputs: 'local' or Discord voice channel ids. */
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   adblock: true,
   tabs: [],
   bookmarks: [],
+  navOrder: [],
   multipleOutputs: false,
   outputs: ['local'],
 };

@@ -8,8 +8,9 @@
     </div>
     <echo-bookmarks />
     <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
-      @for (n of nav; track n.path) {
-        <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()">
+      @for (n of nav(); track n.path) {
+        <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()"
+           draggable="true" (dragstart)="dragStart(n.path)" (dragover)="$event.preventDefault()" (drop)="drop(n.path)">
           <span class="icon">{{ n.icon }}</span>
           {{ n.label }}
         </a>
