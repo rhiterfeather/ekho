@@ -25,8 +25,6 @@ export interface DiscordState {
   hasToken: boolean;
   /** The bot's name while connected. */
   botName?: string;
-  /** Invite link for the bot with the bot scope and the Connect + Speak permissions (while connected). */
-  inviteUrl?: string;
   /** The bot's servers, by name. */
   guilds: DiscordGuild[];
   /** Voice channel ids the bot is connected to (streaming the mix). */

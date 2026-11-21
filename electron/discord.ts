@@ -22,7 +22,6 @@ const TOKEN_KEY = 'discordToken';
 const LOGIN_TIMEOUT_MS = 15_000;
 const JOIN_TIMEOUT_MS = 20_000;
 const RECOVER_MS = 5_000;
-const CONNECT_AND_SPEAK = (1 << 20) + (1 << 21);
 /** Test hook: a fake connected bot with three servers (sidebar screenshots, output clicks). */
 const fake = process.env['ECHO_FAKE_DISCORD'] === '1';
 
@@ -77,7 +76,6 @@ function state(): DiscordState {
     error,
     hasToken: typeof getStoredValue(TOKEN_KEY) === 'string',
     botName: status === 'connected' ? client?.user?.username : undefined,
-    inviteUrl: client?.user ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&scope=bot&permissions=${CONNECT_AND_SPEAK}` : undefined,
     guilds: guilds(),
     joined: list.filter((v) => v.ready).map((v) => v.channelId),
     joining: list.filter((v) => !v.ready).map((v) => v.channelId),
@@ -388,7 +386,6 @@ function fakeState(s: DiscordState): DiscordState {
     ...s,
     hasToken: true,
     botName: 'Echo Bot',
-    inviteUrl: 'https://discord.com/oauth2/authorize?client_id=1&scope=bot&permissions=' + CONNECT_AND_SPEAK,
     joined: selected.filter((id) => id !== 'c21' && id !== 'c31'),
     joining: selected.filter((id) => id === 'c21'),
     failed: selected.includes('c31') ? { c31: 'The bot needs the Connect and Speak permissions in Voice.' } : {},

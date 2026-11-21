@@ -66,18 +66,19 @@ import { DiscordService } from './discord';
         <summary>Set up a bot</summary>
         <ol>
           <li>
-            Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>
-            and create a New Application.
+            Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>,
+            click <b>New Application</b> and give it a name. This name is what your bot will be called.
           </li>
-          <li>On its <b>Bot</b> page, click <b>Reset Token</b>, copy the token, paste it above and click Save.</li>
           <li>
-            Invite the bot: on <b>OAuth2</b>, <b>URL Generator</b>, tick the <b>bot</b> scope and the <b>Connect</b> and <b>Speak</b>
-            permissions, open the generated link and pick your server.
-            @if (state().inviteUrl; as invite) {
-              Or use <a [href]="invite" target="_blank" rel="noopener">this invite link</a>.
-            }
+            Open the <b>OAuth2</b> page. Under <b>Scopes</b> select <b>bot</b>, then under <b>Bot Permissions</b> select <b>Connect</b> and
+            <b>Speak</b>. Set the <b>Integration Type</b> to <b>Guild Install</b>, copy the generated URL, paste it into a new browser tab and
+            pick a server you manage to invite the bot.
           </li>
-          <li>Pick a voice channel under <b>OUTPUT</b> in the sidebar.</li>
+          <li>
+            Open the <b>Bot</b> page, click <b>Reset Token</b> and copy the token. Paste it above and click <b>Save</b>; Echo then connects
+            on its own. Keep the token private: anyone with it can control your bot. No privileged intents are needed.
+          </li>
+          <li>Choose a voice channel under <b>OUTPUT</b> in the sidebar. Echo joins it and streams your audio.</li>
         </ol>
       </details>
     </section>

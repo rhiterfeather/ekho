@@ -11,11 +11,9 @@ import { SettingsStore } from '../core/settings-store';
       <h2>Browser</h2>
       <label class="row">
         <input type="checkbox" class="switch" [checked]="adblock()" #adblockBox (change)="toggle(adblockBox.checked)" />
-        <span>Block ads and trackers in browser tabs</span>
+        <span>Privacy protection: block trackers and ads in browser tabs</span>
       </label>
-      <p class="note">
-        YouTube video ads are blocked on a best-effort basis: YouTube changes its ads often, so some may still get through.
-      </p>
+      <p class="note">Limits cross-site tracking and third-party requests. Blocking is best-effort, so some may still get through.</p>
       <div class="clear">
         <button class="btn" type="button" [disabled]="clearing()" (click)="clear()"><span class="icon">cookie_off</span>Clear browsing data</button>
         <span class="note">Removes cookies, site data and the cache of the browser tabs (you'll be signed out of sites). Open tabs reload.</span>
