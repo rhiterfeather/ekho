@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { KeyClick } from '../core/key-click';
 import { CHIP_COLORS } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { EqBars } from '../player/eq-bars';
@@ -11,7 +12,7 @@ import type { Playlist } from '../../../shared/data';
 
 @Component({
   selector: 'echo-playlists-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick],
   template: `
     <div class="page">
       <div class="page-header">
@@ -24,7 +25,7 @@ import type { Playlist } from '../../../shared/data';
       @if (store.data().playlists.length) {
         <div class="grid">
           @for (p of store.data().playlists; track p.id; let i = $index) {
-            <div class="card tile" [class.current]="player.playlistId() === p.id" [routerLink]="['/playlists', p.id]">
+            <div class="card tile" role="link" echoKeyClick [class.current]="player.playlistId() === p.id" [routerLink]="['/playlists', p.id]">
               <div class="art" [style.--c]="color(i)">
                 <span class="icon">queue_music</span>
                 @if (player.playlistId() === p.id && player.playing()) {

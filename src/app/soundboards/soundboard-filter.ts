@@ -57,6 +57,12 @@ export function isUsed(items: readonly Item[], cat: Category): boolean {
   return items.some((i) => valuesOf(i.values[cat.id]).length > 0);
 }
 
+/** Selects or unselects one value of a list-kind category. */
+export function toggleValue(filters: Filters, catId: string, value: string): Filters {
+  const cur = Array.isArray(filters[catId]) ? filters[catId] : [];
+  return { ...filters, [catId]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] };
+}
+
 export function activeFilterCount(filters: Filters): number {
   return Object.values(filters).reduce<number>((n, f) => n + (Array.isArray(f) ? f.length : f.trim() ? 1 : 0), 0);
 }

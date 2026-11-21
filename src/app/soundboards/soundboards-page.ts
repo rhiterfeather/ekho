@@ -3,12 +3,13 @@ import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { KeyClick } from '../core/key-click';
 import { PluralPipe } from '../core/plural';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'echo-soundboards-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick],
   template: `
     <div class="page">
       <div class="page-header">
@@ -27,7 +28,7 @@ import { SoundboardPlayer } from './soundboard-player';
       } @else {
         <div class="grid">
           @for (b of boards(); track b.id) {
-            <div class="card board" [class.live]="player.playingOnBoard(b.id) > 0" role="link" tabindex="0" (click)="open(b.id)" (keydown.enter)="open(b.id)">
+            <div class="card board" [class.live]="player.playingOnBoard(b.id) > 0" role="link" echoKeyClick (click)="open(b.id)">
               <span class="icon big">grid_view</span>
               <div class="info">
                 <div class="name">{{ b.name }}</div>

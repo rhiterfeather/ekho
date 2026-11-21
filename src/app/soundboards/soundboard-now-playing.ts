@@ -1,14 +1,16 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { KeyClick } from '../core/key-click';
 import { SoundboardPlayer } from './soundboard-player';
 
 /** One 32 px row inside the player bar: a chip per playing soundboard sound. */
 @Component({
   selector: 'echo-soundboard-now-playing',
+  imports: [KeyClick],
   template: `
     @for (p of player.playing(); track p.soundId) {
-      <div class="np" [title]="p.boardName + ' / ' + p.name" (click)="open(p.boardId)">
+      <div class="np" role="button" echoKeyClick [title]="p.boardName + ' / ' + p.name" (click)="open(p.boardId)">
         <span class="name">{{ p.name }}</span>
         @if (p.loop) {
           <span class="icon loop">repeat</span>

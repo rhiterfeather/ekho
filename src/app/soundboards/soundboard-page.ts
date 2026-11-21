@@ -5,11 +5,13 @@ import type { CategoryValue, Soundboard, SoundboardSound } from '../../../shared
 import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
+import { KeyClick } from '../core/key-click';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, valuesOf, type Filters } from './soundboard-filter';
+import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, toggleValue, valuesOf, type Filters } from './soundboard-filter';
+import { SoundboardFilterPanel } from './soundboard-filter-panel';
 import { SoundboardPlayer } from './soundboard-player';
 
 const MAX_CHIPS = 6; // ponytail: a fixed chip count approximates "two rows"; the rest go into "+N".
@@ -25,7 +27,7 @@ interface TrackRow {
 }
 @Component({
   selector: 'echo-soundboard-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, SoundboardFilterPanel, KeyClick],
   template: `
     @if (board(); as b) {
       <div class="page">
@@ -81,37 +83,7 @@ interface TrackRow {
           }
           <div class="body">
             @if (filterOpen() && usedCats().length) {
-              <aside class="panel filters">
-                @for (f of facets(); track f.cat.id) {
-                  <section>
-                    <h3 class="eyebrow"><span class="dot" [style.background]="f.cat.color"></span>{{ f.cat.name }}</h3>
-                    @if (f.cat.kind === 'text') {
-                      <input class="input" type="search" placeholder="Contains..." [value]="textFilter(f.cat.id)" #contains (input)="setText(f.cat.id, contains.value)" />
-                    } @else {
-                      @for (v of f.counts.values; track v.value) {
-                        <label class="opt">
-                          <input type="checkbox" [checked]="isOn(f.cat.id, v.value)" (change)="toggleFilter(f.cat.id, v.value)" />
-                          <span class="lbl">{{ v.value }}</span><span class="badge">{{ v.count }}</span>
-                        </label>
-                      }
-                      @if (f.counts.empty) {
-                        <label class="opt">
-                          <input type="checkbox" [checked]="isOn(f.cat.id, EMPTY)" (change)="toggleFilter(f.cat.id, EMPTY)" />
-                          <span class="lbl faint">(empty)</span><span class="badge">{{ f.counts.empty }}</span>
-                        </label>
-                      }
-                    }
-                  </section>
-                }
-                <section>
-                  <h3 class="eyebrow">Legend</h3>
-                  <div class="chips">
-                    @for (c of usedCats(); track c.id) {
-                      <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
-                    }
-                  </div>
-                </section>
-              </aside>
+              <echo-soundboard-filter-panel [facets]="facets()" [legend]="usedCats()" [(filters)]="filters" />
             }
             @if (shown().length === 0) {
               <div class="empty-state grow">
@@ -122,8 +94,8 @@ interface TrackRow {
             } @else {
               <div class="grid">
                 @for (r of shown(); track r.sound.id) {
-                  <div class="card sound" role="button" tabindex="0" [class.playing]="player.isPlaying(r.sound.id)" [class.missing]="r.missing"
-                    (click)="player.toggle(b.id, r.sound.id)" (keydown.enter)="player.toggle(b.id, r.sound.id)">
+                  <div class="card sound" role="button" echoKeyClick [class.playing]="player.isPlaying(r.sound.id)" [class.missing]="r.missing"
+                    (click)="player.toggle(b.id, r.sound.id)">
                     <div class="top">
                       <span class="icon state filled">{{ player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle' }}</span>
                       <span class="title" [title]="r.sound.path">{{ r.name }}</span>
@@ -139,7 +111,7 @@ interface TrackRow {
                         <span class="chip more" [title]="r.tooltip">+{{ r.chips.length - MAX_CHIPS }}</span>
                       }
                     </div>
-                    <div class="controls" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+                    <div class="controls" (click)="$event.stopPropagation()">
                       <button class="icon-btn" type="button" title="Loop" [class.active]="r.sound.loop" (click)="patch(r.sound.id, { loop: !r.sound.loop })">
                         <span class="icon">repeat</span>
                       </button>
@@ -236,46 +208,6 @@ interface TrackRow {
       display: flex;
       align-items: flex-start;
       gap: 16px;
-    }
-    .filters {
-      flex: none;
-      width: 240px;
-      padding: 12px 14px;
-      max-height: calc(100vh - 330px);
-      overflow-y: auto;
-      section {
-        margin-bottom: 14px;
-      }
-      h3 {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 6px;
-      }
-      .input {
-        width: 100%;
-      }
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .opt {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 2px 0;
-      cursor: pointer;
-      input {
-        accent-color: var(--neon-cyan);
-      }
-      .lbl {
-        flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
     }
     .chips {
       display: flex;
@@ -379,7 +311,6 @@ export class SoundboardPage {
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
 
-  protected readonly EMPTY = EMPTY;
   protected readonly MAX_CHIPS = MAX_CHIPS;
   protected readonly search = signal('');
   protected readonly filters = signal<Filters>({});
@@ -439,26 +370,8 @@ export class SoundboardPage {
 
 
   // --- filters
-  protected isOn(catId: string, value: string): boolean {
-    const f = this.filters()[catId];
-    return Array.isArray(f) && f.includes(value);
-  }
-  protected textFilter(catId: string): string {
-    const f = this.filters()[catId];
-    return typeof f === 'string' ? f : '';
-  }
-  protected toggleFilter(catId: string, value: string): void {
-    this.filters.update((all) => {
-      const cur = Array.isArray(all[catId]) ? (all[catId] as string[]) : [];
-      return { ...all, [catId]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] };
-    });
-  }
-  protected setText(catId: string, value: string): void {
-    this.filters.update((all) => ({ ...all, [catId]: value }));
-  }
   protected removeActive(catId: string, value: string): void {
-    if (typeof this.filters()[catId] === 'string') this.setText(catId, '');
-    else this.toggleFilter(catId, value);
+    this.filters.update((all) => (typeof all[catId] === 'string' ? { ...all, [catId]: '' } : toggleValue(all, catId, value)));
   }
   protected clearAll(): void {
     this.filters.set({});
