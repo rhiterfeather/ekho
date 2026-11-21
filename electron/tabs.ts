@@ -1,5 +1,5 @@
-import { ElectronBlocker, Request } from '@ghostery/adblocker-electron';
-import { app, ipcMain, session, WebContentsView, type BrowserWindow } from 'electron';
+import { adsAndTrackingLists, CosmeticFilter, ElectronBlocker, Request } from '@ghostery/adblocker-electron';
+import { app, ipcMain, net, session, WebContentsView, type BrowserWindow } from 'electron';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,6 +36,18 @@ function httpUrl(url: unknown): string {
   throw new Error('Only http(s) addresses can be opened');
 }
 
+// uBO's YouTube fix (the serverContract scriptlet) sends the first player request unchanged and, when YouTube
+// stalls it, retries with the next marker (channel, yahi, inline, oaeb); YouTube shows "Experiencing interruptions?"
+// for each failed try at load. The retry is triggered before the snackbar renders (Map.has('onSnackbarMessage')),
+// so hiding it changes nothing else. uBO hid the old toast the same way (###toast:has(...)); this is the newer
+// snackbar-view-model. ponytail: English text only; other snackbars reuse the container and show again.
+const HIDE_YT_INTERRUPTIONS = `new MutationObserver(() => {
+  for (const s of document.querySelectorAll('snackbar-container')) {
+    const display = /^Experiencing interruptions\\?$/.test(s.textContent.trim()) ? 'none' : '';
+    if (s.style.display !== display) s.style.display = display;
+  }
+}).observe(document, { childList: true, subtree: true, characterData: true });`;
+
 function toBounds(b: Bounds): Bounds {
   const n = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
   return { x: n(b?.x), y: n(b?.y), width: n(b?.width), height: n(b?.height) };
@@ -63,11 +75,33 @@ export function registerTabs(win: BrowserWindow): void {
   let blocker: Promise<ElectronBlocker | null> | null = null;
   let engine: ElectronBlocker | null = null; // the loaded blocker, for the synchronous scriptlet lookup
   let toasted = false;
-  const cacheFile = path.join(app.getPath('userData'), 'adblock-engine.bin');
-  // YouTube changes its ad delivery often, so a cache older than 3 days is refreshed (Ghostery downloads fresh lists
-  // when the read fails); offline, the stale cache is still better than no blocking.
-  const MAX_CACHE_AGE_MS = 3 * 24 * 60 * 60 * 1000;
-  const build = (allowStale: boolean) => ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, {
+  const cacheFile = path.join(app.getPath('userData'), 'adblock-lists.bin');
+  void fs.promises.rm(path.join(app.getPath('userData'), 'adblock-engine.bin'), { force: true }); // the old mirror-built cache
+  // Ghostery's mirror of these lists (github.com/ghostery/adblocker .../assets) stopped updating in August 2026, so
+  // its YouTube workaround was months old: it reloads the video (loadVideoById) on every stall while its request
+  // edits no longer reach YouTube's (fetch, gzip) player requests -> repeated reloads + "Experiencing interruptions?".
+  // Same lists, fetched from uBlock Origin's and EasyList's own repos. Scriptlet code still comes from Ghostery's
+  // resources.json. ponytail: if upstream renames a list, the build fails and the stale cache stays in use.
+  const lists = adsAndTrackingLists.map((u) => u
+    .replace(/^.*\/assets\/ublock-origin\//, 'https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/')
+    .replace(/^.*\/assets\/easylist\//, 'https://easylist.to/easylist/'));
+  // Ghostery's scriptlet template runs decodeURIComponent on every argument because its mirror stores them
+  // URI-encoded; upstream lists don't, so encode here (a raw '%' threw URIError, a '`' broke the template).
+  CosmeticFilter.prototype.getScript = function (this: CosmeticFilter, getScriptlet) {
+    const parsed = this.parseScript();
+    let script = parsed && getScriptlet(parsed.name);
+    if (!parsed || script === undefined) return undefined;
+    parsed.args.forEach((arg, i) => {
+      script = script!.replace(`{{${i + 1}}}`, () => encodeURIComponent(arg)); // safe inside the template's `...`
+    });
+    return script;
+  };
+  // YouTube's fixes (uBO quick-fixes, "Expires: 8 hours") change daily, so a cache older than a day is refreshed
+  // (the lists are downloaded when the read fails); offline, the stale cache is still better than no blocking.
+  const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
+  // net.fetch (Chromium's network stack), not Node's fetch: undici's parser can throw an uncaught
+  // AssertionError (assert(!this.paused)) when a list download's socket ends mid-stream.
+  const build = (allowStale: boolean) => ElectronBlocker.fromLists(net.fetch as typeof fetch, lists, {}, {
     path: cacheFile,
     read: async (p) => {
       if (!allowStale && Date.now() - (await fs.promises.stat(p)).mtimeMs > MAX_CACHE_AGE_MS) throw new Error('stale ad block cache');
@@ -115,6 +149,7 @@ export function registerTabs(win: BrowserWindow): void {
     const { scripts } = ElectronBlocker.prototype.getCosmeticsFilters.call(engine, {
       url, hostname, domain, getBaseRules: false, getInjectionRules: true, getExtendedRules: false, getRulesFromHostname: true, getRulesFromDOM: false,
     });
+    if (hostname === 'www.youtube.com') scripts.push(HIDE_YT_INTERRUPTIONS);
     e.returnValue = scripts.map((s) => `try {\n${s}\n} catch (err) { console.error('ad block scriptlet failed', err); }`).join('\n');
   });
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'tab-preload.js') });
@@ -162,6 +197,8 @@ export function registerTabs(win: BrowserWindow): void {
     if (smoke) {
       wc.setAudioMuted(true); // test tabs never reach the speakers, captured or not
       wc.on('console-message', (e) => { if (e.level === 'error') console.log(`[tab ${id}:error] ${e.message.slice(0, 200)}`); });
+      wc.on('did-start-navigation', (e) => console.log(`[tab ${id}:nav] ${e.isSameDocument ? 'in-page' : 'document'}${e.isMainFrame ? '' : ' (subframe)'} ${e.url.slice(0, 90)}`));
+      wc.on('render-process-gone', (_e, d) => console.log(`[tab ${id}:gone] ${d.reason}`));
     }
 
     const update = () => {
@@ -228,6 +265,13 @@ export function registerTabs(win: BrowserWindow): void {
   ipcMain.on('tabs:forward', (_e, id: unknown) => get(id).view.webContents.navigationHistory.goForward());
   ipcMain.on('tabs:reload', (_e, id: unknown) => get(id).view.webContents.reload());
   ipcMain.on('tabs:stop', (_e, id: unknown) => get(id).view.webContents.stop());
+  // Cookies, site storage and cache of the browser session (the app's own data and the ad block lists are untouched).
+  // Open tabs reload so sites see the cleared state right away.
+  ipcMain.handle('tabs:clear-data', async () => {
+    await ses.clearStorageData();
+    await ses.clearCache();
+    for (const t of tabs.values()) t.view.webContents.reload();
+  });
 
   win.on('closed', () => {
     for (const id of [...tabs.keys()]) closeTab(id);

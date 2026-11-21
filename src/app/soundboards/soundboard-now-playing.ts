@@ -19,7 +19,7 @@ import { SoundboardPlayer } from './soundboard-player';
         <span class="bar" [style.width.%]="p.progress * 100"></span>
       </div>
     } @empty {
-      <span class="none">No soundboard sounds playing</span>
+      <span class="none">No sounds playing</span>
     }
   `,
   styles: `

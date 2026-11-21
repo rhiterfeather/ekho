@@ -6,13 +6,27 @@ import { selfTestAudio } from './audio/selftest.ts';
 import { registerDiscord } from './discord.ts';
 import { registerLibrary, startLibrary } from './library.ts';
 import { registerMediaProtocol, registerMediaScheme } from './media-protocol.ts';
-import { setNotifyTarget } from './notify.ts';
+import { notify, setNotifyTarget } from './notify.ts';
 import { getLibraryRoot, registerSettings } from './settings.ts';
 import { registerStore } from './store.ts';
 import { registerTabs } from './tabs.ts';
 
 const env = process.env;
 const smoke = env['ECHO_SMOKE'] === '1';
+
+// Without a handler Electron shows a modal dialog for every uncaught main-process error (e.g. bugs inside
+// dependencies' networking). Log it and toast once instead; test runs fail loudly so it gets noticed.
+let crashToasted = false;
+process.on('uncaughtException', (err) => {
+  console.error('[main] uncaught exception:', err);
+  if (smoke) {
+    console.log(`ECHO_SMOKE_FAIL uncaught main-process exception: ${err.message}`);
+    app.exit(1);
+  } else if (!crashToasted) {
+    crashToasted = true;
+    notify('error', `Something went wrong in the background (${err.message}). Echo keeps running; restart it if something stops working.`);
+  }
+});
 
 // Isolated runs (tests, parallel agents) set ECHO_USER_DATA and must not fight over the single-instance lock.
 if (env['ECHO_USER_DATA']) app.setPath('userData', path.resolve(env['ECHO_USER_DATA']));
@@ -72,7 +86,8 @@ function createWindow(): BrowserWindow {
       spellcheck: false,
     },
   });
-  if (!smoke) win.once('ready-to-show', () => win.show());
+  // ECHO_SMOKE_SHOW=1: a visible test window (page visibility/focus timing like a real session; test tabs stay muted).
+  if (!smoke || env['ECHO_SMOKE_SHOW'] === '1') win.once('ready-to-show', () => win.show());
 
   const wc = win.webContents;
   wc.on('will-navigate', (e, url) => {

@@ -253,7 +253,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       padding: 6px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--bg-1);
+      // Thin muted separators: a 1px line after every 32px row. Relies on rows being exactly 32px high.
+      background-color: var(--bg-1);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 32px, color-mix(in srgb, var(--border) 80%, transparent) 32px 33px);
+      background-origin: content-box;
+      background-repeat: no-repeat; // the gradient already fills the content box; no stray lines in the padding
       outline: none;
       &.drop-root {
         border-color: var(--neon-cyan);
@@ -271,6 +275,10 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
       cursor: default;
       content-visibility: auto;
       contain-intrinsic-size: auto 32px;
+      margin-bottom: 1px; // the gap holds the separator line drawn by .tree, so highlights never include it
+      &:last-child {
+        margin-bottom: 0;
+      }
       &:hover {
         background: var(--bg-2);
       }

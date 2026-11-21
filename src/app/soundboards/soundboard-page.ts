@@ -34,13 +34,15 @@ interface Row {
             <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ b.sounds.length }} {{ b.sounds.length === 1 ? 'sound' : 'sounds' }}</span>
+          <span class="spacer"></span>
+          <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
         </div>
         <div class="toolbar controls-row">
           <span class="icon vol-icon">{{ b.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
           <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" (input)="setBoardVolume(num($event))" />
           <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset track volumes</button>
+          <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span class="icon">repeat</span>Loop all</button>
           <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
-          <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
           <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
@@ -390,7 +392,7 @@ export class SoundboardPage {
   protected readonly MAX_CHIPS = MAX_CHIPS;
   protected readonly search = signal('');
   protected readonly filters = signal<Filters>({});
-  protected readonly filterOpen = signal(true);
+  protected readonly filterOpen = signal(false);
 
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
 
@@ -469,6 +471,16 @@ export class SoundboardPage {
   protected patch(soundId: string, p: Partial<SoundboardSound>): void {
     this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => (s.id === soundId ? { ...s, ...p } : s)) }));
   }
+  protected readonly allLoop = computed(() => {
+    const sounds = this.board()?.sounds ?? [];
+    return sounds.length > 0 && sounds.every((s) => s.loop);
+  });
+  /** All looping -> all off; otherwise all on. Playing sounds pick it up live. */
+  protected toggleLoopAll(): void {
+    const loop = !this.allLoop();
+    this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => ({ ...s, loop })) }));
+  }
+
   protected setBoardVolume(volume: number): void {
     this.updateBoard((b) => ({ ...b, volume }));
   }
