@@ -65,9 +65,10 @@ export function setStoredValue(key: string, value: unknown): void {
   persist();
 }
 
-/** The Echo icon shipped with the built renderer (public/echo-icon.png). */
+/** The Echo icon. public/ first: `npm start` never writes dist/, so a copy there may be missing or stale. */
 export function botIconPath(): string {
-  return path.join(app.getAppPath(), 'dist', 'echo', 'browser', 'echo-icon.png');
+  const source = path.join(app.getAppPath(), 'public', 'echo-icon.png');
+  return fs.existsSync(source) ? source : path.join(app.getAppPath(), 'dist', 'echo', 'browser', 'echo-icon.png');
 }
 
 export function registerSettings(): void {
