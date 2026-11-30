@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import { PlaylistPlayer } from './playlist-player';
 
@@ -16,7 +17,10 @@ function formatTime(s: number): string {
     <div class="boards"><echo-soundboard-now-playing /></div>
     <div class="row">
       <div class="info">
-        @if (pl.playlist(); as p) {
+        @if (cr.crate(); as c) {
+          <span class="title" [title]="cr.title() ?? ''">{{ cr.title() }}</span>
+          <a class="list" [routerLink]="['/crates', c.id]" (click)="tabs.showHome()"><span class="icon">inventory_2</span>{{ c.name }}</a>
+        } @else if (pl.playlist(); as p) {
           <span class="title" [title]="pl.title() ?? ''">{{ pl.title() }}</span>
           <a class="list" [routerLink]="['/playlists', p.id]" (click)="tabs.showHome()">{{ p.name }}</a>
         } @else {
@@ -26,43 +30,43 @@ function formatTime(s: number): string {
 
       <div class="center">
         <div class="btns">
-          <button class="icon-btn" [class.active]="pl.playlist()?.shuffle" [disabled]="!pl.playlist()" title="Shuffle" (click)="pl.toggleShuffle()">
+          <button class="icon-btn" [class.active]="!crate() && pl.playlist()?.shuffle" [disabled]="!pl.playlist()" title="Shuffle" (click)="pl.toggleShuffle()">
             <span class="icon">shuffle</span>
           </button>
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Previous" (click)="pl.previous()">
             <span class="icon filled">skip_previous</span>
           </button>
-          <button class="icon-btn accent" [disabled]="!pl.playlist()" [title]="pl.playing() ? 'Pause' : 'Play'" (click)="pl.toggle()">
-            <span class="icon filled">{{ pl.playing() ? 'pause' : 'play_arrow' }}</span>
+          <button class="icon-btn accent" [disabled]="!active()" [title]="deck().playing() ? 'Pause' : 'Play'" (click)="deck().toggle()">
+            <span class="icon filled">{{ deck().playing() ? 'pause' : 'play_arrow' }}</span>
           </button>
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Next" (click)="pl.next()">
             <span class="icon filled">skip_next</span>
           </button>
-          <button class="icon-btn" [class.active]="pl.playlist()?.loop" [disabled]="!pl.playlist()" title="Loop" (click)="pl.toggleLoop()">
+          <button class="icon-btn" [class.active]="loop()" [disabled]="!active()" [title]="crate() ? 'Loop this track' : 'Loop'" (click)="deck().toggleLoop()">
             <span class="icon">repeat</span>
           </button>
         </div>
         <div class="scrub">
-          <span class="mono time">{{ fmt(pl.currentTime()) }}</span>
+          <span class="mono time">{{ fmt(deck().currentTime()) }}</span>
           <input
             class="slider seek"
             type="range"
             min="0"
             step="0.1"
             aria-label="Seek"
-            [max]="pl.duration() || 1"
-            [value]="pl.currentTime()"
-            [disabled]="!pl.playlist() || !pl.duration()"
+            [max]="deck().duration() || 1"
+            [value]="deck().currentTime()"
+            [disabled]="!active() || !deck().duration()"
             [style.--p]="seekPct() + '%'"
-            #seekBar (input)="pl.seek(+seekBar.value)"
+            #seekBar (input)="deck().seek(+seekBar.value)"
           />
-          <span class="mono time">{{ fmt(pl.duration()) }}</span>
+          <span class="mono time">{{ fmt(deck().duration()) }}</span>
         </div>
       </div>
 
       <div class="vol">
-        <button class="icon-btn" [class.active]="pl.muted()" title="Mute" (click)="pl.muted.set(!pl.muted())">
-          <span class="icon">{{ pl.muted() || volume() === 0 ? 'volume_off' : volume() < 0.5 ? 'volume_down' : 'volume_up' }}</span>
+        <button class="icon-btn" [class.active]="deck().muted()" title="Mute" (click)="deck().muted.set(!deck().muted())">
+          <span class="icon">{{ deck().muted() || volume() === 0 ? 'volume_off' : volume() < 0.5 ? 'volume_down' : 'volume_up' }}</span>
         </button>
         <input
           class="slider"
@@ -70,11 +74,11 @@ function formatTime(s: number): string {
           min="0"
           max="1"
           step="0.01"
-          aria-label="Playlist volume"
+          [attr.aria-label]="crate() ? 'Crate volume' : 'Playlist volume'"
           [value]="volume()"
-          [disabled]="!pl.playlist()"
+          [disabled]="!active()"
           [style.--p]="volume() * 100 + '%'"
-          #volBar (input)="pl.setVolume(+volBar.value)"
+          #volBar (input)="deck().setVolume(+volBar.value)"
         />
       </div>
     </div>
@@ -123,6 +127,11 @@ function formatTime(s: number): string {
       &:hover {
         color: var(--neon-cyan);
       }
+      .icon {
+        margin-right: 4px;
+        font-size: 14px;
+        vertical-align: -2px;
+      }
     }
     .center {
       display: flex;
@@ -167,8 +176,15 @@ function formatTime(s: number): string {
 })
 export class PlayerBar {
   protected readonly pl = inject(PlaylistPlayer);
+  protected readonly cr = inject(CratePlayer);
   protected readonly tabs = inject(BrowserTabs);
   protected readonly fmt = formatTime;
-  protected readonly volume = computed(() => this.pl.playlist()?.volume ?? 1);
-  protected readonly seekPct = computed(() => (this.pl.duration() ? (this.pl.currentTime() / this.pl.duration()) * 100 : 0));
+  /** The crate holds the music deck (otherwise the playlist player, playing or idle). */
+  protected readonly crate = computed(() => this.cr.crate() !== null);
+  /** Transport, scrubber and volume act on whichever player holds the deck; both have the same members. */
+  protected readonly deck = computed<PlaylistPlayer | CratePlayer>(() => (this.crate() ? this.cr : this.pl));
+  protected readonly active = computed(() => this.crate() || this.pl.playlist() !== null);
+  protected readonly volume = computed(() => (this.crate() ? this.cr.crate()!.volume : (this.pl.playlist()?.volume ?? 1)));
+  protected readonly loop = computed(() => (this.crate() ? !!this.cr.track()?.loop : !!this.pl.playlist()?.loop));
+  protected readonly seekPct = computed(() => (this.deck().duration() ? (this.deck().currentTime() / this.deck().duration()) * 100 : 0));
 }

@@ -18,9 +18,11 @@ export const routes: Routes = [
       { path: 'playlists/:id', loadComponent: () => import('./playlists/playlist-page').then((m) => m.PlaylistPage) },
       { path: 'soundboards', loadComponent: () => import('./soundboards/soundboards-page').then((m) => m.SoundboardsPage) },
       { path: 'soundboards/:id', loadComponent: () => import('./soundboards/soundboard-page').then((m) => m.SoundboardPage) },
+      { path: 'crates', loadComponent: () => import('./crates/crates-page').then((m) => m.CratesPage) },
+      { path: 'crates/:id', loadComponent: () => import('./crates/crate-page').then((m) => m.CratePage) },
       {
-        path: 'soundboards/:id/sounds/:soundId',
-        loadComponent: () => import('./soundboards/sound-detail-page').then((m) => m.SoundDetailPage),
+        path: 'crates/:id/tracks/:trackId',
+        loadComponent: () => import('./crates/crate-track-page').then((m) => m.CrateTrackPage),
         canDeactivate: [(page: { canLeave?: () => Promise<boolean> }) => page.canLeave?.() ?? true],
       },
       { path: 'categories', loadComponent: () => import('./categories/categories-page').then((m) => m.CategoriesPage) },

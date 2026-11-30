@@ -7,12 +7,10 @@ import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { NotifyService } from '../core/notify';
 import { plural } from '../core/plural';
-import { AddToDialog } from './add-to-dialog';
+import { ADD_KINDS, AddToDialog, type AddKind as Kind } from './add-to-dialog';
 import { LibraryStore } from './library-store';
 import { pickDiff, pickSummary } from './library-pick';
 import { dirOf, visibleRows, type TreeNode } from './library-tree';
-
-type Kind = 'playlist' | 'soundboard';
 
 @Component({
   selector: 'echo-library-page',
@@ -21,7 +19,7 @@ type Kind = 'playlist' | 'soundboard';
     <div class="page">
       @if (target(); as t) {
         <div class="banner">
-          <span class="icon">{{ t.kind === 'playlist' ? 'queue_music' : 'grid_view' }}</span>
+          <span class="icon">{{ t.icon }}</span>
           <span class="what">Adding to {{ t.kind }} <b>{{ t.name }}</b></span>
           <span class="count">+{{ diff().add.length }} −{{ diff().remove.length }}</span>
           <button class="btn" type="button" (click)="leave()">Cancel</button>
@@ -30,7 +28,7 @@ type Kind = 'playlist' | 'soundboard';
       } @else if (addTo()) {
         <div class="empty-state">
           <span class="icon">help</span>
-          That playlist or soundboard no longer exists.
+          That playlist, soundboard or crate no longer exists.
           <a class="btn" routerLink="/library">Back to the library</a>
         </div>
       }
@@ -130,6 +128,9 @@ type Kind = 'playlist' | 'soundboard';
                   @if (m.boards.length) {
                     <span [title]="m.boards.join('\n')"><span class="icon">grid_view</span>{{ m.boards.length }}</span>
                   }
+                  @if (m.crates.length) {
+                    <span [title]="m.crates.join('\n')"><span class="icon">inventory_2</span>{{ m.crates.length }}</span>
+                  }
                 </span>
               }
             </div>
@@ -149,6 +150,9 @@ type Kind = 'playlist' | 'soundboard';
           </button>
           <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="addDialog('soundboard')">
             <span class="icon">grid_view</span>Add to soundboard…
+          </button>
+          <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="addDialog('crate')">
+            <span class="icon">inventory_2</span>Add to crate…
           </button>
         }
         <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="newFolder(contextParent())">
@@ -344,7 +348,7 @@ type Kind = 'playlist' | 'soundboard';
   `,
 })
 export class LibraryPage {
-  /** Query param `addTo=playlist:<id>` or `soundboard:<id>` (add mode). */
+  /** Query param `addTo=playlist:<id>`, `soundboard:<id>` or `crate:<id>` (add mode). */
   readonly addTo = input<string>();
   /** Query param `dir`: the folder being shown (library-relative; absent = root). */
   readonly dir = input<string>();
@@ -385,19 +389,15 @@ export class LibraryPage {
   private anchor: string | null = null;
   private dragging: string[] = [];
 
-  /** The playlist/soundboard being added to, with the paths it already holds. */
+  /** The playlist/soundboard/crate being added to, with the paths it already holds. */
   protected readonly target = computed(() => {
     const v = this.addTo();
     const i = v?.indexOf(':') ?? -1;
     if (!v || i < 0) return null;
-    const kind = v.slice(0, i), id = v.slice(i + 1);
-    const d = this.data.data();
-    if (kind === 'playlist') {
-      const p = d.playlists.find((x) => x.id === id);
-      return p ? { kind: 'playlist' as Kind, id, name: p.name, has: new Set(p.entries.map((e) => e.path)) } : null;
-    }
-    const b = kind === 'soundboard' ? d.soundboards.find((x) => x.id === id) : undefined;
-    return b ? { kind: 'soundboard' as Kind, id, name: b.name, has: new Set(b.sounds.map((s) => s.path)) } : null;
+    const kind = v.slice(0, i) as Kind, id = v.slice(i + 1);
+    const k = Object.hasOwn(ADD_KINDS, kind) ? ADD_KINDS[kind] : undefined;
+    const found = k?.list(this.data.data()).find((x) => x.id === id);
+    return k && found ? { kind, id, name: found.name, icon: k.icon, has: new Set(found.paths) } : null;
   });
 
   /** Add mode: the change Save would make. */
@@ -585,7 +585,7 @@ export class LibraryPage {
     const paths = [...this.selected()];
     if (!paths.length) return;
     const d = this.data.data();
-    const used = new Set([...d.playlists.flatMap((p) => p.entries.map((e) => e.path)), ...d.soundboards.flatMap((b) => b.sounds.map((s) => s.path))]);
+    const used = new Set(Object.values(ADD_KINDS).flatMap((k) => k.list(d).flatMap((x) => x.paths)));
     const files = this.lib.filesUnder(paths);
     const inUse = files.filter((f) => used.has(f)).length;
     const what = paths.length === 1 ? `"${this.lib.tree().nodes.get(paths[0])?.name ?? paths[0]}"` : `${paths.length} items`;
@@ -593,22 +593,21 @@ export class LibraryPage {
       title: 'Delete to Recycle Bin',
       message:
         `Move ${what} (${plural(files.length, 'audio file')}) to the Recycle Bin?` +
-        (inUse ? ` ${inUse} of the selected ${inUse === 1 ? 'track is' : 'tracks are'} used in playlists or soundboards and will show as missing.` : ''),
+        (inUse ? ` ${inUse} of the selected ${inUse === 1 ? 'track is' : 'tracks are'} used in playlists, soundboards or crates and will show as missing.` : ''),
       okText: 'Delete',
       danger: true,
     });
     if (ok && (await this.lib.trash(paths))) this.selected.set(new Set());
   }
 
-  // ---- add to playlist / soundboard ----
+  // ---- add to playlist / soundboard / crate ----
 
   protected async addDialog(kind: Kind): Promise<void> {
     const paths = this.lib.filesUnder(this.selected());
     if (!paths.length) return void this.notify.info('There are no audio files in the selection');
     const ref = this.dialog.open<string | undefined>(AddToDialog, { data: { kind, count: paths.length }, panelClass: 'echo-dialog' });
     const id = await firstValueFrom(ref.closed, { defaultValue: undefined });
-    const d = this.data.data();
-    const found = id ? (kind === 'playlist' ? d.playlists : d.soundboards).find((x) => x.id === id) : undefined;
+    const found = id ? ADD_KINDS[kind].list(this.data.data()).find((x) => x.id === id) : undefined;
     if (found) this.addPaths({ kind, id: found.id, name: found.name }, paths);
   }
 
@@ -618,12 +617,14 @@ export class LibraryPage {
       this.notify.info(`Added ${plural(paths.length, 'track')} to ${t.name}`);
       return;
     }
-    const added = this.data.addToSoundboard(t.id, paths);
+    const board = t.kind === 'soundboard';
+    const added = board ? this.data.addToSoundboard(t.id, paths) : this.data.addToCrate(t.id, paths);
     const dup = paths.length - added;
+    const noun = board ? 'sound' : 'track', where = board ? 'on the board' : 'in the crate';
     this.notify.info(
       added
-        ? `Added ${plural(added, 'sound')} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already on the board)` : '')
-        : `Nothing added: ${dup === 1 ? 'that sound was' : `all ${dup} sounds were`} already on ${t.name}`,
+        ? `Added ${plural(added, noun)} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already ${where})` : '')
+        : `Nothing added: ${dup === 1 ? `that ${noun} was` : `all ${dup} ${noun}s were`} already ${board ? 'on' : 'in'} ${t.name}`,
     );
   }
 
@@ -636,16 +637,21 @@ export class LibraryPage {
     if (remove.length) {
       const gone = new Set(remove);
       if (t.kind === 'playlist') this.data.updatePlaylist(t.id, (p) => ({ ...p, entries: p.entries.filter((e) => !gone.has(e.path)) }));
-      else this.data.updateSoundboard(t.id, (b) => ({ ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) }));
+      else if (t.kind === 'soundboard') this.data.updateSoundboard(t.id, (b) => ({ ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) }));
+      else this.data.removeFromCrate(t.id, gone);
     }
-    if (add.length) (t.kind === 'playlist' ? this.data.addToPlaylist(t.id, add) : this.data.addToSoundboard(t.id, add));
+    if (add.length) {
+      if (t.kind === 'playlist') this.data.addToPlaylist(t.id, add);
+      else if (t.kind === 'soundboard') this.data.addToSoundboard(t.id, add);
+      else this.data.addToCrate(t.id, add);
+    }
     this.notify.info(pickSummary(add.length, remove.length));
     this.leave();
   }
 
   protected leave(): void {
     const t = this.target();
-    void this.router.navigate(t ? [t.kind === 'playlist' ? '/playlists' : '/soundboards', t.id] : ['/library']);
+    void this.router.navigate(t ? [ADD_KINDS[t.kind].route, t.id] : ['/library']);
   }
 
   // ---- drag and drop (move) ----

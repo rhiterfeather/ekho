@@ -1,17 +1,21 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import type { Category } from '../../../shared/data';
-import { EMPTY, toggleValue, type Filters, type countValues } from './soundboard-filter';
+import { EMPTY, toggleValue, type Filters, type countValues } from './crate-filter';
 
 export interface Facet {
   cat: Category;
   counts: ReturnType<typeof countValues>;
 }
 
-/** The soundboard's filter side panel: a section per used category, then the color legend. */
+/** The crate's filter side panel: a section per category used in the crate. */
 @Component({
-  selector: 'echo-soundboard-filter-panel',
+  selector: 'echo-crate-filter-panel',
   host: { class: 'panel', role: 'complementary', 'aria-label': 'Filters' },
   template: `
+    <div class="top">
+      <span class="eyebrow">Filters</span>
+      <button class="icon-btn" type="button" title="Close filters" (click)="closed.emit()"><span class="icon">close</span></button>
+    </div>
     @for (f of facets(); track f.cat.id) {
       <section>
         <h3 class="eyebrow"><span class="dot" [style.background]="f.cat.color"></span>{{ f.cat.name }}</h3>
@@ -33,14 +37,6 @@ export interface Facet {
         }
       </section>
     }
-    <section>
-      <h3 class="eyebrow">Legend</h3>
-      <div class="chips">
-        @for (c of legend(); track c.id) {
-          <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
-        }
-      </div>
-    </section>
   `,
   styles: `
     :host {
@@ -50,6 +46,16 @@ export interface Facet {
       padding: 12px 14px;
       max-height: calc(100vh - 330px);
       overflow-y: auto;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -4px -6px 8px 0;
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+      }
     }
     section {
       margin-bottom: 14px;
@@ -84,18 +90,12 @@ export interface Facet {
         white-space: nowrap;
       }
     }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
   `,
 })
-export class SoundboardFilterPanel {
+export class CrateFilterPanel {
   readonly facets = input.required<Facet[]>();
-  /** Categories to show in the legend. */
-  readonly legend = input.required<Category[]>();
   readonly filters = model.required<Filters>();
+  readonly closed = output<void>();
 
   protected readonly EMPTY = EMPTY;
 

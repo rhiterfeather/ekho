@@ -107,7 +107,7 @@ export class DialogService {
     return this.prompt({ title: `Rename ${kind}`, label: 'Name', value: current, okText: 'Rename' });
   }
 
-  /** For playlists and soundboards: deleting one never touches the audio files. */
+  /** For playlists, soundboards and crates: deleting one never touches the audio files. */
   confirmDelete(kind: string, name: string): Promise<boolean> {
     return this.confirm({ title: `Delete ${kind}`, message: `Delete "${name}"? The audio files stay in your library.`, okText: 'Delete', danger: true });
   }

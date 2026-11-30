@@ -20,13 +20,13 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
   template: `
     <div class="page">
       <div class="page-header">
-        <button class="icon-btn" type="button" [title]="board() ? 'Back to the board' : 'All soundboards'" [routerLink]="board() ? ['/soundboards', board()] : ['/soundboards']">
+        <button class="icon-btn" type="button" [title]="crate() ? 'Back to the crate' : 'All crates'" [routerLink]="crate() ? ['/crates', crate()] : ['/crates']">
           <span class="icon">arrow_back</span>
         </button>
         <h1>Categories</h1>
       </div>
       <p class="intro">
-        Categories describe your tracks so soundboards can be searched and filtered. Values belong to the track and apply everywhere it is used.
+        Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is in.
       </p>
 
       <div class="kinds">
@@ -210,8 +210,8 @@ export class CategoriesPage {
   private readonly dialogs = inject(DialogService);
   private readonly injector = inject(Injector);
 
-  /** Query param: the board this page was opened from (back goes there). */
-  readonly board = input<string>();
+  /** Query param: the crate this page was opened from (back goes there). */
+  readonly crate = input<string>();
 
   protected readonly kinds = KINDS;
   protected readonly colors = CHIP_COLORS;

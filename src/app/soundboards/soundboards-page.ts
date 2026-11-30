@@ -15,7 +15,6 @@ import { SoundboardPlayer } from './soundboard-player';
       <div class="page-header">
         <h1>Soundboards</h1>
         <div class="actions">
-          <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
           <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>New soundboard</button>
         </div>
       </div>
@@ -115,10 +114,6 @@ export class SoundboardsPage {
 
   protected open(id: string): void {
     void this.router.navigate(['/soundboards', id]);
-  }
-
-  protected manageCategories(): void {
-    void this.router.navigate(['/categories']);
   }
 
   protected async create(): Promise<void> {

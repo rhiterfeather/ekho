@@ -14,6 +14,10 @@ const base = () => ({
   },
   playlists: [],
   soundboards: [],
+  crates: [
+    { id: 'c1', name: 'Shows both', volume: 1, tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
+    { id: 'c2', name: 'Shows neither', volume: 1, tracks: [], pins: [], columns: [], loopAll: false },
+  ],
 }) as never as import('../../../shared/data').EchoData;
 
 let d = base();
@@ -53,4 +57,6 @@ d = deleteCategory(base(), 'm');
 assert.deepEqual(d.categories.map((c) => c.id), ['t']);
 assert.deepEqual(d.tracks['a'].values, { t: 'Loop' });
 assert.deepEqual(d.tracks['b'].values, {});
+assert.deepEqual(d.crates[0].columns, ['t']); // its column goes from every crate
+assert.deepEqual(d.crates[1].columns, []); // a crate that didn't show it is unchanged
 console.log('category-ops ok');

@@ -20,7 +20,7 @@ import { DiscordService } from './discord';
           {{ statusText() }}
         </span>
       </div>
-      <p class="lead">Stream everything Echo plays (playlists, soundboards and browser tabs) into a voice channel through your own bot.</p>
+      <p class="lead">Stream everything Echo plays (playlists, soundboards, crates and browser tabs) into a voice channel through your own bot.</p>
       @if (state().status === 'error' && state().error) {
         <p class="error"><span class="icon">error</span>{{ state().error }}</p>
       }

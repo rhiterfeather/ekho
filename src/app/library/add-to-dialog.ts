@@ -1,36 +1,45 @@
 import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
+import type { EchoData } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { PluralPipe } from '../core/plural';
 
+/** What library tracks can be added to. */
+export type AddKind = 'playlist' | 'soundboard' | 'crate';
+
+/** Per kind: sidebar icon, page route, and its containers with the paths each holds. */
+export const ADD_KINDS: Record<AddKind, { icon: string; route: string; list: (d: EchoData) => { id: string; name: string; paths: string[] }[] }> = {
+  playlist: { icon: 'queue_music', route: '/playlists', list: (d) => d.playlists.map((p) => ({ id: p.id, name: p.name, paths: p.entries.map((e) => e.path) })) },
+  soundboard: { icon: 'grid_view', route: '/soundboards', list: (d) => d.soundboards.map((b) => ({ id: b.id, name: b.name, paths: b.sounds.map((s) => s.path) })) },
+  crate: { icon: 'inventory_2', route: '/crates', list: (d) => d.crates.map((c) => ({ id: c.id, name: c.name, paths: c.tracks.map((t) => t.path) })) },
+};
+
 export interface AddToDialogData {
-  kind: 'playlist' | 'soundboard';
+  kind: AddKind;
   count: number;
 }
 
-/** Pick an existing playlist/soundboard or create one. Closes with its id (undefined when cancelled). */
+/** Pick an existing playlist/soundboard/crate or create one. Closes with its id (undefined when cancelled). */
 @Component({
   selector: 'echo-add-to-dialog',
   imports: [PluralPipe],
   host: { class: 'echo-dialog-body' },
   template: `
-    <h2>Add {{ opts.count | plural: 'track' }} to {{ playlist ? 'a playlist' : 'a soundboard' }}</h2>
+    <h2>Add {{ opts.count | plural: 'track' }} to a {{ opts.kind }}</h2>
     <div class="list">
       @for (t of targets(); track t.id) {
         <button class="item" type="button" (click)="ref.close(t.id)">
-          <span class="icon">{{ playlist ? 'queue_music' : 'grid_view' }}</span>
+          <span class="icon">{{ icon }}</span>
           <span class="name">{{ t.name }}</span>
-          <span class="badge">{{ t.count }}</span>
+          <span class="badge">{{ t.paths.length }}</span>
         </button>
       } @empty {
-        <p class="message">{{ playlist ? 'No playlists yet.' : 'No soundboards yet.' }}</p>
+        <p class="message">No {{ opts.kind }}s yet.</p>
       }
     </div>
     <div class="buttons">
-      <button class="btn" type="button" (click)="create()">
-        <span class="icon">add</span>{{ playlist ? 'New playlist…' : 'New soundboard…' }}
-      </button>
+      <button class="btn" type="button" (click)="create()"><span class="icon">add</span>New {{ opts.kind }}…</button>
       <span class="grow"></span>
       <button class="btn" type="button" (click)="ref.close()">Cancel</button>
     </div>
@@ -88,17 +97,13 @@ export class AddToDialog {
   protected readonly ref = inject<DialogRef<string | undefined>>(DialogRef);
   private readonly data = inject(DataStore);
   private readonly dialogs = inject(DialogService);
-  protected readonly playlist = this.opts.kind === 'playlist';
+  protected readonly icon = ADD_KINDS[this.opts.kind].icon;
 
-  protected readonly targets = computed(() => {
-    const d = this.data.data();
-    return this.playlist
-      ? d.playlists.map((p) => ({ id: p.id, name: p.name, count: p.entries.length }))
-      : d.soundboards.map((b) => ({ id: b.id, name: b.name, count: b.sounds.length }));
-  });
+  protected readonly targets = computed(() => ADD_KINDS[this.opts.kind].list(this.data.data()));
 
   protected async create(): Promise<void> {
-    const name = await this.dialogs.promptNew(this.playlist ? 'playlist' : 'soundboard');
-    if (name) this.ref.close(this.playlist ? this.data.createPlaylist(name) : this.data.createSoundboard(name));
+    const kind = this.opts.kind;
+    const name = await this.dialogs.promptNew(kind);
+    if (name) this.ref.close(kind === 'playlist' ? this.data.createPlaylist(name) : kind === 'soundboard' ? this.data.createSoundboard(name) : this.data.createCrate(name));
   }
 }

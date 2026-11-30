@@ -1,4 +1,4 @@
-// Pure search/filter semantics for soundboard sounds (and counts for the filter panel).
+// Pure search/filter/sort semantics for crate tracks (and counts for the filter panel).
 import type { Category, CategoryValue } from '../../../shared/data';
 
 /** Filter value meaning "the track has no value in this category". */
@@ -6,6 +6,12 @@ export const EMPTY = '\u0000empty';
 
 /** categoryId -> selected values (select/multi/tags, may include EMPTY) or a substring (text). */
 export type Filters = Record<string, string[] | string>;
+
+/** Sort column: `by` is a category id, or null for the title. */
+export interface Sort {
+  by: string | null;
+  desc: boolean;
+}
 
 export interface Item {
   name: string;
@@ -37,6 +43,27 @@ function matchesFilters(item: Item, categories: readonly Category[], filters: Fi
 
 export function filterItems<T extends Item>(items: readonly T[], categories: readonly Category[], search: string, filters: Filters): T[] {
   return items.filter((i) => matchesSearch(i, search) && matchesFilters(i, categories, filters));
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+
+/**
+ * Sorted copy. A category sorts by its values joined in stored order; tracks without a value go last in both
+ * directions. Ties fall back to the title (ascending).
+ */
+export function sortItems<T extends Item>(items: readonly T[], sort: Sort): T[] {
+  const dir = sort.desc ? -1 : 1;
+  const keyed = items.map((item) => ({ item, key: sort.by === null ? item.name : valuesOf(item.values[sort.by]).join(', ') }));
+  keyed.sort((a, b) => {
+    if (!a.key !== !b.key) return a.key ? -1 : 1;
+    return dir * collator.compare(a.key, b.key) || collator.compare(a.item.name, b.item.name);
+  });
+  return keyed.map((k) => k.item);
+}
+
+/** Header click: the same column flips direction, another column starts ascending. */
+export function nextSort(cur: Sort, by: string | null): Sort {
+  return cur.by === by ? { by, desc: !cur.desc } : { by, desc: false };
 }
 
 /** Value counts for a list-kind category: options first (in order), then unknown values; only values in use. `empty` = items without a value. */

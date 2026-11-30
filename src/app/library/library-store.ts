@@ -25,19 +25,20 @@ export class LibraryStore {
   /** Folders that are open in the page; kept while the app runs. */
   readonly expanded = signal<ReadonlySet<string>>(new Set());
 
-  /** Track path -> names of the playlists / soundboards that hold it; one pass per data change. */
+  /** Track path -> names of the playlists / soundboards / crates that hold it; one pass per data change. */
   readonly membership = computed(() => {
-    const out = new Map<string, { playlists: string[]; boards: string[] }>();
+    const out = new Map<string, { playlists: string[]; boards: string[]; crates: string[] }>();
     const seen = new Set<string>(); // path + container id: a playlist holding a track twice counts once
-    const add = (path: string, key: 'playlists' | 'boards', id: string, name: string) => {
+    const add = (path: string, key: 'playlists' | 'boards' | 'crates', id: string, name: string) => {
       if (seen.has(`${path}\n${id}`)) return;
       seen.add(`${path}\n${id}`);
-      const m = out.get(path) ?? out.set(path, { playlists: [], boards: [] }).get(path)!;
+      const m = out.get(path) ?? out.set(path, { playlists: [], boards: [], crates: [] }).get(path)!;
       m[key].push(name);
     };
     const d = this.data.data();
     for (const p of d.playlists) for (const e of p.entries) add(e.path, 'playlists', p.id, p.name);
     for (const b of d.soundboards) for (const s of b.sounds) add(s.path, 'boards', b.id, b.name);
+    for (const c of d.crates) for (const t of c.tracks) add(t.path, 'crates', c.id, c.name);
     return out;
   });
 
@@ -174,7 +175,7 @@ export class LibraryStore {
     return res.path;
   }
 
-  /** Moves to the Recycle Bin; playlists/soundboards keep their (now missing) references. */
+  /** Moves to the Recycle Bin; playlists/soundboards/crates keep their (now missing) references. */
   async trash(paths: string[]): Promise<boolean> {
     return (await this.run(echo.invoke('library:trash', paths).then(() => true))) === true;
   }

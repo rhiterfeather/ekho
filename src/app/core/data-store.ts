@@ -1,10 +1,10 @@
 import { Injectable, signal } from '@angular/core';
-import { emptyData, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
+import { emptyData, movePaths, type Crate, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
 
-/** Single source of truth for the library data (playlists, soundboards, categories, track metadata). */
+/** Single source of truth for the library data (playlists, soundboards, crates, categories, track metadata). */
 @Injectable({ providedIn: 'root' })
 export class DataStore {
   private readonly _data = signal<EchoData>(emptyData());
@@ -31,7 +31,7 @@ export class DataStore {
     this.flush();
     try {
       const res = await echo.invoke<{ root: string; data: EchoData | null }>('store:load');
-      const data = withCurrentColors(res.data ?? emptyData());
+      const data = res.data ?? emptyData();
       this.saved = data;
       this._root.set(res.root);
       this._data.set(data);
@@ -127,34 +127,50 @@ export class DataStore {
     return count;
   }
 
-  /** Re-points references after files moved: old path -> new path. Moved metadata wins over existing metadata at the target. */
-  applyPathMoves(moves: Map<string, string>): void {
-    if (!moves.size) return;
-    const to = (p: string) => moves.get(p) ?? p;
-    this.update((d) => {
-      const tracks: Record<string, TrackMeta> = {};
-      for (const [path, meta] of Object.entries(d.tracks)) if (!moves.has(path)) tracks[path] = meta;
-      for (const [path, meta] of Object.entries(d.tracks)) if (moves.has(path)) tracks[to(path)] = meta;
-      return {
-        ...d,
-        tracks,
-        playlists: d.playlists.map((p) => ({ ...p, entries: p.entries.map((e) => ({ ...e, path: to(e.path) })) })),
-        soundboards: d.soundboards.map((b) => {
-          const seen = new Set<string>(); // a board holds each path once
-          const sounds = b.sounds.map((s) => ({ ...s, path: to(s.path) })).filter((s) => !seen.has(s.path) && seen.add(s.path));
-          return { ...b, sounds };
-        }),
-      };
+  createCrate(name: string): string {
+    const id = crypto.randomUUID();
+    this.update((d) => ({ ...d, crates: [...d.crates, { id, name, volume: 1, tracks: [], pins: [], columns: [], loopAll: false }] }));
+    return id;
+  }
+
+  updateCrate(id: string, fn: (c: Crate) => Crate): void {
+    this.update((d) => ({ ...d, crates: d.crates.map((c) => (c.id === id ? fn(c) : c)) }));
+  }
+
+  /** The audio files stay in the library; only the crate goes. */
+  deleteCrate(id: string): void {
+    this.update((d) => ({ ...d, crates: d.crates.filter((c) => c.id !== id) }));
+  }
+
+  /** Adds the paths that are not in the crate yet; returns how many were added. */
+  addToCrate(id: string, paths: string[]): number {
+    let count = 0;
+    this.update((d) => ({
+      ...d,
+      tracks: withTracks(d.tracks, paths),
+      crates: d.crates.map((c) => {
+        if (c.id !== id) return c;
+        const have = new Set(c.tracks.map((t) => t.path));
+        const added = paths.filter((p) => !have.has(p) && have.add(p));
+        count = added.length;
+        return { ...c, tracks: [...c.tracks, ...added.map((path) => ({ id: crypto.randomUUID(), path, loop: c.loopAll, favorite: false }))] };
+      }),
+    }));
+    return count;
+  }
+
+  /** Removes the crate's tracks with these paths (and their pins). */
+  removeFromCrate(id: string, paths: ReadonlySet<string>): void {
+    this.updateCrate(id, (c) => {
+      const gone = new Set(c.tracks.filter((t) => paths.has(t.path)).map((t) => t.id));
+      return { ...c, tracks: c.tracks.filter((t) => !gone.has(t.id)), pins: c.pins.filter((p) => !gone.has(p)) };
     });
   }
-}
 
-/** Palette colors that were replaced (old -> new); categories saved with an old one get the new one. */
-const RENAMED_COLORS: Record<string, string> = { '#ff3dcb': '#ff3db4', '#e83dff': '#c04dff' };
-
-function withCurrentColors(d: EchoData): EchoData {
-  if (!d.categories.some((c) => RENAMED_COLORS[c.color.toLowerCase()])) return d;
-  return { ...d, categories: d.categories.map((c) => ({ ...c, color: RENAMED_COLORS[c.color.toLowerCase()] ?? c.color })) };
+  /** Re-points references after files moved: old path -> new path (see `movePaths`). */
+  applyPathMoves(moves: Map<string, string>): void {
+    if (moves.size) this.update((d) => movePaths(d, moves));
+  }
 }
 
 function withTracks(tracks: Record<string, TrackMeta>, paths: string[]): Record<string, TrackMeta> {

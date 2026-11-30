@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { emptyData, type EchoData } from '../shared/data.ts';
+import type { EchoData } from '../shared/data.ts';
 import { notify } from './notify.ts';
 import { getLibraryRoot } from './settings.ts';
 
@@ -16,8 +16,8 @@ const loadedRoots = new Set<string>();
 function readData(file: string): EchoData {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); // editors may add a BOM
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
-  // Fill anything missing so the renderer can rely on the shape.
-  return { ...emptyData(), ...raw };
+  // ponytail: Echo writes this file; until the first public release its shape changes freely (no migrations).
+  return raw as EchoData;
 }
 
 function load(): { root: string; data: EchoData | null } {

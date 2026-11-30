@@ -4,6 +4,7 @@ import { DataStore } from '../core/data-store';
 import { mediaUrl, trackName } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
+import { claimDeck } from './music-deck';
 import { EMPTY_QUEUE, advance, rebuild, retreat, start, track, type QueueCtx, type QueueState } from './playlist-queue';
 
 /** The one playlist player: a single HTMLAudioElement; the play order comes from playlist-queue.ts. */
@@ -31,6 +32,7 @@ export class PlaylistPlayer {
   private queue: QueueState = EMPTY_QUEUE;
   private failed = new Set<string>();
   private dir: 1 | -1 = 1;
+  private readonly release = () => this.stop();
 
   constructor() {
     const a = this.audio;
@@ -179,6 +181,7 @@ export class PlaylistPlayer {
     const p = this.playlist();
     const path = p?.entries.find((e) => e.id === q.cur)?.path;
     if (!path) return this.stop();
+    claimDeck(this.release); // a crate track stops
     this.queue = q;
     this.entryId.set(q.cur);
     this.currentTime.set(0);

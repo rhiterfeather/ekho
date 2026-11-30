@@ -7,7 +7,7 @@ import { tabEvents } from '../tabs.ts';
 import { FRAME_BYTES } from './opus.ts';
 
 // Main side of the hidden mixer window (mixer.html + mixer-preload.ts): hands it every audio source to
-// tab-capture (the main window, where playlists and soundboards play, and every browser tab), forwards tab
+// tab-capture (the main window, where playlists, soundboards and crates play, and every browser tab), forwards tab
 // mutes and the "This Computer" selection, and receives the mixed PCM frames.
 
 let mixer: BrowserWindow | null = null;

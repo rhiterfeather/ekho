@@ -1,33 +1,19 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { CategoryValue, Soundboard, SoundboardSound } from '../../../shared/data';
+import type { Soundboard, SoundboardSound } from '../../../shared/data';
 import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
-import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, toggleValue, valuesOf, type Filters } from './soundboard-filter';
-import { SoundboardFilterPanel } from './soundboard-filter-panel';
 import { SoundboardPlayer } from './soundboard-player';
 
-const MAX_CHIPS = 6; // ponytail: a fixed chip count approximates "two rows"; the rest go into "+N".
-
-/** A board track's display data: everything except the sound's own volume/loop. */
-interface TrackRow {
-  path: string;
-  name: string;
-  values: Record<string, CategoryValue>;
-  missing: boolean;
-  chips: { color: string; value: string; cat: string }[];
-  tooltip: string;
-}
 @Component({
   selector: 'echo-soundboard-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, SoundboardFilterPanel, KeyClick],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, KeyClick],
   template: `
     @if (board(); as b) {
       <div class="page">
@@ -38,98 +24,51 @@ interface TrackRow {
             <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
-          <span class="spacer"></span>
-          <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
         </div>
-        <div class="toolbar controls-row">
+        <div class="toolbar">
           <span class="icon vol-icon">{{ b.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
           <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" #boardVol (input)="setBoardVolume(+boardVol.value)" />
-          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset track volumes</button>
+          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset sound volumes</button>
           <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span class="icon">repeat</span>Loop all</button>
           <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
+          <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add sounds</button>
           <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
         </div>
 
         @if (b.sounds.length === 0) {
           <div class="empty-state">
             <span class="icon">library_music</span>
-            <p>This board is empty. Add tracks from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
+            <p>This board is empty. Add sounds from your library.</p>
+            <button class="btn primary" type="button" (click)="addTracks()"><span class="icon">add</span>Add sounds</button>
           </div>
         } @else {
-          <div class="searchbar">
-            <span class="icon dim">search</span>
-            <input class="input search" type="search" placeholder="Search sounds" [value]="search()" #searchBox (input)="search.set(searchBox.value)" />
-            @if (usedCats().length) {
-              <button class="btn" type="button" [class.on]="filterOpen()" (click)="filterOpen.set(!filterOpen())">
-                <span class="icon">filter_list</span>Filters
-                @if (activeCount()) {
-                  <span class="badge">{{ activeCount() }}</span>
-                }
-              </button>
-            }
-          </div>
-          @if (activeChips().length) {
-            <div class="active">
-              @for (a of activeChips(); track a.key) {
-                <button class="chip removable" type="button" [style.--c]="a.color" (click)="removeActive(a.catId, a.value)">
-                  {{ a.label }}<span class="icon">close</span>
-                </button>
-              }
-              <button class="btn small" type="button" (click)="clearAll()">Clear all</button>
-            </div>
-          }
-          <div class="body">
-            @if (filterOpen() && usedCats().length) {
-              <echo-soundboard-filter-panel [facets]="facets()" [legend]="usedCats()" [(filters)]="filters" />
-            }
-            @if (shown().length === 0) {
-              <div class="empty-state grow">
-                <span class="icon">search_off</span>
-                <p>No sounds match.</p>
-                <button class="btn" type="button" (click)="clearAll(); search.set('')">Clear search and filters</button>
-              </div>
-            } @else {
-              <div class="grid">
-                @for (r of shown(); track r.sound.id) {
-                  <div class="card sound" role="button" echoKeyClick [class.playing]="player.isPlaying(r.sound.id)" [class.missing]="r.missing"
-                    (click)="player.toggle(b.id, r.sound.id)">
-                    <div class="top">
-                      <span class="icon state filled">{{ player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle' }}</span>
-                      <span class="title" [title]="r.sound.path">{{ r.name }}</span>
-                      @if (r.missing) {
-                        <span class="badge miss">missing</span>
-                      }
+          <div class="grid">
+            @for (r of sounds(); track r.sound.id) {
+              <div class="card sound" role="button" echoKeyClick [class.playing]="player.isPlaying(r.sound.id)" [class.missing]="r.missing"
+                (click)="player.toggle(b.id, r.sound.id)">
+                <div class="top">
+                  <span class="icon state filled">{{ player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle' }}</span>
+                  <span class="title" [title]="r.sound.path">{{ r.name }}</span>
+                  @if (r.missing) {
+                    <span class="badge miss">missing</span>
+                  }
+                </div>
+                <div class="controls" (click)="$event.stopPropagation()">
+                  <button class="icon-btn" type="button" title="Loop" [class.active]="r.sound.loop" (click)="patch(r.sound.id, { loop: !r.sound.loop })">
+                    <span class="icon">repeat</span>
+                  </button>
+                  <input class="slider" type="range" min="0" max="1" step="0.01" title="Sound volume" [value]="r.sound.volume" [style.--p.%]="r.sound.volume * 100"
+                    #soundVol (input)="patch(r.sound.id, { volume: +soundVol.value })" />
+                  <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span class="icon">more_vert</span></button>
+                  <ng-template #menu>
+                    <div class="menu" cdkMenu>
+                      <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)"><span class="icon">playlist_remove</span>Remove from board</button>
                     </div>
-                    <div class="chips">
-                      @for (c of r.chips.slice(0, MAX_CHIPS); track $index) {
-                        <span class="chip" [style.--c]="c.color">{{ c.value }}</span>
-                      }
-                      @if (r.chips.length > MAX_CHIPS) {
-                        <span class="chip more" [title]="r.tooltip">+{{ r.chips.length - MAX_CHIPS }}</span>
-                      }
-                    </div>
-                    <div class="controls" (click)="$event.stopPropagation()">
-                      <button class="icon-btn" type="button" title="Loop" [class.active]="r.sound.loop" (click)="patch(r.sound.id, { loop: !r.sound.loop })">
-                        <span class="icon">repeat</span>
-                      </button>
-                      <input class="slider" type="range" min="0" max="1" step="0.01" title="Sound volume" [value]="r.sound.volume" [style.--p.%]="r.sound.volume * 100"
-                        #soundVol (input)="patch(r.sound.id, { volume: +soundVol.value })" />
-                      <button class="icon-btn" type="button" title="Edit track details" (click)="edit(r.sound.id)"><span class="icon">edit</span></button>
-                      <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span class="icon">more_vert</span></button>
-                      <ng-template #menu>
-                        <div class="menu" cdkMenu>
-                          <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(r.sound.id)"><span class="icon">edit</span>Edit details</button>
-                          <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)"><span class="icon">playlist_remove</span>Remove from board</button>
-                        </div>
-                      </ng-template>
-                    </div>
-                    @if (player.isPlaying(r.sound.id)) {
-                      <span class="progress" [style.width.%]="player.progressOf(r.sound.id) * 100"></span>
-                    }
-                  </div>
+                  </ng-template>
+                </div>
+                @if (player.isPlaying(r.sound.id)) {
+                  <span class="progress" [style.width.%]="player.progressOf(r.sound.id) * 100"></span>
                 }
               </div>
             }
@@ -147,9 +86,6 @@ interface TrackRow {
     }
   `,
   styles: `
-    .dim {
-      color: var(--text-dim);
-    }
     .head {
       display: flex;
       align-items: center;
@@ -172,54 +108,18 @@ interface TrackRow {
     .vol-icon {
       color: var(--text-dim);
     }
-    .controls-row {
-      margin-bottom: 16px;
-    }
-    .toolbar,
-    .searchbar,
-    .active {
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
-    }
-    .search {
-      flex: 1;
-      max-width: 420px;
+      margin-bottom: 16px;
     }
     .btn.on {
       border-color: var(--neon-cyan);
       color: var(--neon-cyan);
     }
-    .btn.small {
-      height: 24px;
-      padding: 0 10px;
-      font-size: 12px;
-    }
-    .chip.removable {
-      cursor: pointer;
-      font-family: inherit;
-      .icon {
-        font-size: 14px;
-      }
-    }
-    .body {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .grow {
-      flex: 1;
-    }
     .grid {
-      flex: 1;
-      min-width: 0;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 12px;
@@ -229,7 +129,7 @@ interface TrackRow {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-height: 112px;
+      min-height: 84px;
       padding: 12px 14px 10px;
       overflow: hidden;
       cursor: pointer;
@@ -270,10 +170,6 @@ interface TrackRow {
       background: color-mix(in srgb, var(--neon-red) 22%, transparent);
       color: var(--neon-red);
     }
-    .chip.more {
-      --c: var(--text-dim);
-      cursor: help;
-    }
     .controls {
       display: flex;
       align-items: center;
@@ -311,71 +207,14 @@ export class SoundboardPage {
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
 
-  protected readonly MAX_CHIPS = MAX_CHIPS;
-  protected readonly search = signal('');
-  protected readonly filters = signal<Filters>({});
-  protected readonly filterOpen = signal(false);
-
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
 
-  // Rows, facets and filtering depend on paths, track values and categories only: a volume/loop
-  // edit changes `board` but none of these, so only the cheap join in `shown` re-runs while dragging.
-  private readonly paths = computed(() => (this.board()?.sounds ?? []).map((s) => s.path), { equal: sameList });
-  private readonly tracks = computed(() => this.store.data().tracks);
-  private readonly categories = computed(() => this.store.data().categories);
-
-  /** Board tracks sorted by name, with their values and chips. */
-  private readonly rows = computed<TrackRow[]>(() => {
-    const tracks = this.tracks();
-    const categories = this.categories();
-    return this.paths()
-      .map((path) => {
-        const values = tracks[path]?.values ?? {};
-        const chips = categories.flatMap((c) => valuesOf(values[c.id]).map((value) => ({ color: c.color, value, cat: c.name })));
-        return {
-          path,
-          name: trackName(path),
-          values,
-          chips,
-          tooltip: chips.map((c) => `${c.cat}: ${c.value}`).join('\n'),
-          missing: this.library.isMissing(path),
-        };
-      })
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  });
-
-  protected readonly usedCats = computed(() => this.categories().filter((c) => isUsed(this.rows(), c)));
-  protected readonly facets = computed(() => this.usedCats().map((cat) => ({ cat, counts: countValues(this.rows(), cat) })));
-  private readonly matched = computed(() => filterItems(this.rows(), this.usedCats(), this.search(), this.filters()));
-  /** The matching rows joined with their sounds (a board holds each path once). */
-  protected readonly shown = computed(() => {
-    const byPath = new Map((this.board()?.sounds ?? []).map((s) => [s.path, s]));
-    return this.matched().map((r) => ({ ...r, sound: byPath.get(r.path)! }));
-  });
-  protected readonly activeCount = computed(() => activeFilterCount(this.filters()));
-
-  protected readonly activeChips = computed(() =>
-    this.usedCats().flatMap((c) => {
-      const f = this.filters()[c.id];
-      const vals = Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
-      return vals.map((value) => ({
-        key: c.id + '|' + value,
-        catId: c.id,
-        value,
-        color: c.color,
-        label: `${c.name}: ${value === EMPTY ? '(empty)' : value}`,
-      }));
-    }),
+  /** The board's sounds sorted by name. */
+  protected readonly sounds = computed(() =>
+    (this.board()?.sounds ?? [])
+      .map((sound) => ({ sound, name: trackName(sound.path), missing: this.library.isMissing(sound.path) }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
   );
-
-
-  // --- filters
-  protected removeActive(catId: string, value: string): void {
-    this.filters.update((all) => (typeof all[catId] === 'string' ? { ...all, [catId]: '' } : toggleValue(all, catId, value)));
-  }
-  protected clearAll(): void {
-    this.filters.set({});
-  }
 
   // --- edits
   protected patch(soundId: string, p: Partial<SoundboardSound>): void {
@@ -405,7 +244,7 @@ export class SoundboardPage {
 
   protected async resetVolumes(): Promise<void> {
     const ok = await this.dialogs.confirm({
-      title: 'Reset track volumes',
+      title: 'Reset sound volumes',
       message: 'Set every sound on this board to 100%, so each plays at exactly the board volume?',
       okText: 'Reset',
     });
@@ -423,15 +262,8 @@ export class SoundboardPage {
     this.updateBoard((b) => ({ ...b, sounds: b.sounds.filter((s) => s.id !== soundId) }));
   }
 
-  // --- navigation
   protected addTracks(): void {
     this.tabs.showHome();
     void this.router.navigate(['/library'], { queryParams: { addTo: 'soundboard:' + this.id() } });
-  }
-  protected manageCategories(): void {
-    void this.router.navigate(['/categories'], { queryParams: { board: this.id() } });
-  }
-  protected edit(soundId: string): void {
-    void this.router.navigate(['/soundboards', this.id(), 'sounds', soundId]);
   }
 }

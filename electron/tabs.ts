@@ -76,7 +76,6 @@ export function registerTabs(win: BrowserWindow): void {
   let engine: ElectronBlocker | null = null; // the loaded blocker, for the synchronous scriptlet lookup
   let toasted = false;
   const cacheFile = path.join(app.getPath('userData'), 'adblock-lists.bin');
-  void fs.promises.rm(path.join(app.getPath('userData'), 'adblock-engine.bin'), { force: true }); // the old mirror-built cache
   // Ghostery's mirror of these lists (github.com/ghostery/adblocker .../assets) stopped updating in August 2026, so
   // its YouTube workaround was months old: it reloads the video (loadVideoById) on every stall while its request
   // edits no longer reach YouTube's (fetch, gzip) player requests -> repeated reloads + "Experiencing interruptions?".

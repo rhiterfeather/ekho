@@ -53,8 +53,12 @@ export function deleteOption(d: EchoData, catId: string, value: string): EchoDat
   return { ...next, categories: next.categories.map((c) => (c.id === catId ? { ...c, options: c.options.filter((o) => o !== value) } : c)) };
 }
 
-/** Removes the category and its values from every track. */
+/** Removes the category, its values from every track, and its column from every crate. */
 export function deleteCategory(d: EchoData, catId: string): EchoData {
   const next = mapValues(d, catId, () => []);
-  return { ...next, categories: next.categories.filter((c) => c.id !== catId) };
+  return {
+    ...next,
+    categories: next.categories.filter((c) => c.id !== catId),
+    crates: next.crates.map((c) => (c.columns.includes(catId) ? { ...c, columns: c.columns.filter((id) => id !== catId) } : c)),
+  };
 }

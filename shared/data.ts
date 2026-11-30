@@ -9,12 +9,13 @@ export interface EchoData {
   version: number;
   categories: Category[];
   /**
-   * Per-track metadata keyed by path. Every path referenced by a playlist or soundboard has an
+   * Per-track metadata keyed by path. Every path referenced by a playlist, soundboard or crate has an
    * entry (so its `ino` can be tracked); tagging a track creates one too.
    */
   tracks: Record<string, TrackMeta>;
   playlists: Playlist[];
   soundboards: Soundboard[];
+  crates: Crate[];
 }
 
 /**
@@ -28,7 +29,7 @@ export interface EchoData {
 export type CategoryKind = 'text' | 'select' | 'multi' | 'tags';
 export type CategoryValue = string | string[];
 
-/** Categories are global: a track's values follow it onto every soundboard it is on. */
+/** Categories are global: a track's values follow it into every crate it is in. */
 export interface Category {
   id: string;
   name: string;
@@ -79,6 +80,37 @@ export interface SoundboardSound {
   loop: boolean;
 }
 
+/** A table of tracks to search, sort, filter and play one at a time (shares the music deck with playlists). */
+export interface Crate {
+  id: string;
+  name: string;
+  /** 0..1 */
+  volume: number;
+  /** A path appears at most once per crate. */
+  tracks: CrateTrack[];
+  /** CrateTrack ids, in pin order. */
+  pins: string[];
+  /**
+   * Category ids shown as table columns (and offered in the filter panel), shown in the categories' own order.
+   * Categories belong to tracks; this only picks what this crate displays. New crates show none.
+   */
+  columns: string[];
+  /**
+   * The crate's "loop all" switch: turning it on/off sets every track's loop, and tracks added later start with
+   * this value. Changing one track's loop leaves it as is. Off for new crates.
+   */
+  loopAll: boolean;
+}
+
+export interface CrateTrack {
+  id: string;
+  path: string;
+  /** Repeats until stopped; otherwise plays once. */
+  loop: boolean;
+  /** Per crate: the same file can be a favorite in one crate and not another. */
+  favorite: boolean;
+}
+
 /** Result of scanning the library folder (main -> renderer). Sorted by path. */
 export interface LibraryScan {
   /** Absolute path of the library root. */
@@ -114,5 +146,33 @@ export function trackName(path: string): string {
 }
 
 export function emptyData(): EchoData {
-  return { version: DATA_VERSION, categories: [], tracks: {}, playlists: [], soundboards: [] };
+  return { version: DATA_VERSION, categories: [], tracks: {}, playlists: [], soundboards: [], crates: [] };
+}
+
+/**
+ * Re-points every reference after files moved (old path -> new path). Moved metadata wins over existing
+ * metadata at the target. Soundboards and crates keep each path once (the first one wins); a crate drops
+ * the pins of the tracks that went.
+ */
+export function movePaths(d: EchoData, moves: ReadonlyMap<string, string>): EchoData {
+  if (!moves.size) return d;
+  const to = (p: string) => moves.get(p) ?? p;
+  const tracks: Record<string, TrackMeta> = {};
+  for (const [path, meta] of Object.entries(d.tracks)) if (!moves.has(path)) tracks[path] = meta;
+  for (const [path, meta] of Object.entries(d.tracks)) if (moves.has(path)) tracks[to(path)] = meta;
+  const once = <T extends { path: string }>(list: T[]): T[] => {
+    const seen = new Set<string>();
+    return list.map((x) => ({ ...x, path: to(x.path) })).filter((x) => !seen.has(x.path) && seen.add(x.path));
+  };
+  return {
+    ...d,
+    tracks,
+    playlists: d.playlists.map((p) => ({ ...p, entries: p.entries.map((e) => ({ ...e, path: to(e.path) })) })),
+    soundboards: d.soundboards.map((b) => ({ ...b, sounds: once(b.sounds) })),
+    crates: d.crates.map((c) => {
+      const kept = once(c.tracks);
+      const ids = new Set(kept.map((t) => t.id));
+      return { ...c, tracks: kept, pins: c.pins.filter((id) => ids.has(id)) };
+    }),
+  };
 }

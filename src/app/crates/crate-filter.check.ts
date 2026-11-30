@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Category } from '../../../shared/data.ts';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, toggleValue, valuesOf, type Item } from './soundboard-filter.ts';
+import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, nextSort, sortItems, toggleValue, valuesOf, type Item } from './crate-filter.ts';
 
 const cats: Category[] = [
   { id: 'mood', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
@@ -48,4 +48,21 @@ assert.equal(activeFilterCount({ mood: ['a', 'b'], note: ' ', type: [] }), 2);
 assert.deepEqual(toggleValue({ mood: ['a'] }, 'mood', 'b'), { mood: ['a', 'b'] });
 assert.deepEqual(toggleValue({ mood: ['a', 'b'] }, 'mood', 'a'), { mood: ['b'] });
 assert.deepEqual(toggleValue({ note: 'x' }, 'type', EMPTY), { note: 'x', type: [EMPTY] });
-console.log('soundboard-filter ok');
+
+// sort: title (case-insensitive, numeric)
+const s = (by: string | null, desc = false, list = items) => names(sortItems(list, { by, desc }));
+assert.deepEqual(s(null), ['Bare', 'Door Creak', 'Drums', 'Rain']);
+assert.deepEqual(s(null, true), ['Rain', 'Drums', 'Door Creak', 'Bare']);
+assert.deepEqual(s(null, false, [{ name: 'track 10', values: {} }, { name: 'Track 9', values: {} }]), ['Track 9', 'track 10']);
+// a category: empties last in both directions, ties by title ascending
+assert.deepEqual(s('type'), ['Drums', 'Rain', 'Door Creak', 'Bare']);
+assert.deepEqual(s('type', true), ['Door Creak', 'Drums', 'Rain', 'Bare']);
+// multi-value: joined values ("Tense, Epic" > "Calm"); [] and blank count as empty
+assert.deepEqual(s('mood'), ['Rain', 'Drums', 'Bare', 'Door Creak']);
+assert.deepEqual(s('mood', true), ['Drums', 'Rain', 'Bare', 'Door Creak']);
+assert.deepEqual(s('note', true), ['Rain', 'Bare', 'Door Creak', 'Drums']);
+assert.notEqual(sortItems(items, { by: null, desc: false }), items); // a copy
+// header clicks
+assert.deepEqual(nextSort({ by: null, desc: false }, null), { by: null, desc: true });
+assert.deepEqual(nextSort({ by: null, desc: true }, 'mood'), { by: 'mood', desc: false });
+console.log('crate-filter ok');

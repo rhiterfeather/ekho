@@ -1,8 +1,17 @@
 # Echo (working title)
 
-Desktop app for tabletop audio. Organize the audio files in a **library folder** into **playlists** and
-**soundboards**, play web audio in built-in **browser tabs**, and stream the whole mix into a **Discord
-voice channel** through your own bot.
+Desktop app for tabletop audio. Organize the audio files in a **library folder** into **playlists**,
+**soundboards** and **crates**, play web audio in built-in **browser tabs**, and stream the whole mix into a
+**Discord voice channel** through your own bot.
+
+- **Playlists**: an ordered list; one track at a time (shuffle, loop).
+- **Soundboards**: a grid of sounds you trigger and layer (per-sound loop and volume), like Kenku FM's.
+- **Crates**: a table of tracks you pick and then find again during a session: search, per-category filters,
+  sortable columns, favorites and pins (a strip of tracks queued up in advance). One track at a time, with a
+  per-track loop. Categories (user-defined, global per track) are only used here.
+
+Playlists and crates share one **music deck**: starting a crate track stops the playlist and vice versa, and the
+bottom player bar shows whichever is playing. Soundboard sounds layer on top of either.
 
 Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) (GPL-3.0). Kenku is a behavior/UX
 reference only: no Kenku code is copied or translated into Echo. Echo is released under the same license as a nod to the project it learned from.
@@ -35,7 +44,9 @@ Main process (electron/, Node)
   discord.ts         discord.js bot, voice connections, one shared AudioPlayer
 
 Renderer (src/, Angular 22: standalone, zoneless, signals)
-  All UI. Playlists and soundboards play with plain HTMLAudioElements using echo-media:// URLs.
+  All UI. Playlists, soundboards and crates play with plain HTMLAudioElements using echo-media:// URLs.
+  PlaylistPlayer and CratePlayer each own one element and claim the music deck (player/music-deck.ts)
+  when they start a track; SoundboardPlayer creates one element per playing sound.
 
 Mixer (hidden BrowserWindow, electron/audio/)
   Tab-captures the main window and every browser tab (webContents.getMediaSourceId + getUserMedia
@@ -51,12 +62,21 @@ the mixer. That is what lets one mix go to Discord and/or the local machine.
 
 | What | Where |
 | --- | --- |
-| Playlists, soundboards, categories, tags | `<library>/.echo/library.json` (travels with the library) |
-| Library path, bot token (OS-encrypted via `safeStorage`), outputs, ad-block, open tabs | `%APPDATA%/Echo/settings.json` |
+| Playlists, soundboards, crates (with their favorites and pins), categories, tags | `<library>/.echo/library.json` (travels with the library) |
+| Library path, bot token (OS-encrypted via `safeStorage`), outputs, ad-block, open tabs, sidebar order | `%APPDATA%/Echo/settings.json` |
+| A crate's search, filters and sort | memory only, per crate, while the app runs |
+
+The model is in `shared/data.ts`. Category values live on the track (`TrackMeta.values`), so a track shows the
+same values in every crate; loop, favorite and pins are per crate (`CrateTrack`, `Crate.pins`), and so is which
+categories a crate shows as table columns and filters (`Crate.columns`, none by default). A crate's loop-all switch
+(`Crate.loopAll`, off by default) sets every track's loop and is the loop value of tracks added later. A path appears
+at most once per soundboard and per crate. Until the first public release the format changes freely: no
+migrations or defaults for fields older files lack.
 
 All track paths are library-relative and `/`-separated. Moves made inside Echo update references
-directly; moves/renames made outside Echo are re-linked by file id (`TrackMeta.ino`). Missing files stay
-referenced (shown as missing) so nothing is lost if they come back.
+directly (`movePaths` in `shared/data.ts`: playlists, soundboards, crates and their pins); moves/renames made
+outside Echo are re-linked by file id (`TrackMeta.ino`). Missing files stay referenced (shown as missing) so
+nothing is lost if they come back.
 
 ### IPC
 
@@ -80,7 +100,8 @@ Feature-specific payload types live in `shared/<feature>.ts`.
 | Core / shell | `electron/main.ts` `preload.ts` `settings.ts` `store.ts` `media-protocol.ts`, `scripts/` | `src/app/app.*`, `src/app/core/`, `src/app/welcome/`, `src/app/settings/`, `src/styles.scss` |
 | Library | `electron/library.ts` | `src/app/library/` |
 | Playlists + central player | (none) | `src/app/playlists/`, `src/app/player/` |
-| Soundboards + categories | (none) | `src/app/soundboards/`, `src/app/categories/` |
+| Soundboards | (none) | `src/app/soundboards/` |
+| Crates + categories | (none) | `src/app/crates/`, `src/app/categories/` |
 | Browser | `electron/tabs.ts`, `shared/tabs.ts` | `src/app/browser/` |
 | Audio + Discord | `electron/audio/`, `electron/discord.ts`, `shared/discord.ts` | `src/app/discord/` |
 

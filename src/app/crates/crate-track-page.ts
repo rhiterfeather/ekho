@@ -4,35 +4,38 @@ import type { Category, CategoryValue } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
-import { valuesOf } from './soundboard-filter';
+import { valuesOf } from './crate-filter';
 
+/** A crate track's details: its category values (global, belong to the file) plus this crate's loop and favorite. */
 @Component({
-  selector: 'echo-sound-detail-page',
+  selector: 'echo-crate-track-page',
   imports: [RouterLink],
   template: `
-    @if (sound(); as s) {
+    @if (track(); as t) {
       <div class="page">
         <div class="page-header">
-          <button class="icon-btn" type="button" title="Back to the board" (click)="back()"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back to the crate" (click)="back()"><span class="icon">arrow_back</span></button>
           <h1>{{ name() }}</h1>
           <div class="actions">
             <button class="btn" type="button" (click)="back()">Cancel</button>
             <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
           </div>
         </div>
-        <p class="path mono">{{ s.path }}</p>
-        <p class="board">On soundboard <a [routerLink]="['/soundboards', id()]">{{ board()?.name }}</a></p>
+        <p class="path mono">{{ t.path }}</p>
+        <p class="crate">In crate <a [routerLink]="['/crates', id()]">{{ crate()?.name }}</a></p>
 
         <div class="card playback">
-          <h2 class="eyebrow">Playback</h2>
-          <div class="row">
-            <span class="lbl">Volume</span>
-            <input class="slider" type="range" min="0" max="1" step="0.01" [value]="volume()" [style.--p.%]="volume() * 100" #vol (input)="volume.set(+vol.value)" />
-            <span class="mono pct">{{ (volume() * 100).toFixed(0) }}%</span>
-          </div>
+          <h2 class="eyebrow">In this crate</h2>
           <div class="row">
             <span class="lbl">Loop</span>
-            <button class="icon-btn" type="button" [class.active]="loop()" title="Loop" (click)="loop.set(!loop())"><span class="icon">repeat</span></button>
+            <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span class="icon">repeat</span></button>
+            <span class="faint">{{ loop() ? 'Repeats until stopped' : 'Plays once' }}</span>
+          </div>
+          <div class="row">
+            <span class="lbl">Favorite</span>
+            <button class="icon-btn fav" type="button" [class.active]="favorite()" [attr.aria-pressed]="favorite()" title="Favorite" (click)="favorite.set(!favorite())">
+              <span class="icon" [class.filled]="favorite()">star</span>
+            </button>
           </div>
         </div>
 
@@ -63,17 +66,17 @@ import { valuesOf } from './soundboard-filter';
               </div>
             </div>
           } @empty {
-            <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ board: id() }">Create some</a> to describe your tracks.</p>
+            <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your tracks.</p>
           }
-          <p class="note"><span class="icon">info</span>Category values belong to the track and apply everywhere it is used.</p>
+          <p class="note"><span class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
         </div>
       </div>
     } @else {
       <div class="page">
         <div class="empty-state">
           <span class="icon">search_off</span>
-          <p>Sound not found.</p>
-          <a class="btn" [routerLink]="['/soundboards', id()]">Back to the soundboard</a>
+          <p>Track not found.</p>
+          <a class="btn" [routerLink]="['/crates', id()]">Back to the crate</a>
         </div>
       </div>
     }
@@ -87,7 +90,7 @@ import { valuesOf } from './soundboard-filter';
       font-size: 12px;
       user-select: text;
     }
-    .board {
+    .crate {
       margin: 4px 0 18px;
       color: var(--text-dim);
       a {
@@ -125,11 +128,8 @@ import { valuesOf } from './soundboard-filter';
       height: 8px;
       border-radius: 50%;
     }
-    .row .slider {
-      width: 220px;
-    }
-    .pct {
-      color: var(--text-dim);
+    .icon-btn.fav.active {
+      color: var(--neon-amber);
     }
     .editor {
       flex: 1;
@@ -181,24 +181,24 @@ import { valuesOf } from './soundboard-filter';
     }
   `,
 })
-export class SoundDetailPage {
+export class CrateTrackPage {
   /** Route params. */
   readonly id = input.required<string>();
-  readonly soundId = input.required<string>();
+  readonly trackId = input.required<string>();
 
   private readonly store = inject(DataStore);
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
 
-  protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
-  protected readonly sound = computed(() => this.board()?.sounds.find((s) => s.id === this.soundId()));
-  protected readonly name = computed(() => trackName(this.sound()?.path ?? ''));
+  protected readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.id()));
+  protected readonly track = computed(() => this.crate()?.tracks.find((t) => t.id === this.trackId()));
+  protected readonly name = computed(() => trackName(this.track()?.path ?? ''));
   protected readonly categories = computed(() => this.store.data().categories);
 
   // The draft: nothing is written until Save.
   private readonly values = signal<Record<string, CategoryValue>>({});
-  protected readonly volume = signal(1);
   protected readonly loop = signal(false);
+  protected readonly favorite = signal(false);
   private readonly saved = signal('');
   private readonly ready = signal(false);
 
@@ -212,18 +212,18 @@ export class SoundDetailPage {
     }
     return out;
   });
-  private readonly snapshot = computed(() => JSON.stringify([this.clean(), this.volume(), this.loop()]));
+  private readonly snapshot = computed(() => JSON.stringify([this.clean(), this.loop(), this.favorite()]));
   protected readonly dirty = computed(() => this.ready() && this.snapshot() !== this.saved());
 
   constructor() {
-    // Load the draft once, when the sound first resolves.
+    // Load the draft once, when the track first resolves.
     effect(() => {
-      const s = this.sound();
-      if (!s || this.ready()) return;
+      const t = this.track();
+      if (!t || this.ready()) return;
       untracked(() => {
-        this.values.set({ ...(this.store.data().tracks[s.path]?.values ?? {}) });
-        this.volume.set(s.volume);
-        this.loop.set(s.loop);
+        this.values.set({ ...(this.store.data().tracks[t.path]?.values ?? {}) });
+        this.loop.set(t.loop);
+        this.favorite.set(t.favorite);
         this.ready.set(true);
         this.saved.set(this.snapshot());
       });
@@ -232,7 +232,7 @@ export class SoundDetailPage {
 
   /** Used by the route's canDeactivate guard. */
   async canLeave(): Promise<boolean> {
-    return !this.dirty() || this.dialogs.confirm({ title: 'Discard changes?', message: 'This sound has unsaved changes.', okText: 'Discard', danger: true });
+    return !this.dirty() || this.dialogs.confirm({ title: 'Discard changes?', message: 'This track has unsaved changes.', okText: 'Discard', danger: true });
   }
 
   protected one(c: Category): string {
@@ -264,8 +264,8 @@ export class SoundDetailPage {
   }
 
   protected save(): void {
-    const s = this.sound();
-    if (!s) return;
+    const t = this.track();
+    if (!t) return;
     const clean = this.clean();
     this.store.update((d) => ({
       ...d,
@@ -274,9 +274,9 @@ export class SoundDetailPage {
         const fresh = c.kind === 'tags' ? valuesOf(clean[c.id]).filter((v) => !c.options.includes(v)) : [];
         return fresh.length ? { ...c, options: [...c.options, ...fresh] } : c;
       }),
-      tracks: { ...d.tracks, [s.path]: { ...d.tracks[s.path], values: clean } },
-      soundboards: d.soundboards.map((b) =>
-        b.id === this.id() ? { ...b, sounds: b.sounds.map((x) => (x.id === s.id ? { ...x, volume: this.volume(), loop: this.loop() } : x)) } : b,
+      tracks: { ...d.tracks, [t.path]: { ...d.tracks[t.path], values: clean } },
+      crates: d.crates.map((c) =>
+        c.id === this.id() ? { ...c, tracks: c.tracks.map((x) => (x.id === t.id ? { ...x, loop: this.loop(), favorite: this.favorite() } : x)) } : c,
       ),
     }));
     this.saved.set(this.snapshot());
@@ -284,6 +284,6 @@ export class SoundDetailPage {
   }
 
   protected back(): void {
-    void this.router.navigate(['/soundboards', this.id()]);
+    void this.router.navigate(['/crates', this.id()]);
   }
 }

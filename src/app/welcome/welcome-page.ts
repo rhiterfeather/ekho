@@ -10,8 +10,8 @@ import { SettingsStore } from '../core/settings-store';
       <div class="card welcome">
         <div class="wordmark gradient-text">ECHO</div>
         <p>
-          Echo mirrors the audio files and folders inside the folder you choose. Playlists, soundboards and
-          tags are saved next to them, so your library travels with the folder.
+          Echo mirrors the audio files and folders inside the folder you choose. Playlists, soundboards, crates
+          and tags are saved next to them, so your library travels with the folder.
         </p>
         @if (data.loadError(); as error) {
           <p class="error"><span class="icon">error</span>{{ error }}</p>
