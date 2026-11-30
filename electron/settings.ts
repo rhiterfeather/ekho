@@ -65,6 +65,11 @@ export function setStoredValue(key: string, value: unknown): void {
   persist();
 }
 
+/** The Echo icon shipped with the built renderer (public/echo-icon.png). */
+export function botIconPath(): string {
+  return path.join(app.getAppPath(), 'dist', 'echo', 'browser', 'echo-icon.png');
+}
+
 export function registerSettings(): void {
   file = path.join(app.getPath('userData'), 'settings.json');
   try {
@@ -89,6 +94,12 @@ export function registerSettings(): void {
   ipcMain.handle('app:pick-folder', async () => {
     const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
     return r.canceled ? null : (r.filePaths[0] ?? null);
+  });
+  ipcMain.handle('app:download-bot-icon', async () => {
+    const r = await dialog.showSaveDialog({ defaultPath: 'echo-icon.png', filters: [{ name: 'PNG image', extensions: ['png'] }] });
+    if (r.canceled || !r.filePath) return false;
+    await fs.promises.copyFile(botIconPath(), r.filePath);
+    return true;
   });
   ipcMain.handle('app:path-exists', (_e, p: unknown) => typeof p === 'string' && fs.existsSync(p));
 }

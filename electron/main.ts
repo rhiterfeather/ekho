@@ -7,7 +7,7 @@ import { registerDiscord } from './discord.ts';
 import { registerLibrary, startLibrary } from './library.ts';
 import { registerMediaProtocol, registerMediaScheme } from './media-protocol.ts';
 import { notify, setNotifyTarget } from './notify.ts';
-import { getLibraryRoot, registerSettings } from './settings.ts';
+import { botIconPath, getLibraryRoot, registerSettings } from './settings.ts';
 import { registerStore } from './store.ts';
 import { registerTabs } from './tabs.ts';
 
@@ -75,6 +75,7 @@ function createWindow(): BrowserWindow {
     minHeight: 600,
     show: false,
     backgroundColor: '#121519',
+    icon: botIconPath(),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#1a1e24', symbolColor: '#93a0b3', height: 40 },
     webPreferences: {

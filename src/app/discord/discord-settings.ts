@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ipcErrorMessage } from '../core/echo';
+import { echo, ipcErrorMessage } from '../core/echo';
 import { SettingsStore } from '../core/settings-store';
 import { DiscordService } from './discord';
 
@@ -61,6 +61,18 @@ import { DiscordService } from './discord';
           <span class="note">Play to This Computer and voice channels at the same time. When off, picking an output replaces the current one.</span>
         </span>
       </label>
+
+      <div class="bot-icon">
+        <img src="echo-icon.png" alt="Echo icon" width="48" height="48" />
+        <p>
+          Your bot needs an avatar. Use the Echo icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
+          <b>General Information</b> page.
+        </p>
+        <button class="btn" type="button" (click)="downloadIcon()"><span class="icon">download</span>Download icon</button>
+      </div>
+      @if (iconError(); as message) {
+        <p class="error"><span class="icon">error</span>{{ message }}</p>
+      }
 
       <details class="howto" [open]="!state().hasToken">
         <summary>Set up a bot</summary>
@@ -155,6 +167,33 @@ import { DiscordService } from './discord';
     .switch {
       margin-top: 1px;
     }
+    .bot-icon {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        flex: none;
+      }
+      p {
+        flex: 1;
+        margin: 0;
+        color: var(--text-dim);
+        font-size: 13px;
+      }
+      b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .icon {
+        font-size: 18px;
+      }
+    }
     .howto {
       margin-top: 14px;
       padding-top: 12px;
@@ -195,6 +234,7 @@ export class DiscordSettings {
   protected readonly token = signal('');
   protected readonly tokenError = signal<string | null>(null);
   protected readonly saving = signal(false);
+  protected readonly iconError = signal<string | null>(null);
   protected readonly statusText = computed(() => {
     const s = this.state();
     if (s.status === 'connected') return s.botName ? `Connected as ${s.botName}` : 'Connected';
@@ -214,6 +254,15 @@ export class DiscordSettings {
       this.tokenError.set(ipcErrorMessage(err));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected async downloadIcon(): Promise<void> {
+    this.iconError.set(null);
+    try {
+      await echo.invoke('app:download-bot-icon');
+    } catch (err) {
+      this.iconError.set(ipcErrorMessage(err));
     }
   }
 
