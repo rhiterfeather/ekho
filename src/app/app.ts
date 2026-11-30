@@ -1,4 +1,6 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
+import { Reorder } from './core/reorder';
 import { SettingsStore } from './core/settings-store';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotifyService } from './core/notify';
@@ -11,7 +13,7 @@ import { PlayerBar } from './player/player-bar';
 
 @Component({
   selector: 'echo-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, OutputList, PlayerBar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, OutputList, PlayerBar, Reorder],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -31,17 +33,9 @@ export class App {
     const rank = (p: string) => { const i = order.indexOf(p); return i < 0 ? order.length : i; };
     return [...App.NAV].sort((a, b) => rank(a.path) - rank(b.path));
   });
-  private dragging: string | null = null;
-
-  protected dragStart(path: string): void { this.dragging = path; }
-
-  protected drop(target: string): void {
-    const from = this.dragging;
-    this.dragging = null;
-    if (!from || from === target) return;
+  protected move(from: string, to: string): void {
     const paths = this.nav().map((n) => n.path);
-    paths.splice(paths.indexOf(from), 1);
-    paths.splice(paths.indexOf(target), 0, from);
+    moveItemInArray(paths, paths.indexOf(from), paths.indexOf(to));
     void this.settings.set({ navOrder: paths });
   }
 }

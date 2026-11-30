@@ -1,3 +1,4 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, signal } from '@angular/core';
 import { emptyData, movePaths, type Crate, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
@@ -170,6 +171,18 @@ export class DataStore {
   /** Re-points references after files moved: old path -> new path (see `movePaths`). */
   applyPathMoves(moves: Map<string, string>): void {
     if (moves.size) this.update((d) => movePaths(d, moves));
+  }
+
+  /** Moves a playlist, soundboard or crate to another one's place in its list. */
+  reorder(list: 'playlists' | 'soundboards' | 'crates', id: string, toId: string): void {
+    this.update((d) => {
+      const items: { id: string }[] = [...d[list]];
+      const from = items.findIndex((x) => x.id === id);
+      const to = items.findIndex((x) => x.id === toId);
+      if (from < 0 || to < 0 || from === to) return d;
+      moveItemInArray(items, from, to);
+      return { ...d, [list]: items };
+    });
   }
 }
 

@@ -7,12 +7,13 @@ import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
 import { CHIP_COLORS } from '../core/media';
 import { PluralPipe } from '../core/plural';
+import { Reorder } from '../core/reorder';
 import { EqBars } from '../player/eq-bars';
 import { CratePlayer } from './crate-player';
 
 @Component({
   selector: 'echo-crates-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick, Reorder],
   template: `
     <div class="page">
       <div class="page-header">
@@ -25,7 +26,15 @@ import { CratePlayer } from './crate-player';
       @if (store.data().crates.length) {
         <div class="grid">
           @for (c of store.data().crates; track c.id; let i = $index) {
-            <div class="card tile" role="link" echoKeyClick [class.current]="player.crateId() === c.id" [routerLink]="['/crates', c.id]">
+            <div
+              class="card tile"
+              role="link"
+              echoKeyClick
+              [echoReorder]="c.id"
+              (moved)="store.reorder('crates', $event, c.id)"
+              [class.current]="player.crateId() === c.id"
+              [routerLink]="['/crates', c.id]"
+            >
               <div class="art" [style.--c]="color(i)">
                 <span class="icon">inventory_2</span>
                 @if (player.crateId() === c.id) {

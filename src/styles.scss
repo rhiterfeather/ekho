@@ -69,6 +69,12 @@ a {
   -webkit-app-region: no-drag;
 }
 
+// Drop target of a drag-to-reorder (core/reorder.ts).
+.drop-over {
+  outline: 2px dashed var(--neon-cyan);
+  outline-offset: 2px;
+}
+
 .mono {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
