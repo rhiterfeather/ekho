@@ -4,3 +4,4 @@ dist-electron
 .angular
 .build-check
 .claude/settings.local.json
+release/

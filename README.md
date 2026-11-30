@@ -23,6 +23,7 @@ npm install
 npm start          # dev: ng serve + Electron (main-process code rebuilt on change, Electron restarts)
 npm run build      # production renderer (dist/echo) + main-process bundles (dist-electron)
 npm run app        # run the production build
+npm run dist       # production build + Windows installer in release/
 node scripts/smoke.mjs <name> [--route /playlists] [--screenshot out.png] [--hold ms] [--script test.js] [--fresh]
                    # build into .build-check/<name>/ and launch headless-ish Electron against a generated
                    # test library; exits 0 when the window loads with no renderer errors.
