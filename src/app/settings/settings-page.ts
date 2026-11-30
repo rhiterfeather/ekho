@@ -36,6 +36,7 @@ import { DiscordSettings } from '../discord/discord-settings';
       flex-direction: column;
       gap: 16px;
       max-width: 760px;
+      margin-inline: auto;
     }
     h2 {
       margin-bottom: 10px;
