@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { addOption, deleteCategory, deleteOption, optionUsage, renameOption, usageKey } from './category-ops.ts';
+import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops.ts';
 
 const base = () => ({
   version: 1,
   categories: [
-    { id: 'm', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense'], color: '#fff' },
-    { id: 't', name: 'Type', kind: 'select', options: ['Loop', 'Shot'], color: '#fff' },
+    { id: 'm', name: 'Mood', type: 'multi', options: ['Calm', 'Tense'], color: '#fff' },
+    { id: 't', name: 'Type', type: 'select', options: ['Loop', 'Shot'], color: '#fff' },
   ],
   tracks: {
     a: { values: { m: ['Calm', 'Tense'], t: 'Loop' } },
@@ -59,4 +59,9 @@ assert.deepEqual(d.tracks['a'].values, { t: 'Loop' });
 assert.deepEqual(d.tracks['b'].values, {});
 assert.deepEqual(d.crates[0].columns, ['t']); // its column goes from every crate
 assert.deepEqual(d.crates[1].columns, []); // a crate that didn't show it is unchanged
+// default color: first unused, else the first of the least used; colors outside the palette don't count
+assert.equal(nextColor([], ['a', 'b', 'c']), 'a');
+assert.equal(nextColor(['a', 'c', 'x'], ['a', 'b', 'c']), 'b');
+assert.equal(nextColor(['a', 'b', 'c', 'a', 'c'], ['a', 'b', 'c']), 'b');
+assert.equal(nextColor(['b', 'a', 'c'], ['a', 'b', 'c']), 'a');
 console.log('category-ops ok');

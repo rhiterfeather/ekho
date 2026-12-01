@@ -62,3 +62,9 @@ export function deleteCategory(d: EchoData, catId: string): EchoData {
     crates: next.crates.map((c) => (c.columns.includes(catId) ? { ...c, columns: c.columns.filter((id) => id !== catId) } : c)),
   };
 }
+
+/** Default color for a new category (`used`: the existing ones' colors): the first palette color nobody uses, else the first of the least used. */
+export function nextColor(used: readonly string[], palette: readonly string[]): string {
+  const uses = palette.map((p) => used.filter((c) => c === p).length);
+  return palette[uses.indexOf(Math.min(...uses))];
+}

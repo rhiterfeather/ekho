@@ -19,6 +19,7 @@ import { CratePlayer } from './crate-player';
       <div class="page-header">
         <h1>Crates</h1>
         <div class="actions">
+          <button class="btn" type="button" routerLink="/categories"><span class="icon">sell</span>Manage categories</button>
           <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>New crate</button>
         </div>
       </div>

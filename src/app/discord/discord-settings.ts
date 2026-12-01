@@ -3,7 +3,7 @@ import { echo, ipcErrorMessage } from '../core/echo';
 import { SettingsStore } from '../core/settings-store';
 import { DiscordService } from './discord';
 
-/** Settings page: the bot token, connection, the multiple outputs mode, and how to set up a bot. */
+/** Settings page: the bot token and connection, how to set up a bot, its avatar, and the multiple outputs mode. */
 @Component({
   selector: 'echo-discord-settings',
   template: `
@@ -54,26 +54,6 @@ import { DiscordService } from './discord';
         }
       </div>
 
-      <label class="toggle">
-        <input type="checkbox" class="switch" [checked]="state().multipleOutputs" #multiBox (change)="setMultiple(multiBox.checked)" />
-        <span>
-          Multiple outputs
-          <span class="note">Play to This Computer and voice channels at the same time. When off, picking an output replaces the current one.</span>
-        </span>
-      </label>
-
-      <div class="bot-icon">
-        <img src="echo-icon.png" alt="Echo icon" width="48" height="48" />
-        <p>
-          Your bot needs an avatar. Use the Echo icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
-          <b>General Information</b> page.
-        </p>
-        <button class="btn" type="button" (click)="downloadIcon()"><span class="icon">download</span>Download icon</button>
-      </div>
-      @if (iconError(); as message) {
-        <p class="error"><span class="icon">error</span>{{ message }}</p>
-      }
-
       <details class="howto" [open]="!state().hasToken">
         <summary>Set up a bot</summary>
         <ol>
@@ -93,6 +73,26 @@ import { DiscordService } from './discord';
           <li>Choose a voice channel under <b>OUTPUT</b> in the sidebar. Echo joins it and streams your audio.</li>
         </ol>
       </details>
+
+      <div class="bot-icon">
+        <img src="echo-icon.png" alt="Echo icon" width="48" height="48" />
+        <p>
+          Your bot needs an avatar. Use the Echo icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
+          <b>General Information</b> page.
+        </p>
+        <button class="btn" type="button" (click)="downloadIcon()"><span class="icon">download</span>Download icon</button>
+      </div>
+      @if (iconError(); as message) {
+        <p class="error"><span class="icon">error</span>{{ message }}</p>
+      }
+
+      <label class="toggle">
+        <input type="checkbox" class="switch" [checked]="state().multipleOutputs" #multiBox (change)="setMultiple(multiBox.checked)" />
+        <span>
+          Multiple outputs
+          <span class="note">Play to This Computer and voice channels at the same time. When off, picking an output replaces the current one.</span>
+        </span>
+      </label>
     </section>
   `,
   styles: `

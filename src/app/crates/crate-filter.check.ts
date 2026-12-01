@@ -3,9 +3,9 @@ import type { Category } from '../../../shared/data.ts';
 import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, nextSort, sortItems, toggleValue, valuesOf, type Item } from './crate-filter.ts';
 
 const cats: Category[] = [
-  { id: 'mood', name: 'Mood', kind: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
-  { id: 'type', name: 'Type', kind: 'select', options: ['Loop', 'One-shot'], color: '#fff' },
-  { id: 'note', name: 'Note', kind: 'text', options: [], color: '#fff' },
+  { id: 'mood', name: 'Mood', type: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
+  { id: 'type', name: 'Type', type: 'select', options: ['Loop', 'One-shot'], color: '#fff' },
+  { id: 'note', name: 'Note', type: 'text', options: [], color: '#fff' },
 ];
 const items: Item[] = [
   { name: 'Rain', values: { mood: ['Calm'], type: 'Loop', note: 'soft drizzle' } },

@@ -26,14 +26,14 @@ export interface EchoData {
  * - tags:   any number of values; pick from `options` or type a new one
  *           (typed values are appended to `options`)                     -> string[]
  */
-export type CategoryKind = 'text' | 'select' | 'multi' | 'tags';
+export type CategoryType = 'text' | 'select' | 'multi' | 'tags';
 export type CategoryValue = string | string[];
 
 /** Categories are global: a track's values follow it into every crate it is in. */
 export interface Category {
   id: string;
   name: string;
-  kind: CategoryKind;
+  type: CategoryType;
   /** Allowed/known values in display order. Unused for 'text'. */
   options: string[];
   /** Chip color for this category's values (any CSS color). */

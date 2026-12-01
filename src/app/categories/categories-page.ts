@@ -1,17 +1,21 @@
-import { Component, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, Injector, afterNextRender, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Category, CategoryKind } from '../../../shared/data';
+import { firstValueFrom } from 'rxjs';
+import type { Category, CategoryType } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
 import { plural } from '../core/plural';
-import { addOption, deleteCategory, deleteOption, optionUsage, renameOption, usageKey } from './category-ops';
+import { sameList } from '../core/same-list';
+import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops';
+import { DeleteValueDialog, type DeleteValueOptions } from './delete-value-dialog';
 
-const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
-  { kind: 'text', label: 'Free text', help: 'One piece of text per track, such as a note. Filter by "contains".' },
-  { kind: 'select', label: 'Single select', help: 'Exactly one value from a list you define, such as Type: Loop or One-shot.' },
-  { kind: 'multi', label: 'Multi select', help: 'Any number of values from a fixed list, such as Mood: Calm and Epic.' },
-  { kind: 'tags', label: 'Tags', help: 'Like multi select, but you can also type new values on the spot; they join the list.' },
+const TYPES: { type: CategoryType; label: string; help: string }[] = [
+  { type: 'text', label: 'Free text', help: 'One piece of text per track, such as a note. Filter by "contains".' },
+  { type: 'select', label: 'Single select', help: 'Exactly one value from a list you define, such as Mood: Calm or Epic.' },
+  { type: 'multi', label: 'Multi select', help: 'Any number of values from a list you define, such as Mood: Calm and Epic.' },
+  { type: 'tags', label: 'Tags', help: 'Like multi select, but you can also type new values on the spot; they join the list.' },
 ];
 
 @Component({
@@ -25,91 +29,94 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
         </button>
         <h1>Categories</h1>
       </div>
-      <p class="intro">
-        Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is in.
-      </p>
+      <div class="column">
+        <p class="intro">
+          Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is in.
+        </p>
 
-      <div class="kinds">
-        @for (k of kinds; track k.kind) {
-          <div class="kind"><b>{{ k.label }}</b><span>{{ k.help }}</span></div>
-        }
-      </div>
-
-      <div class="card create">
-        <h2 class="eyebrow">New category</h2>
-        <div class="form">
-          <input class="input" placeholder="Name" [value]="newName()" #nameBox (input)="newName.set(nameBox.value)" (keydown.enter)="create()" spellcheck="false" />
-          <select class="input" title="Kind" #kindBox (change)="newKind.set(kindOf(kindBox.value))">
-            @for (k of kinds; track k.kind) {
-              <option [value]="k.kind" [selected]="k.kind === newKind()">{{ k.label }}</option>
-            }
-          </select>
-          <div class="swatches">
-            @for (c of colors; track c) {
-              <button class="swatch" type="button" [style.background]="c" [class.sel]="c === newColor()" [title]="c" (click)="newColor.set(c)"></button>
-            }
-          </div>
-          <button class="btn primary" type="button" [disabled]="!newName().trim()" (click)="create()"><span class="icon">add</span>Create</button>
-        </div>
-      </div>
-
-      <p class="faint note">A category's kind is fixed once created: existing values would not fit a different kind. To change it, create a new category.</p>
-      @if (categories().length === 0) {
-        <div class="empty-state"><span class="icon">sell</span>No categories yet.</div>
-      }
-      @for (c of categories(); track c.id) {
-        <div class="card cat">
-          <div class="head">
-            <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
-            <span class="badge" [title]="'The kind cannot change after creation: existing values would not fit a different kind. Create a new category instead.'">{{ kindLabel(c.kind) }}</span>
-            <span class="spacer"></span>
-            <div class="swatches small">
-              @for (col of colors; track col) {
-                <button class="swatch" type="button" [style.background]="col" [class.sel]="col === c.color" title="Chip color" (click)="patch(c.id, { color: col })"></button>
-              }
-            </div>
-            <button class="icon-btn" type="button" title="Rename category" (click)="rename(c)"><span class="icon">edit</span></button>
-            <button class="icon-btn" type="button" title="Delete category" (click)="remove(c)"><span class="icon">delete</span></button>
-          </div>
-          @if (c.kind === 'text') {
-            <p class="faint">Free text: no options.</p>
-          } @else {
-            <div class="options">
-              @for (o of c.options; track o) {
-                <span class="opt">
-                  <span class="oname">{{ o }}</span>
-                  <span class="badge" title="Tracks using this value">{{ usage(c, o) }}</span>
-                  <button class="icon-btn" type="button" title="Rename value" (click)="renameOpt(c, o)"><span class="icon">edit</span></button>
-                  <button class="icon-btn" type="button" title="Delete value" (click)="removeOpt(c, o)"><span class="icon">close</span></button>
-                </span>
-              } @empty {
-                <span class="faint">No values yet.</span>
-              }
-            </div>
-            <div class="add">
-              <input class="input" placeholder="Add a value" #nv (keydown.enter)="addOpt(c, nv)" spellcheck="false" />
-              <button class="btn" type="button" (click)="addOpt(c, nv)"><span class="icon">add</span>Add</button>
-            </div>
+        <div class="types">
+          @for (t of types; track t.type) {
+            <div class="type"><b>{{ t.label }}</b><span>{{ t.help }}</span></div>
           }
         </div>
-      }
+
+        <div class="card create">
+          <h2 class="eyebrow">New category</h2>
+          <div class="form">
+            <input class="input" placeholder="Name" [value]="newName()" #nameBox (input)="newName.set(nameBox.value)" (keydown.enter)="create()" spellcheck="false" />
+            <select class="input" title="Type" #typeBox (change)="newType.set(typeOf(typeBox.value))">
+              @for (t of types; track t.type) {
+                <option [value]="t.type" [selected]="t.type === newType()">{{ t.label }}</option>
+              }
+            </select>
+            <div class="swatches">
+              @for (c of colors; track c) {
+                <button class="swatch" type="button" [style.background]="c" [class.sel]="c === newColor()" [title]="c" (click)="newColor.set(c)"></button>
+              }
+            </div>
+            <button class="btn primary" type="button" [disabled]="!newName().trim()" (click)="create()"><span class="icon">add</span>Create</button>
+          </div>
+        </div>
+
+        <p class="faint note">A category's type is fixed once created: existing values would not fit a different type. To change it, create a new category.</p>
+        @if (categories().length === 0) {
+          <div class="empty-state"><span class="icon">sell</span>No categories yet.</div>
+        }
+        @for (c of categories(); track c.id) {
+          <div class="card cat">
+            <div class="head">
+              <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
+              <span class="badge" [title]="'The type cannot change after creation: existing values would not fit a different type. Create a new category instead.'">{{ typeLabel(c.type) }}</span>
+              <span class="spacer"></span>
+              <div class="swatches small">
+                @for (col of colors; track col) {
+                  <button class="swatch" type="button" [style.background]="col" [class.sel]="col === c.color" title="Chip color" (click)="patch(c.id, { color: col })"></button>
+                }
+              </div>
+              <button class="icon-btn" type="button" title="Rename category" (click)="rename(c)"><span class="icon">edit</span></button>
+              <button class="icon-btn" type="button" title="Delete category" (click)="remove(c)"><span class="icon">delete</span></button>
+            </div>
+            @if (c.type === 'text') {
+              <p class="faint">Free text: no options.</p>
+            } @else {
+              <div class="options">
+                @for (o of c.options; track o) {
+                  <span class="opt">
+                    <span class="oname">{{ o }}</span>
+                    <span class="badge" title="Tracks using this value">{{ usage(c, o) }}</span>
+                    <button class="icon-btn" type="button" title="Rename value" (click)="renameOpt(c, o)"><span class="icon">edit</span></button>
+                    <button class="icon-btn" type="button" title="Delete value" (click)="removeOpt(c, o)"><span class="icon">close</span></button>
+                  </span>
+                } @empty {
+                  <span class="faint">No values yet.</span>
+                }
+              </div>
+              <div class="add">
+                <input class="input" placeholder="Add a value" #nv (keydown.enter)="addOpt(c, nv)" spellcheck="false" />
+                <button class="btn" type="button" (click)="addOpt(c, nv)"><span class="icon">add</span>Add</button>
+              </div>
+            }
+          </div>
+        }
+      </div>
     </div>
   `,
   styles: `
-    .page {
+    .column {
       max-width: 900px;
+      margin-inline: auto;
     }
     .intro {
       margin-bottom: 14px;
       color: var(--text-dim);
     }
-    .kinds {
+    .types {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
       margin-bottom: 18px;
     }
-    .kind {
+    .type {
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -208,24 +215,27 @@ const KINDS: { kind: CategoryKind; label: string; help: string }[] = [
 export class CategoriesPage {
   private readonly store = inject(DataStore);
   private readonly dialogs = inject(DialogService);
+  private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
 
   /** Query param: the crate this page was opened from (back goes there). */
   readonly crate = input<string>();
 
-  protected readonly kinds = KINDS;
+  protected readonly types = TYPES;
   protected readonly colors = CHIP_COLORS;
   protected readonly categories = computed(() => this.store.data().categories);
   protected readonly newName = signal('');
-  protected readonly newKind = signal<CategoryKind>('select');
-  protected readonly newColor = signal(CHIP_COLORS[0]);
+  protected readonly newType = signal<CategoryType>('select');
+  private readonly usedColors = computed(() => this.categories().map((c) => c.color), { equal: sameList });
+  /** Picking a swatch overrides the default until the used colors change (e.g. after Create). */
+  protected readonly newColor = linkedSignal(() => nextColor(this.usedColors(), CHIP_COLORS));
 
-  /** The <select> only offers KINDS values. */
-  protected kindOf(value: string): CategoryKind {
-    return value as CategoryKind;
+  /** The <select> only offers TYPES values. */
+  protected typeOf(value: string): CategoryType {
+    return value as CategoryType;
   }
-  protected kindLabel(kind: CategoryKind): string {
-    return KINDS.find((k) => k.kind === kind)!.label;
+  protected typeLabel(type: CategoryType): string {
+    return TYPES.find((t) => t.type === type)!.label;
   }
   private readonly usageMap = computed(() => optionUsage(this.store.data().tracks));
   protected usage(c: Category, option: string): number {
@@ -235,11 +245,9 @@ export class CategoriesPage {
   protected create(): void {
     const name = this.newName().trim();
     if (!name) return;
-    const cat: Category = { id: crypto.randomUUID(), name, kind: this.newKind(), options: [], color: this.newColor() };
+    const cat: Category = { id: crypto.randomUUID(), name, type: this.newType(), options: [], color: this.newColor() };
     this.store.update((d) => ({ ...d, categories: [...d.categories, cat] }));
     this.newName.set('');
-    // the next category gets the next color
-    this.newColor.set(CHIP_COLORS[(CHIP_COLORS.indexOf(cat.color) + 1) % CHIP_COLORS.length]);
   }
 
   protected patch(id: string, p: Partial<Category>): void {
@@ -276,14 +284,18 @@ export class CategoriesPage {
     if (name) this.store.update((d) => renameOption(d, c.id, option, name));
   }
 
+  /** Unused: a plain confirm. In use: also offers to change it to another value on those tracks instead. */
   protected async removeOpt(c: Category, option: string): Promise<void> {
-    const n = this.usage(c, option);
-    const ok = await this.dialogs.confirm({
-      title: 'Delete value',
-      message: `Delete "${option}"? It is removed from ${plural(n, 'track')}.`,
-      okText: 'Delete',
-      danger: true,
-    });
-    if (ok) this.store.update((d) => deleteOption(d, c.id, option));
+    const count = this.usage(c, option);
+    if (!count) {
+      const ok = await this.dialogs.confirm({ title: 'Delete value', message: `Delete "${option}"? No tracks use it.`, okText: 'Delete', danger: true });
+      if (ok) this.store.update((d) => deleteOption(d, c.id, option));
+      return;
+    }
+    const data: DeleteValueOptions = { value: option, count, others: c.options.filter((o) => o !== option) };
+    const ref = this.dialog.open<string | undefined>(DeleteValueDialog, { data, panelClass: 'echo-dialog' });
+    const to = await firstValueFrom(ref.closed, { defaultValue: undefined });
+    // renaming onto an existing value merges the two (see renameOption)
+    if (to !== undefined) this.store.update((d) => (to ? renameOption(d, c.id, option, to) : deleteOption(d, c.id, option)));
   }
 }

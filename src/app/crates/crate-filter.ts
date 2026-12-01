@@ -35,7 +35,7 @@ function matchesFilters(item: Item, categories: readonly Category[], filters: Fi
   return categories.every((c) => {
     const f = filters[c.id];
     const vals = valuesOf(item.values[c.id]);
-    if (c.kind === 'text') return typeof f !== 'string' || !f.trim() || vals.some((s) => has(s, f.trim()));
+    if (c.type === 'text') return typeof f !== 'string' || !f.trim() || vals.some((s) => has(s, f.trim()));
     if (!Array.isArray(f) || !f.length) return true;
     return f.some((x) => (x === EMPTY ? vals.length === 0 : vals.includes(x)));
   });
@@ -66,7 +66,7 @@ export function nextSort(cur: Sort, by: string | null): Sort {
   return cur.by === by ? { by, desc: !cur.desc } : { by, desc: false };
 }
 
-/** Value counts for a list-kind category: options first (in order), then unknown values; only values in use. `empty` = items without a value. */
+/** Value counts for a list-type category: options first (in order), then unknown values; only values in use. `empty` = items without a value. */
 export function countValues(items: readonly Item[], cat: Category): { values: { value: string; count: number }[]; empty: number } {
   const counts = new Map<string, number>();
   let empty = 0;
@@ -84,7 +84,7 @@ export function isUsed(items: readonly Item[], cat: Category): boolean {
   return items.some((i) => valuesOf(i.values[cat.id]).length > 0);
 }
 
-/** Selects or unselects one value of a list-kind category. */
+/** Selects or unselects one value of a list-type category. */
 export function toggleValue(filters: Filters, catId: string, value: string): Filters {
   const cur = Array.isArray(filters[catId]) ? filters[catId] : [];
   return { ...filters, [catId]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] };

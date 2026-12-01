@@ -21,54 +21,56 @@ import { valuesOf } from './crate-filter';
             <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
           </div>
         </div>
-        <p class="path mono">{{ t.path }}</p>
-        <p class="crate">In crate <a [routerLink]="['/crates', id()]">{{ crate()?.name }}</a></p>
+        <div class="column">
+          <p class="path mono">{{ t.path }}</p>
+          <p class="crate">In crate <a [routerLink]="['/crates', id()]">{{ crate()?.name }}</a></p>
 
-        <div class="card playback">
-          <h2 class="eyebrow">In this crate</h2>
-          <div class="row">
-            <span class="lbl">Loop</span>
-            <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span class="icon">repeat</span></button>
-            <span class="faint">{{ loop() ? 'Repeats until stopped' : 'Plays once' }}</span>
-          </div>
-          <div class="row">
-            <span class="lbl">Favorite</span>
-            <button class="icon-btn fav" type="button" [class.active]="favorite()" [attr.aria-pressed]="favorite()" title="Favorite" (click)="favorite.set(!favorite())">
-              <span class="icon" [class.filled]="favorite()">star</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="card cats">
-          <h2 class="eyebrow">Categories</h2>
-          @for (c of categories(); track c.id) {
-            <div class="field">
-              <label class="lbl" [for]="'f-' + c.id"><span class="dot" [style.background]="c.color"></span>{{ c.name }}</label>
-              <div class="editor">
-                @if (c.kind === 'text') {
-                  <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" #field (input)="set(c, field.value)" spellcheck="false" />
-                } @else {
-                  <div class="chips">
-                    @for (o of optionsWith(c); track o) {
-                      <button class="chip toggle" type="button" [class.on]="many(c).includes(o)" [disabled]="c.kind === 'select' && !!one(c) && !many(c).includes(o)"
-                        [style.--c]="c.color" (click)="toggle(c, o)">{{ o }}</button>
-                    } @empty {
-                      <span class="faint">{{ c.kind === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.' }}</span>
-                    }
-                  </div>
-                  @if (c.kind === 'tags') {
-                    <div class="add">
-                      <input class="input tag" #nt [id]="'f-' + c.id" placeholder="Add a tag" spellcheck="false" (keydown.enter)="addTag(c, nt)" />
-                      <button class="btn" type="button" (click)="addTag(c, nt)"><span class="icon">add</span>Add</button>
-                    </div>
-                  }
-                }
-              </div>
+          <div class="card playback">
+            <h2 class="eyebrow">In this crate</h2>
+            <div class="row">
+              <span class="lbl">Loop</span>
+              <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span class="icon">repeat</span></button>
+              <span class="faint">{{ loop() ? 'Repeats until stopped' : 'Plays once' }}</span>
             </div>
-          } @empty {
-            <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your tracks.</p>
-          }
-          <p class="note"><span class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
+            <div class="row">
+              <span class="lbl">Favorite</span>
+              <button class="icon-btn fav" type="button" [class.active]="favorite()" [attr.aria-pressed]="favorite()" title="Favorite" (click)="favorite.set(!favorite())">
+                <span class="icon" [class.filled]="favorite()">star</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card cats">
+            <h2 class="eyebrow">Categories</h2>
+            @for (c of categories(); track c.id) {
+              <div class="field">
+                <label class="lbl" [for]="'f-' + c.id"><span class="dot" [style.background]="c.color"></span>{{ c.name }}</label>
+                <div class="editor">
+                  @if (c.type === 'text') {
+                    <input class="input wide" [id]="'f-' + c.id" [value]="one(c)" #field (input)="set(c, field.value)" spellcheck="false" />
+                  } @else {
+                    <div class="chips">
+                      @for (o of optionsWith(c); track o) {
+                        <button class="chip toggle" type="button" [class.on]="many(c).includes(o)" [disabled]="c.type === 'select' && !!one(c) && !many(c).includes(o)"
+                          [style.--c]="c.color" (click)="toggle(c, o)">{{ o }}</button>
+                      } @empty {
+                        <span class="faint">{{ c.type === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.' }}</span>
+                      }
+                    </div>
+                    @if (c.type === 'tags') {
+                      <div class="add">
+                        <input class="input tag" #nt [id]="'f-' + c.id" placeholder="Add a tag" spellcheck="false" (keydown.enter)="addTag(c, nt)" />
+                        <button class="btn" type="button" (click)="addTag(c, nt)"><span class="icon">add</span>Add</button>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            } @empty {
+              <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your tracks.</p>
+            }
+            <p class="note"><span class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
+          </div>
         </div>
       </div>
     } @else {
@@ -82,8 +84,9 @@ import { valuesOf } from './crate-filter';
     }
   `,
   styles: `
-    .page {
+    .column {
       max-width: 820px;
+      margin-inline: auto;
     }
     .path {
       color: var(--text-dim);
@@ -208,7 +211,7 @@ export class CrateTrackPage {
     for (const c of this.categories()) {
       const vals = [...new Set(valuesOf(this.values()[c.id]).map((v) => v.trim()))];
       if (!vals.length) continue;
-      out[c.id] = c.kind === 'multi' || c.kind === 'tags' ? vals : vals[0];
+      out[c.id] = c.type === 'multi' || c.type === 'tags' ? vals : vals[0];
     }
     return out;
   });
@@ -271,7 +274,7 @@ export class CrateTrackPage {
       ...d,
       // New tags join the category's options.
       categories: d.categories.map((c) => {
-        const fresh = c.kind === 'tags' ? valuesOf(clean[c.id]).filter((v) => !c.options.includes(v)) : [];
+        const fresh = c.type === 'tags' ? valuesOf(clean[c.id]).filter((v) => !c.options.includes(v)) : [];
         return fresh.length ? { ...c, options: [...c.options, ...fresh] } : c;
       }),
       tracks: { ...d.tracks, [t.path]: { ...d.tracks[t.path], values: clean } },
