@@ -1,7 +1,10 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LOCAL_OUTPUT } from '../../../shared/discord';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { Reorder, savedOrder } from '../core/reorder';
+import { SettingsStore } from '../core/settings-store';
 import { DiscordService } from './discord';
 
 type Led = 'on' | 'joining' | 'error';
@@ -9,7 +12,7 @@ type Led = 'on' | 'joining' | 'error';
 /** Sidebar OUTPUT list: This Computer plus the voice channels of the bot's servers. Click = select (main applies the rules). */
 @Component({
   selector: 'echo-output-list',
-  imports: [RouterLink],
+  imports: [RouterLink, Reorder],
   template: `
     <button type="button" class="row" [class.selected]="selected().has(local)" (click)="discord.selectOutput(local)">
       <span class="led" [class.on]="selected().has(local)"></span>
@@ -17,31 +20,33 @@ type Led = 'on' | 'joining' | 'error';
       <span class="name">This Computer</span>
     </button>
 
-    @for (g of state().guilds; track g.id) {
-      <div class="guild" [title]="g.name">
-        @if (g.icon && !brokenIcons().has(g.id)) {
-          <img class="avatar" [src]="g.icon" alt="" (error)="iconFailed(g.id)" />
-        } @else {
-          <span class="avatar initials">{{ initials(g.name) }}</span>
+    @for (g of guilds(); track g.id) {
+      <div [echoReorder]="g.id" (moved)="move($event, g.id)">
+        <div class="guild" [title]="g.name">
+          @if (g.icon && !brokenIcons().has(g.id)) {
+            <img class="avatar" [src]="g.icon" alt="" (error)="iconFailed(g.id)" />
+          } @else {
+            <span class="avatar initials">{{ initials(g.name) }}</span>
+          }
+          <span class="name">{{ g.name }}</span>
+        </div>
+        @for (c of g.voiceChannels; track c.id) {
+          @let led = leds().get(c.id);
+          <button
+            type="button"
+            class="row channel"
+            [class.selected]="selected().has(c.id)"
+            [title]="state().failed[c.id] ?? c.name"
+            (click)="discord.selectOutput(c.id)"
+          >
+            <span class="led" [class.on]="led === 'on'" [class.joining]="led === 'joining'" [class.error]="led === 'error'"></span>
+            <span class="icon">volume_up</span>
+            <span class="name">{{ c.name }}</span>
+          </button>
+        } @empty {
+          <div class="hint">No voice channels</div>
         }
-        <span class="name">{{ g.name }}</span>
       </div>
-      @for (c of g.voiceChannels; track c.id) {
-        @let led = leds().get(c.id);
-        <button
-          type="button"
-          class="row channel"
-          [class.selected]="selected().has(c.id)"
-          [title]="state().failed[c.id] ?? c.name"
-          (click)="discord.selectOutput(c.id)"
-        >
-          <span class="led" [class.on]="led === 'on'" [class.joining]="led === 'joining'" [class.error]="led === 'error'"></span>
-          <span class="icon">volume_up</span>
-          <span class="name">{{ c.name }}</span>
-        </button>
-      } @empty {
-        <div class="hint">No voice channels</div>
-      }
     }
 
     @if (state().status !== 'connected') {
@@ -106,6 +111,7 @@ type Led = 'on' | 'joining' | 'error';
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.02em;
+      cursor: grab;
     }
     .avatar {
       flex: none;
@@ -144,9 +150,11 @@ type Led = 'on' | 'joining' | 'error';
 export class OutputList {
   protected readonly discord = inject(DiscordService);
   protected readonly tabs = inject(BrowserTabs);
+  private readonly settings = inject(SettingsStore);
   protected readonly local = LOCAL_OUTPUT;
   protected readonly state = this.discord.state;
   protected readonly selected = computed(() => new Set(this.state().outputs));
+  protected readonly guilds = computed(() => savedOrder(this.state().guilds, this.settings.settings()?.guildOrder ?? [], (g) => g.id));
   /** Lit when streaming, pulsing amber while joining, red when a selected channel failed. */
   protected readonly leds = computed(() => {
     const s = this.state();
@@ -161,6 +169,12 @@ export class OutputList {
     return s === 'connecting' ? 'Connecting to Discord…' : s === 'error' ? 'Discord connection failed' : 'Connect Discord for more outputs';
   });
   protected readonly brokenIcons = signal<ReadonlySet<string>>(new Set());
+
+  protected move(from: string, to: string): void {
+    const ids = this.guilds().map((g) => g.id);
+    moveItemInArray(ids, ids.indexOf(from), ids.indexOf(to));
+    void this.settings.set({ guildOrder: ids });
+  }
 
   protected iconFailed(id: string): void {
     this.brokenIcons.update((s) => new Set(s).add(id));

@@ -15,6 +15,8 @@ export interface AppSettings {
   tabs: string[];
   /** Sidebar nav order (route paths). */
   navOrder: string[];
+  /** Sidebar order of the bot's Discord servers (guild ids). */
+  guildOrder: string[];
   /** Allow several outputs at once. */
   multipleOutputs: boolean;
   /** Selected outputs: 'local' or Discord voice channel ids. */
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   tabs: [],
   bookmarks: [],
   navOrder: [],
+  guildOrder: [],
   multipleOutputs: false,
   outputs: ['local'],
 };

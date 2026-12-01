@@ -1,5 +1,11 @@
 import { Directive, ElementRef, inject, input, output, signal } from '@angular/core';
 
+/** Items in the saved order; anything unsaved keeps its default position after. */
+export function savedOrder<T>(items: readonly T[], order: readonly string[], key: (item: T) => string): T[] {
+  const rank = (item: T) => { const i = order.indexOf(key(item)); return i < 0 ? order.length : i; };
+  return [...items].sort((a, b) => rank(a) - rank(b));
+}
+
 /** The item being dragged by an echoReorder element and its list; null for other drags (library files, text). */
 let dragging: { id: string; list: Element | null } | null = null;
 

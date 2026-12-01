@@ -1,6 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
-import { Reorder } from './core/reorder';
+import { Reorder, savedOrder } from './core/reorder';
 import { SettingsStore } from './core/settings-store';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotifyService } from './core/notify';
@@ -27,12 +27,7 @@ export class App {
     { path: '/soundboards', label: 'Soundboards', icon: 'grid_view' },
     { path: '/crates', label: 'Crates', icon: 'inventory_2' },
   ];
-  /** Saved order first; anything unsaved keeps its default position after. */
-  protected readonly nav = computed(() => {
-    const order = this.settings.settings()?.navOrder ?? [];
-    const rank = (p: string) => { const i = order.indexOf(p); return i < 0 ? order.length : i; };
-    return [...App.NAV].sort((a, b) => rank(a.path) - rank(b.path));
-  });
+  protected readonly nav = computed(() => savedOrder(App.NAV, this.settings.settings()?.navOrder ?? [], (n) => n.path));
   protected move(from: string, to: string): void {
     const paths = this.nav().map((n) => n.path);
     moveItemInArray(paths, paths.indexOf(from), paths.indexOf(to));
