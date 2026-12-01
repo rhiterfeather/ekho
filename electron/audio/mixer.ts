@@ -1,6 +1,8 @@
 import { BrowserWindow, ipcMain, webContents, type WebContents } from 'electron';
 import path from 'node:path';
+import type { AudioDevices } from '../../shared/audio.ts';
 import { LOCAL_OUTPUT } from '../../shared/discord.ts';
+import type { AppSettings } from '../../shared/settings.ts';
 import { notify } from '../notify.ts';
 import { getSettings, settingsEvents } from '../settings.ts';
 import { tabEvents } from '../tabs.ts';
@@ -8,7 +10,8 @@ import { FRAME_BYTES } from './opus.ts';
 
 // Main side of the hidden mixer window (mixer.html + mixer-preload.ts): hands it every audio source to
 // tab-capture (the main window, where playlists, soundboards and crates play, and every browser tab), forwards tab
-// mutes and the "This Computer" selection, and receives the mixed PCM frames.
+// mutes, the "This Computer" selection, the input devices and This Computer's device, and receives the mixed PCM
+// frames and the connected audio devices.
 
 let mixer: BrowserWindow | null = null;
 let ready = false;
@@ -18,6 +21,8 @@ const captured = new Set<number>();
 /** Muted tabs, also those not captured yet. */
 const muted = new Set<number>();
 const sinks = new Set<(pcm: Buffer) => void>();
+/** Latest device list from the mixer (the renderer can't list them: device ids are per origin). */
+let devices: AudioDevices = { inputs: [], outputs: [], inputState: {} };
 
 function send(channel: string, ...args: unknown[]): void {
   if (ready && mixer && !mixer.isDestroyed()) mixer.webContents.send(channel, ...args);
@@ -39,6 +44,11 @@ export function onPcm(sink: (pcm: Buffer) => void): () => void {
 /** Whether the mixer currently captures the webContents with this id (self-test). */
 export function isCaptured(id: number): boolean {
   return captured.has(id);
+}
+
+/** The latest audio device list and input states from the mixer (self-test). */
+export function audioDevices(): AudioDevices {
+  return devices;
 }
 
 /** The mixer window's webContents (self-test). */
@@ -70,6 +80,7 @@ function dropSource(id: number): void {
 }
 
 const localOn = () => getSettings().outputs.includes(LOCAL_OUTPUT);
+const sendDevicesWanted = (s: AppSettings = getSettings()) => send('mixer:devices-wanted', s.inputs, s.localDevice);
 
 export function registerAudio(win: BrowserWindow): void {
   const mainWc = win.webContents;
@@ -110,6 +121,7 @@ export function registerAudio(win: BrowserWindow): void {
     ready = true;
     send('mixer:local', localOn());
     send('mixer:stream', sinks.size > 0);
+    sendDevicesWanted();
     for (const id of muted) send('mixer:set-muted', id, true);
     for (const id of sources.keys()) capture(id);
   });
@@ -125,6 +137,12 @@ export function registerAudio(win: BrowserWindow): void {
   ipcMain.on('mixer:error', (e, message: string) => {
     if (fromMixer(e)) notify('error', String(message));
   });
+  ipcMain.on('mixer:devices', (e, next: AudioDevices) => {
+    if (!fromMixer(e)) return;
+    devices = next;
+    if (!mainWc.isDestroyed()) mainWc.send('mixer:devices', devices);
+  });
+  ipcMain.handle('mixer:get-devices', () => devices);
   ipcMain.on('mixer:pcm', (e, data: ArrayBuffer) => {
     if (!fromMixer(e) || !sinks.size) return;
     const pcm = Buffer.from(data);
@@ -140,7 +158,16 @@ export function registerAudio(win: BrowserWindow): void {
     send('mixer:set-muted', id, mute);
   });
 
-  settingsEvents.on('changed', () => send('mixer:local', localOn()));
+  // Live input volume while its slider is dragged (the settings save it on release).
+  ipcMain.on('mixer:input-volume', (e, key: unknown, volume: unknown) => {
+    if (e.sender !== mainWc || typeof key !== 'string' || typeof volume !== 'number' || !(volume >= 0 && volume <= 1)) return;
+    send('mixer:input-volume', key, volume);
+  });
+
+  settingsEvents.on('changed', (next: AppSettings, prev: AppSettings) => {
+    send('mixer:local', localOn());
+    if (JSON.stringify([next.inputs, next.localDevice]) !== JSON.stringify([prev.inputs, prev.localDevice])) sendDevicesWanted(next);
+  });
 
   // The main window as early as possible, and again after every (re)load.
   addSource(mainWc);

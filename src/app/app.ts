@@ -8,12 +8,13 @@ import { Bookmarks } from './browser/bookmarks';
 import { BrowserHost } from './browser/browser-host';
 import { BrowserTabs } from './browser/browser-tabs';
 import { TabBar } from './browser/tab-bar';
+import { InputList } from './discord/input-list';
 import { OutputList } from './discord/output-list';
 import { PlayerBar } from './player/player-bar';
 
 @Component({
   selector: 'echo-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, OutputList, PlayerBar, Reorder],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, InputList, OutputList, PlayerBar, Reorder],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -27,6 +28,7 @@ export class App {
     { path: '/soundboards', label: 'Soundboards', icon: 'grid_view' },
     { path: '/crates', label: 'Crates', icon: 'inventory_2' },
   ];
+  protected readonly hasInputs = computed(() => !!this.settings.settings()?.inputs.length);
   protected readonly nav = computed(() => savedOrder(App.NAV, this.settings.settings()?.navOrder ?? [], (n) => n.path));
   protected move(from: string, to: string): void {
     const paths = this.nav().map((n) => n.path);

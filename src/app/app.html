@@ -16,6 +16,10 @@
         </a>
       }
     </nav>
+    @if (hasInputs()) {
+      <div class="section-label">INPUTS</div>
+      <echo-input-list />
+    }
     <div class="section-label">OUTPUT</div>
     <echo-output-list />
   </aside>

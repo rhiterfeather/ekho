@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { SettingsStore } from '../core/settings-store';
 import { BrowserSettings } from '../browser/browser-settings';
+import { AudioSettings } from '../discord/audio-settings';
 import { DiscordSettings } from '../discord/discord-settings';
 
 @Component({
   selector: 'echo-settings-page',
-  imports: [DiscordSettings, BrowserSettings],
+  imports: [DiscordSettings, AudioSettings, BrowserSettings],
   template: `
     <div class="page">
       <div class="page-header">
@@ -26,6 +27,7 @@ import { DiscordSettings } from '../discord/discord-settings';
           }
         </section>
         <echo-discord-settings />
+        <echo-audio-settings />
         <echo-browser-settings />
       </div>
     </div>

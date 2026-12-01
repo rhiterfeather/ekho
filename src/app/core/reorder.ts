@@ -19,6 +19,7 @@ let dragging: { id: string; list: Element | null } | null = null;
   host: {
     draggable: 'true',
     '[class.drop-over]': 'depth() > 0',
+    '(pointerdown)': 'grab($event)',
     '(dragstart)': 'start($event)',
     '(dragend)': 'end()',
     '(dragenter)': 'hover(1)',
@@ -39,7 +40,17 @@ export class Reorder {
     return !!dragging && dragging.id !== this.id() && dragging.list === this.el.nativeElement.parentElement;
   }
 
+  /** A press on a control inside the item (a volume slider): dragging that control must not move the item. */
+  private onControl = false;
+  protected grab(e: PointerEvent): void {
+    this.onControl = !!(e.target as Element).closest?.('input, select, textarea');
+  }
+
   protected start(e: DragEvent): void {
+    if (this.onControl) {
+      e.preventDefault();
+      return;
+    }
     dragging = { id: this.id(), list: this.el.nativeElement.parentElement };
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
   }

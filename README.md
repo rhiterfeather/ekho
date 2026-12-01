@@ -1,8 +1,9 @@
 # Echo (working title)
 
 Desktop app for tabletop audio. Organize the audio files in a **library folder** into **playlists**,
-**soundboards** and **crates**, play web audio in built-in **browser tabs**, and stream the whole mix into a
-**Discord voice channel** through your own bot.
+**soundboards** and **crates**, play web audio in built-in **browser tabs**, mix in **audio inputs** (a microphone,
+or another app through a virtual audio cable), and stream the whole mix into a **Discord voice channel** through
+your own bot.
 
 - **Playlists**: an ordered list; one track at a time (shuffle, loop).
 - **Soundboards**: a grid of sounds you trigger and layer (per-sound loop and volume), like Kenku FM's.
@@ -51,9 +52,12 @@ Renderer (src/, Angular 22: standalone, zoneless, signals)
 
 Mixer (hidden BrowserWindow, electron/audio/)
   Tab-captures the main window and every browser tab (webContents.getMediaSourceId + getUserMedia
-  chromeMediaSource 'tab'), mixes them with Web Audio (per-source gain = tab mute), then:
-    -> plays the mix locally         ("This Computer" output)
+  chromeMediaSource 'tab') and opens the audio input devices in the settings (getUserMedia deviceId, voice
+  processing off; e.g. a virtual cable carrying another app), mixes them with Web Audio, then:
+    -> plays the mix locally         ("This Computer" output, on the chosen device via setSinkId)
     -> AudioWorklet -> 48 kHz stereo s16le PCM frames -> IPC -> main -> Opus -> @discordjs/voice
+  Inputs always reach Discord and reach This Computer only when their "Include in This Computer output" is on. The mixer
+  lists the devices (ids are per origin, so only its own work there) and main relays them to the renderer.
 ```
 
 Captured WebContents no longer play to the speakers directly; everything you hear locally comes out of
@@ -64,7 +68,7 @@ the mixer. That is what lets one mix go to Discord and/or the local machine.
 | What | Where |
 | --- | --- |
 | Playlists, soundboards, crates (with their favorites and pins), categories, tags | `<library>/.echo/library.json` (travels with the library) |
-| Library path, bot token (OS-encrypted via `safeStorage`), outputs, ad-block, open tabs, sidebar order | `%APPDATA%/Echo/settings.json` |
+| Library path, bot token (OS-encrypted via `safeStorage`), outputs, audio inputs and This Computer's device, ad-block, open tabs, sidebar order | `%APPDATA%/Echo/settings.json` |
 | A crate's search, filters and sort | memory only, per crate, while the app runs |
 
 The model is in `shared/data.ts`. Category values live on the track (`TrackMeta.values`), so a track shows the
@@ -104,7 +108,7 @@ Feature-specific payload types live in `shared/<feature>.ts`.
 | Soundboards | (none) | `src/app/soundboards/` |
 | Crates + categories | (none) | `src/app/crates/`, `src/app/categories/` |
 | Browser | `electron/tabs.ts`, `shared/tabs.ts` | `src/app/browser/` |
-| Audio + Discord | `electron/audio/`, `electron/discord.ts`, `shared/discord.ts` | `src/app/discord/` |
+| Audio + Discord | `electron/audio/`, `electron/discord.ts`, `shared/discord.ts`, `shared/audio.ts` | `src/app/discord/` |
 
 ## Conventions
 

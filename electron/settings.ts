@@ -28,6 +28,11 @@ export function getSettings(): AppSettings {
   return s as unknown as AppSettings;
 }
 
+const isDevice = (d: Record<string, unknown>) => typeof d?.['id'] === 'string' && typeof d['label'] === 'string';
+const isInput = (i: Record<string, unknown>) =>
+  typeof i?.['deviceId'] === 'string' && typeof i['label'] === 'string' && typeof i['volume'] === 'number' && i['volume'] >= 0 && i['volume'] <= 1 &&
+  typeof i['muted'] === 'boolean' && typeof i['local'] === 'boolean' && (i['name'] === undefined || typeof i['name'] === 'string');
+
 export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   const prev = getSettings();
   const next: Record<string, unknown> = { ...prev };
@@ -37,6 +42,8 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
     if (v === undefined) continue;
     const d = DEFAULT_SETTINGS[key];
     const ok = key === 'libraryPath' ? v === null || typeof v === 'string'
+      : key === 'inputs' ? Array.isArray(v) && (v as unknown as Record<string, unknown>[]).every(isInput)
+      : key === 'localDevice' ? v === null || isDevice(v as unknown as Record<string, unknown>)
       : key === 'bookmarks' ? Array.isArray(v) && (v as unknown as Record<string, unknown>[]).every((b) => typeof b?.['id'] === 'string' && typeof b['name'] === 'string' && typeof b['url'] === 'string')
       : Array.isArray(d) ? Array.isArray(v) && v.every((x) => typeof x === 'string')
       : typeof v === typeof d;

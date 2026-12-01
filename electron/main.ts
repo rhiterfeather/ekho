@@ -30,6 +30,8 @@ process.on('uncaughtException', (err) => {
 
 // Isolated runs (tests, parallel agents) set ECHO_USER_DATA and must not fight over the single-instance lock.
 if (env['ECHO_USER_DATA']) app.setPath('userData', path.resolve(env['ECHO_USER_DATA']));
+// Test runs never open real microphones or virtual cables: Chromium's fake devices (a beeping input) stand in.
+if (smoke) app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 registerMediaScheme();
 
 let mainWindow: BrowserWindow | null = null;

@@ -2,7 +2,7 @@ import { WebContentsView, type BrowserWindow } from 'electron';
 import { LOCAL_OUTPUT } from '../../shared/discord.ts';
 import { getSettings, updateSettings } from '../settings.ts';
 import { tabEvents } from '../tabs.ts';
-import { isCaptured, mixerContents, onPcm } from './mixer.ts';
+import { audioDevices, isCaptured, mixerContents, onPcm } from './mixer.ts';
 import { createOpusFeed } from './opus.ts';
 
 // ECHO_SELFTEST_AUDIO=1 smoke runs: proves the mixer path without making a sound. Quiet tones play in the main
@@ -16,6 +16,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function waitFor(ok: () => boolean, what: string): Promise<void> {
   for (const end = Date.now() + 15_000; !ok(); await sleep(50)) if (Date.now() > end) throw new Error(what);
+}
+
+/** Loudest sample (0..1) in the left channel. */
+function peak(frames: Buffer[]): number {
+  let m = 0;
+  for (const f of frames) for (let i = 0; i < f.length; i += 4) m = Math.max(m, Math.abs(f.readInt16LE(i)) / 32768);
+  return m;
 }
 
 /** Amplitude (0..1) of the `hz` component in the left channel of 48 kHz stereo s16le frames (Goertzel). */
@@ -142,6 +149,47 @@ async function run(win: BrowserWindow): Promise<string> {
     const summary = JSON.stringify(r, (_k, v) => (typeof v === 'number' ? Number(v.toFixed(4)) : v));
     if (problems.length) throw new Error(`${problems.join('; ')} ${summary}`);
 
+    // Input devices (test runs use Chromium's fake input, which beeps) and This Computer's device.
+    await main.executeJavaScript('window.__echoSelfTest?.pause()');
+    updateSettings({ inputs: [], localDevice: null }); // the test profile may hold inputs from earlier runs
+    await sleep(500);
+    const silent = peak(await record());
+    await waitFor(() => audioDevices().inputs.length > 0, 'the mixer listed no input devices');
+    const fake = audioDevices().inputs[0];
+    const input = { deviceId: fake.id, label: fake.label, volume: 1, muted: false, local: false };
+    updateSettings({ inputs: [input] });
+    await waitFor(() => audioDevices().inputState[fake.id] === 'ok', `the input never opened: ${JSON.stringify(audioDevices().inputState)}`);
+    const withInput = peak([...(await record()), ...(await record())]);
+    // "Include in This Computer output": the input reaches the local mix only when it is on (and not muted).
+    const localPeak = async () => (await mixer.executeJavaScript('window.__echoTest.localPeak()', true)) as number;
+    const localWhenOff = Math.max(await localPeak(), await localPeak());
+    updateSettings({ inputs: [{ ...input, local: true }] });
+    await sleep(300);
+    const localWhenOn = Math.max(await localPeak(), await localPeak());
+    updateSettings({ inputs: [{ ...input, local: true, muted: true }] });
+    await sleep(300);
+    const inputMuted = peak([...(await record()), ...(await record())]);
+    const localWhenMuted = Math.max(await localPeak(), await localPeak());
+    const out = audioDevices().outputs[0];
+    let sinkId = '';
+    if (out) {
+      updateSettings({ localDevice: out });
+      const sink = () => mixer.executeJavaScript('document.querySelector("audio").sinkId') as Promise<string>;
+      for (const end = Date.now() + 5000; (sinkId = await sink()) !== out.id && Date.now() < end; ) await sleep(100);
+    }
+    const inputs = { outputs: audioDevices().outputs.length, silent, withInput, inputMuted, localWhenOff, localWhenOn, localWhenMuted, sinkSet: !out || sinkId === out.id };
+    const inputProblems = [
+      silent > 0.001 && 'the mix was not silent before the input was added',
+      withInput < 0.01 && 'the input is not in the mix',
+      inputMuted > 0.001 && 'the muted input is still in the mix',
+      localWhenOff > 0.001 && 'the input plays on This Computer with "Include in This Computer output" off',
+      localWhenOn < 0.01 && '"Include in This Computer output" is on but the input is not in the local mix',
+      localWhenMuted > 0.001 && 'the muted input still plays on This Computer',
+      !inputs.sinkSet && `This Computer did not move to the chosen device (sinkId "${sinkId}")`,
+    ].filter(Boolean);
+    const inputSummary = JSON.stringify(inputs, (_k, v) => (typeof v === 'number' ? Number(v.toFixed(4)) : v));
+    if (inputProblems.length) throw new Error(`${inputProblems.join('; ')} ${inputSummary}`);
+
     // Discord dependencies as loaded by Electron's main process: Opus, encryption, DAVE.
     const voice = await import('@discordjs/voice');
     const davey = await import('@snazzah/davey');
@@ -152,14 +200,14 @@ async function run(win: BrowserWindow): Promise<string> {
     if (!/opusscript: \d|@discordjs\/opus: \d/.test(report) || !/aes-256-gcm: yes/.test(report) || davey.DAVE_PROTOCOL_VERSION < 1 || !keyPackage) {
       throw new Error(`Discord voice dependencies incomplete (DAVE v${davey.DAVE_PROTOCOL_VERSION}, key package ${keyPackage} bytes)`);
     }
-    return `${summary} dave=v${davey.DAVE_PROTOCOL_VERSION} keyPackage=${keyPackage}B`;
+    return `${summary} inputs=${inputSummary} dave=v${davey.DAVE_PROTOCOL_VERSION} keyPackage=${keyPackage}B`;
   } finally {
     unsubscribe();
     await main.executeJavaScript('window.__echoSelfTest?.pause()').catch(() => undefined);
     tabEvents.emit('closed', tab.id);
     tab.close();
     main.setAudioMuted(false);
-    updateSettings({ outputs: outputsBefore });
+    updateSettings({ outputs: outputsBefore, inputs: [], localDevice: null });
     await sleep(300); // let the renderer show the restored outputs before a screenshot
   }
 }

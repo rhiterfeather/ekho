@@ -1,8 +1,25 @@
 // Machine settings (main <-> renderer). Stored in <userData>/settings.json.
+import type { AudioDevice } from './audio.ts';
+
 export interface Bookmark {
   id: string;
   name: string;
   url: string;
+}
+
+/** An audio input device mixed into everything Echo plays (e.g. a virtual audio cable carrying another app). */
+export interface AudioInput {
+  /** The mixer's id for the device; the label finds it again if the id changes. */
+  deviceId: string;
+  /** The device's own name (also used to find it again). */
+  label: string;
+  /** The user's name for it; unset = the device's name. */
+  name?: string;
+  /** 0..1 */
+  volume: number;
+  muted: boolean;
+  /** "Include in This Computer output": on for an app routed through a cable (or you don't hear it), off for a microphone. */
+  local: boolean;
 }
 
 export interface AppSettings {
@@ -21,6 +38,10 @@ export interface AppSettings {
   multipleOutputs: boolean;
   /** Selected outputs: 'local' or Discord voice channel ids. */
   outputs: string[];
+  /** Audio input devices mixed in. */
+  inputs: AudioInput[];
+  /** The device This Computer output plays on (e.g. a virtual cable, so other apps can use Echo as a microphone); null = system default. */
+  localDevice: AudioDevice | null;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -32,6 +53,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   guildOrder: [],
   multipleOutputs: false,
   outputs: ['local'],
+  inputs: [],
+  localDevice: null,
 };
 
 /** Payload of the `app:notify` event (main -> renderer toast). */
