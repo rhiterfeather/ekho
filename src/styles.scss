@@ -1,6 +1,27 @@
 // Echo theme: slate backdrop, neon accents, thin borders, subtle glows.
 // Tokens + global primitives. Feature components should use these instead of inventing styles.
 
+// App typeface: Rajdhani from Fontshare, SIL OFL 1.1 (license: public/fonts/Rajdhani-OFL.txt).
+// It runs small and light, so it is scaled to 112% and regular text uses the Medium file.
+@font-face {
+  font-family: 'Rajdhani';
+  font-weight: 100 400;
+  size-adjust: 112%;
+  src: url('./fonts/rajdhani-medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-weight: 500 600;
+  size-adjust: 112%;
+  src: url('./fonts/rajdhani-semibold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-weight: 700 900;
+  size-adjust: 112%;
+  src: url('./fonts/rajdhani-bold.woff2') format('woff2');
+}
+
 :root {
   --bg-0: #121519; // backdrop
   --bg-1: #1a1e24; // sidebar / tab bar / player bar
@@ -18,7 +39,7 @@
   --neon-red: #ff4d6d; // danger / missing
 
   --radius: 10px;
-  --font: 'Segoe UI Variable', system-ui, sans-serif;
+  --font: 'Rajdhani', 'Segoe UI Variable', system-ui, sans-serif;
   --mono: 'Cascadia Mono', ui-monospace, monospace;
   --glow: 0 0 10px color-mix(in srgb, var(--neon-cyan) 45%, transparent);
 

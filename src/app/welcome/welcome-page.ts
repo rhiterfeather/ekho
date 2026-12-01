@@ -41,10 +41,10 @@ import { SettingsStore } from '../core/settings-store';
       box-shadow: 0 0 40px color-mix(in srgb, var(--neon-cyan) 8%, transparent);
     }
     .wordmark {
-      font-size: 34px;
-      font-weight: 800;
-      letter-spacing: 0.4em;
-      padding-left: 0.4em;
+      font-size: 37.5px;
+      font-weight: 700;
+      letter-spacing: 0.45em;
+      padding-left: 0.45em;
       filter: drop-shadow(0 0 10px color-mix(in srgb, var(--neon-cyan) 40%, transparent));
     }
     p {
