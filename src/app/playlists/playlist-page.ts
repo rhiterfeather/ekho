@@ -69,8 +69,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                     {{ i + 1 }}
                   }
                 </span>
-                <span class="title">{{ name(e.path) }}</span>
-                <span class="folder">{{ folder(e.path) }}</span>
+                <span class="title" [title]="e.path">{{ name(e.path) }}</span>
                 @if (library.isMissing(e.path)) {
                   <span class="chip" style="--c: var(--neon-red)">missing</span>
                 }
@@ -176,14 +175,6 @@ import { PlaylistPlayer } from '../player/playlist-player';
       white-space: nowrap;
       font-weight: 500;
     }
-    .folder {
-      max-width: 35%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--text-faint);
-      font-size: 12px;
-    }
     .cdk-drag-preview {
       display: flex;
       align-items: center;
@@ -218,10 +209,6 @@ export class PlaylistPage {
   protected readonly current = computed(() => this.player.playlistId() === this.id());
 
   protected readonly name = trackName;
-
-  protected folder(path: string): string {
-    return path.slice(0, Math.max(0, path.lastIndexOf('/')));
-  }
 
   protected playPause(): void {
     if (this.current()) this.player.toggle();
