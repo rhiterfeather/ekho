@@ -495,7 +495,7 @@ const VIEWS = new Map<string, View>();
       padding: 0 4px 0 12px;
       color: var(--text-faint);
       echo-eq-bars {
-        font-size: 15px;
+        font-size: 16px; /* whole 4px bars: (16px - 2 gaps of 2px) / 3 */
       }
       .icon {
         font-size: 18px;

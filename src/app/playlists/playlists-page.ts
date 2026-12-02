@@ -26,27 +26,29 @@ import type { Playlist } from '../../../shared/data';
       @if (store.data().playlists.length) {
         <div class="grid">
           @for (p of store.data().playlists; track p.id; let i = $index) {
+            @let here = player.playlistId() === p.id;
+            @let live = here && player.playing();
             <div
               class="card tile"
               role="link"
               echoKeyClick
               [echoReorder]="p.id"
               (moved)="store.reorder('playlists', $event, p.id)"
-              [class.current]="player.playlistId() === p.id"
+              [class.current]="here"
               [routerLink]="['/playlists', p.id]"
             >
               <div class="art" [style.--c]="color(i)">
                 <span class="icon">queue_music</span>
-                @if (player.playlistId() === p.id && player.playing()) {
+                @if (live) {
                   <span class="now"><echo-eq-bars />Playing</span>
                 }
                 <button
                   class="icon-btn play accent"
                   [disabled]="!p.entries.length"
-                  title="Play from the start"
-                  (click)="$event.stopPropagation(); player.play(p.id)"
+                  [title]="!here ? 'Play from the start' : live ? 'Pause' : 'Resume'"
+                  (click)="$event.stopPropagation(); here ? player.toggle() : player.play(p.id)"
                 >
-                  <span class="icon filled">play_arrow</span>
+                  <span class="icon filled">{{ live ? 'pause' : 'play_arrow' }}</span>
                 </button>
               </div>
               <div class="meta">
@@ -125,7 +127,7 @@ import type { Playlist } from '../../../shared/data';
       font-size: 11.5px;
       font-weight: 600;
       echo-eq-bars {
-        font-size: 14px;
+        font-size: 13px; /* (13px - 2 gaps of 2px) / 3 = whole 3px bars; 14px gave 3.33px bars and uneven gaps */
       }
     }
     .play {

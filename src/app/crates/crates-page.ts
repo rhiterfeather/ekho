@@ -120,7 +120,7 @@ import { CratePlayer } from './crate-player';
       font-weight: 600;
       echo-eq-bars {
         flex: none;
-        font-size: 14px;
+        font-size: 13px; /* whole 3px bars: (13px - 2 gaps of 2px) / 3 */
       }
       .t {
         overflow: hidden;
