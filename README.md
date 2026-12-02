@@ -6,16 +6,15 @@ or another app through a virtual audio cable), and stream the whole mix into a *
 your own bot.
 
 - **Playlists**: an ordered list; one track at a time (shuffle, loop).
-- **Soundboards**: a grid of sounds you trigger and layer (per-sound loop and volume), like Kenku FM's.
+- **Soundboards**: a grid of sounds you trigger and layer (per-sound loop and volume).
 - **Crates**: a table of tracks you pick and then find again during a session: search, per-category filters,
   sortable columns, favorites and pins (a strip of tracks queued up in advance). One track at a time, with a
-  per-track loop. Categories (user-defined, global per track) are only used here.
+  per-track loop. Categories (user-defined, global per track) are used here.
 
 Playlists and crates share one **music deck**: starting a crate track stops the playlist and vice versa, and the
 bottom player bar shows whichever is playing. Soundboard sounds layer on top of either.
 
-Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) (GPL-3.0). Kenku is a behavior/UX
-reference only: no Kenku code is copied or translated into Echo. Echo is released under the same license as a nod to the project it learned from.
+Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) (GPL-3.0). Kenku is a behavior/UX reference only: no Kenku code is copied or translated into Echo. Echo is released under the same license as a nod to the project that inspired it.
 
 ## Running
 
