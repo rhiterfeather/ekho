@@ -59,7 +59,7 @@ import { DiscordSettings } from '../discord/discord-settings';
     }
     .error {
       margin-top: 10px;
-      color: var(--neon-red);
+      color: var(--red);
     }
   `,
 })

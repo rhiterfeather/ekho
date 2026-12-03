@@ -51,10 +51,10 @@ import { SoundboardPlayer } from './soundboard-player';
       height: 24px;
       padding: 0 4px 0 10px;
       overflow: hidden;
-      border: 1px solid color-mix(in srgb, var(--neon-lime) 50%, transparent);
+      border: 1px solid color-mix(in srgb, var(--green) 50%, transparent);
       border-radius: 12px;
-      background: color-mix(in srgb, var(--neon-lime) 10%, var(--bg-2));
-      box-shadow: 0 0 8px color-mix(in srgb, var(--neon-lime) 25%, transparent);
+      background: color-mix(in srgb, var(--green) 10%, var(--bg-2));
+      box-shadow: 0 0 8px color-mix(in srgb, var(--green) 25%, transparent);
       font-size: 12px;
       cursor: pointer;
     }
@@ -67,7 +67,7 @@ import { SoundboardPlayer } from './soundboard-player';
       font-size: 14px;
     }
     .loop {
-      color: var(--neon-lime);
+      color: var(--green);
     }
     .stop {
       display: inline-flex;
@@ -79,7 +79,7 @@ import { SoundboardPlayer } from './soundboard-player';
       cursor: pointer;
       &:hover {
         background: var(--bg-3);
-        color: var(--neon-red);
+        color: var(--red);
       }
     }
     .bar {
@@ -87,7 +87,7 @@ import { SoundboardPlayer } from './soundboard-player';
       left: 0;
       bottom: 0;
       height: 2px;
-      background: var(--neon-lime);
+      background: var(--green);
       transition: width 0.1s linear;
     }
   `,

@@ -73,7 +73,7 @@ export interface AddToDialogData {
         background: var(--bg-3);
       }
       .icon {
-        color: var(--neon-cyan);
+        color: var(--yellow);
       }
       .name {
         flex: 1;

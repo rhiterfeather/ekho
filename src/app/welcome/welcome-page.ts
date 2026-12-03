@@ -38,14 +38,13 @@ import { SettingsStore } from '../core/settings-store';
       max-width: 100%;
       padding: 36px 40px;
       text-align: center;
-      box-shadow: 0 0 40px color-mix(in srgb, var(--neon-cyan) 8%, transparent);
     }
     .wordmark {
       font-size: 37.5px;
       font-weight: 700;
       letter-spacing: 0.45em;
       padding-left: 0.45em;
-      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--neon-cyan) 40%, transparent));
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--yellow) 40%, transparent));
     }
     p {
       color: var(--text-dim);
@@ -55,7 +54,7 @@ import { SettingsStore } from '../core/settings-store';
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      color: var(--neon-red);
+      color: var(--red);
       text-align: left;
       user-select: text;
     }

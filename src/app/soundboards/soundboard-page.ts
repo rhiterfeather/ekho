@@ -116,8 +116,8 @@ import { SoundboardPlayer } from './soundboard-player';
       margin-bottom: 16px;
     }
     .btn.on {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
+      border-color: var(--yellow);
+      color: var(--yellow);
     }
     .grid {
       display: grid;
@@ -138,8 +138,8 @@ import { SoundboardPlayer } from './soundboard-player';
         border-color: var(--text-faint);
       }
       &.playing {
-        border-color: var(--neon-lime);
-        box-shadow: 0 0 14px color-mix(in srgb, var(--neon-lime) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--neon-lime) 10%, transparent);
+        border-color: var(--green);
+        box-shadow: 0 0 14px color-mix(in srgb, var(--green) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--green) 10%, transparent);
       }
       &.missing {
         opacity: 0.5;
@@ -156,7 +156,7 @@ import { SoundboardPlayer } from './soundboard-player';
       color: var(--text-faint);
     }
     .playing .state {
-      color: var(--neon-lime);
+      color: var(--green);
     }
     .title {
       flex: 1;
@@ -167,8 +167,8 @@ import { SoundboardPlayer } from './soundboard-player';
       white-space: nowrap;
     }
     .badge.miss {
-      background: color-mix(in srgb, var(--neon-red) 22%, transparent);
-      color: var(--neon-red);
+      background: color-mix(in srgb, var(--red) 22%, transparent);
+      color: var(--red);
     }
     .controls {
       display: flex;
@@ -190,8 +190,8 @@ import { SoundboardPlayer } from './soundboard-player';
       left: 0;
       bottom: 0;
       height: 3px;
-      background: var(--neon-lime);
-      box-shadow: 0 0 8px var(--neon-lime);
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
       transition: width 0.1s linear;
     }
   `,

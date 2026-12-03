@@ -35,6 +35,7 @@ import type { Playlist } from '../../../shared/data';
               [echoReorder]="p.id"
               (moved)="store.reorder('playlists', $event, p.id)"
               [class.current]="here"
+              [class.live]="live"
               [routerLink]="['/playlists', p.id]"
             >
               <div class="art" [style.--c]="color(i)">
@@ -95,8 +96,10 @@ import type { Playlist } from '../../../shared/data';
         border-color: var(--text-faint);
       }
       &.current {
-        border-color: var(--neon-cyan);
-        box-shadow: var(--glow);
+        border-color: var(--yellow);
+        &.live {
+          box-shadow: var(--glow);
+        }
       }
     }
     .art {
@@ -106,8 +109,8 @@ import type { Playlist } from '../../../shared/data';
       justify-content: center;
       aspect-ratio: 16 / 10;
       border-radius: 8px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--c) 45%, var(--bg-3)), color-mix(in srgb, var(--c) 8%, var(--bg-1)));
-      color: color-mix(in srgb, var(--c) 80%, white);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, var(--bg-1)), color-mix(in srgb, var(--c) 12%, var(--bg-1)));
+      color: #fbf1c7;
       .icon {
         font-size: 44px;
         opacity: 0.8;
@@ -122,8 +125,8 @@ import type { Playlist } from '../../../shared/data';
       gap: 4px;
       padding: 2px 8px 2px 6px;
       border-radius: 11px;
-      background: rgba(10, 12, 15, 0.7);
-      color: var(--neon-lime);
+      background: rgba(29, 32, 33, 0.75);
+      color: var(--green);
       font-size: 11.5px;
       font-weight: 600;
       echo-eq-bars {

@@ -57,7 +57,7 @@ export interface DeleteValueOptions {
       font-size: 13px;
       cursor: pointer;
       input[type='radio'] {
-        accent-color: var(--neon-cyan);
+        accent-color: var(--yellow);
       }
       select {
         flex: 1;

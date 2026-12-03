@@ -76,10 +76,10 @@ function createWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: '#121519',
+    backgroundColor: '#1d2021',
     icon: botIconPath(),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#1a1e24', symbolColor: '#93a0b3', height: 40 },
+    titleBarOverlay: { color: '#1d2021', symbolColor: '#d5c4a1', height: 40 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

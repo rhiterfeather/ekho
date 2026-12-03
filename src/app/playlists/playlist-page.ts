@@ -71,7 +71,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 </span>
                 <span class="title" [title]="e.path">{{ name(e.path) }}</span>
                 @if (library.isMissing(e.path)) {
-                  <span class="chip" style="--c: var(--neon-red)">missing</span>
+                  <span class="chip" style="--c: var(--red)">missing</span>
                 }
                 <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)"><span class="icon">close</span></button>
               </div>
@@ -134,17 +134,17 @@ import { PlaylistPlayer } from '../player/playlist-player';
       gap: 12px;
       height: 42px;
       padding: 0 8px 0 4px;
-      border: 1px solid transparent;
+      border: 1px solid var(--bg-3);
       border-radius: 8px;
       background: var(--bg-1);
       &:hover {
         background: var(--bg-2);
       }
       &.playing {
-        border-color: color-mix(in srgb, var(--neon-cyan) 55%, transparent);
-        background: color-mix(in srgb, var(--neon-cyan) 10%, var(--bg-1));
+        border-color: color-mix(in srgb, var(--yellow) 55%, transparent);
+        background: color-mix(in srgb, var(--yellow) 10%, var(--bg-1));
         .title {
-          color: var(--neon-cyan);
+          color: var(--yellow);
         }
       }
       &.missing .title {
@@ -164,7 +164,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
       font-size: 12.5px;
     }
     .eq {
-      color: var(--neon-cyan);
+      color: var(--yellow);
       font-size: 16px;
     }
     .title {

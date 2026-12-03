@@ -79,10 +79,10 @@ type Led = 'on' | 'joining' | 'error';
         color: var(--text);
       }
       &.selected {
-        background: color-mix(in srgb, var(--neon-cyan) 9%, transparent);
+        background: var(--select-bg);
         color: var(--text);
         .icon {
-          color: var(--neon-cyan);
+          color: var(--select);
         }
       }
       .icon {
@@ -133,16 +133,14 @@ type Led = 'on' | 'joining' | 'error';
       padding: 10px 12px 4px;
       color: var(--text-faint);
       font-size: 12px;
-      opacity: 0.8;
     }
     .link {
       cursor: pointer;
       &:hover {
-        color: var(--neon-cyan);
-        opacity: 1;
+        color: var(--yellow);
       }
       &.error {
-        color: color-mix(in srgb, var(--neon-red) 70%, var(--text-faint));
+        color: color-mix(in srgb, var(--red) 70%, var(--text-faint));
       }
     }
   `,

@@ -287,8 +287,8 @@ const VIEWS = new Map<string, View>();
       max-width: 420px;
     }
     .btn.on {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
+      border-color: var(--yellow);
+      color: var(--yellow);
     }
     .btn.small {
       height: 24px;
@@ -314,7 +314,7 @@ const VIEWS = new Map<string, View>();
       background: var(--bg-1);
     }
     .pin-ic {
-      color: var(--neon-cyan);
+      color: var(--yellow);
       font-size: 18px;
     }
     .pin {
@@ -334,10 +334,10 @@ const VIEWS = new Map<string, View>();
         border-color: var(--text-faint);
       }
       &.playing {
-        border-color: var(--neon-lime);
-        background: color-mix(in srgb, var(--neon-lime) 12%, var(--bg-2));
-        color: var(--neon-lime);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--neon-lime) 30%, transparent);
+        border-color: var(--green);
+        background: color-mix(in srgb, var(--green) 12%, var(--bg-2));
+        color: var(--green);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--green) 30%, transparent);
       }
       &.missing {
         opacity: 0.5;
@@ -364,7 +364,7 @@ const VIEWS = new Map<string, View>();
         }
         &:hover {
           background: var(--bg-3);
-          color: var(--neon-red);
+          color: var(--red);
         }
       }
     }
@@ -453,7 +453,7 @@ const VIEWS = new Map<string, View>();
       font-size: 16px;
       color: var(--text-faint);
       &.on {
-        color: var(--neon-cyan);
+        color: var(--yellow);
       }
     }
     td {
@@ -473,11 +473,11 @@ const VIEWS = new Map<string, View>();
         background: var(--bg-2);
       }
       &.playing td {
-        background: color-mix(in srgb, var(--neon-lime) 9%, var(--bg-1));
+        background: color-mix(in srgb, var(--green) 9%, var(--bg-1));
       }
       &.playing .title,
       &.playing .state {
-        color: var(--neon-lime);
+        color: var(--green);
       }
       &.missing {
         cursor: not-allowed;
@@ -520,7 +520,7 @@ const VIEWS = new Map<string, View>();
       height: 30px;
     }
     .icon-btn.fav.active {
-      color: var(--neon-amber);
+      color: var(--gold);
     }
   `,
 })

@@ -88,7 +88,7 @@ import { BrowserTabs } from './browser-tabs';
       &.active {
         background: var(--bg-0);
         color: var(--text);
-        box-shadow: inset 0 2px 0 var(--neon-cyan);
+        box-shadow: inset 0 2px 0 var(--select-line);
       }
     }
     .home {
@@ -96,7 +96,7 @@ import { BrowserTabs } from './browser-tabs';
       padding: 0 14px;
       font-weight: 500;
       &.active {
-        color: var(--neon-cyan);
+        color: var(--select);
       }
     }
     .fav {
@@ -120,7 +120,7 @@ import { BrowserTabs } from './browser-tabs';
       height: 14px;
       margin: 1px;
       border: 2px solid var(--bg-3);
-      border-top-color: var(--neon-cyan);
+      border-top-color: var(--yellow);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -149,8 +149,8 @@ import { BrowserTabs } from './browser-tabs';
         background: var(--bg-3);
       }
       &.muted {
-        color: var(--neon-red);
-        background: color-mix(in srgb, var(--neon-red) 16%, transparent);
+        color: var(--red);
+        background: color-mix(in srgb, var(--red) 16%, transparent);
       }
     }
     .add {
@@ -169,7 +169,7 @@ import { BrowserTabs } from './browser-tabs';
       cursor: pointer;
       &:hover {
         background: var(--bg-3);
-        color: var(--neon-cyan);
+        color: var(--yellow);
       }
     }
   `,

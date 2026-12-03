@@ -1,47 +1,66 @@
-// Echo theme: slate backdrop, neon accents, thin borders, subtle glows.
+// Echo theme: gruvbox dark hard, warm accents, thin borders. Glows mark indicators and selected or playing things only.
 // Tokens + global primitives. Feature components should use these instead of inventing styles.
 
-// App typeface: Rajdhani from Fontshare, SIL OFL 1.1 (license: public/fonts/Rajdhani-OFL.txt).
-// It runs small and light, so it is scaled to 112% and regular text uses the Medium file.
+// App typeface: Saira, SIL OFL 1.1 (license: public/fonts/Saira-OFL.txt).
+// Regular text uses the Medium file for weight.
 @font-face {
-  font-family: 'Rajdhani';
+  font-family: 'Saira';
   font-weight: 100 400;
-  size-adjust: 112%;
-  src: url('./fonts/rajdhani-medium.woff2') format('woff2');
+  src: url('./fonts/saira-medium.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Rajdhani';
+  font-family: 'Saira';
   font-weight: 500 600;
-  size-adjust: 112%;
-  src: url('./fonts/rajdhani-semibold.woff2') format('woff2');
+  src: url('./fonts/saira-semibold.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Rajdhani';
+  font-family: 'Saira';
   font-weight: 700 900;
-  size-adjust: 112%;
-  src: url('./fonts/rajdhani-bold.woff2') format('woff2');
+  src: url('./fonts/saira-bold.woff2') format('woff2');
+}
+// Accented letters beyond basic Latin; declared last so they win for their range.
+@font-face {
+  font-family: 'Saira';
+  font-weight: 100 400;
+  src: url('./fonts/saira-medium-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Saira';
+  font-weight: 500 600;
+  src: url('./fonts/saira-semibold-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Saira';
+  font-weight: 700 900;
+  src: url('./fonts/saira-bold-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
-  --bg-0: #121519; // backdrop
-  --bg-1: #1a1e24; // sidebar / tab bar / player bar
-  --bg-2: #222831; // cards / panels
-  --bg-3: #2c333e; // hover / inputs
-  --border: #343c48;
-  --text: #e6ebf2;
-  --text-dim: #93a0b3;
-  --text-faint: #5f6b7d;
+  --bg-0: #1d2021; // backdrop
+  --bg-1: #1d2021; // sidebar / tab bar / player bar
+  --bg-2: #282828; // cards / panels
+  --bg-3: #3c3836; // hover / inputs
+  --border: #504945;
+  --text: #ebdbb2;
+  --text-dim: #d5c4a1;
+  --text-faint: #a89984;
 
-  --neon-cyan: #22e4ff; // primary accent
-  --neon-magenta: #ff3db4;
-  --neon-lime: #a6ff3d; // playing / connected
-  --neon-amber: #ffb02e;
-  --neon-red: #ff4d6d; // danger / missing
+  --yellow: #fabd2f; // primary accent
+  --orange: #fe8019;
+  --green: #b8bb26; // playing / connected
+  --gold: #d79921;
+  --red: #fb4934; // danger / missing
+  --select: #8ec07c; // selected items (aqua)
+  --select-line: #689d6a; // darker aqua: active tab line
+  --select-bg: color-mix(in srgb, var(--bg-3) 70%, transparent);
 
   --radius: 10px;
-  --font: 'Rajdhani', 'Segoe UI Variable', system-ui, sans-serif;
+  --font: 'Saira', 'Segoe UI Variable', system-ui, sans-serif;
   --mono: 'Cascadia Mono', ui-monospace, monospace;
-  --glow: 0 0 10px color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+  --glow: 0 0 10px color-mix(in srgb, var(--yellow) 45%, transparent);
 
   color-scheme: dark;
 }
@@ -92,7 +111,7 @@ a {
 
 // Drop target of a drag-to-reorder (core/reorder.ts).
 .drop-over {
-  outline: 2px dashed var(--neon-cyan);
+  outline: 2px dashed var(--yellow);
   outline-offset: 2px;
 }
 
@@ -115,9 +134,9 @@ a {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-// Cyan -> magenta text (wordmarks, hero headings). Size and glow stay with the component.
+// Yellow -> green -> aqua text (wordmarks, hero headings). Size and glow stay with the component.
 .gradient-text {
-  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+  background: linear-gradient(90deg, var(--yellow), var(--green), var(--select));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -145,9 +164,8 @@ a {
 
 // Focus rings
 :focus-visible {
-  outline: 2px solid var(--neon-cyan);
+  outline: 2px solid var(--yellow);
   outline-offset: 1px;
-  box-shadow: var(--glow);
 }
 
 // Icons (Material Symbols Rounded)
@@ -186,7 +204,7 @@ a {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  transition: background 0.12s, border-color 0.12s;
   &:hover:not(:disabled) {
     background: var(--bg-3);
     border-color: var(--text-faint);
@@ -196,21 +214,20 @@ a {
     cursor: default;
   }
   &.primary {
-    background: var(--neon-cyan);
-    border-color: var(--neon-cyan);
-    color: #06222a;
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #282828;
     font-weight: 600;
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--neon-cyan) 85%, white);
-      box-shadow: var(--glow);
+      background: color-mix(in srgb, var(--yellow) 85%, white);
     }
   }
   &.danger {
-    color: var(--neon-red);
-    border-color: color-mix(in srgb, var(--neon-red) 45%, var(--border));
+    color: var(--red);
+    border-color: color-mix(in srgb, var(--red) 45%, var(--border));
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--neon-red) 14%, var(--bg-2));
-      border-color: var(--neon-red);
+      background: color-mix(in srgb, var(--red) 14%, var(--bg-2));
+      border-color: var(--red);
     }
   }
 }
@@ -233,16 +250,15 @@ a {
     color: var(--text);
   }
   &.active {
-    color: var(--neon-cyan);
+    color: var(--yellow);
   }
-  // Filled cyan (the main play buttons).
+  // Filled yellow (the main play buttons).
   &.accent {
-    background: var(--neon-cyan);
-    color: #06222a;
+    background: var(--yellow);
+    color: #282828;
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--neon-cyan) 85%, white);
-      color: #06222a;
-      box-shadow: var(--glow);
+      background: color-mix(in srgb, var(--yellow) 85%, white);
+      color: #282828;
     }
   }
   &:disabled {
@@ -266,8 +282,7 @@ a {
   }
   &:focus {
     outline: none;
-    border-color: var(--neon-cyan);
-    box-shadow: var(--glow);
+    border-color: var(--yellow);
   }
 }
 select.input {
@@ -302,17 +317,16 @@ select.input {
     transition: transform 0.15s, background 0.15s;
   }
   &:checked {
-    border-color: var(--neon-cyan);
-    background: color-mix(in srgb, var(--neon-cyan) 30%, var(--bg-3));
-    box-shadow: var(--glow);
+    border-color: var(--yellow);
+    background: color-mix(in srgb, var(--yellow) 30%, var(--bg-3));
     &::before {
       transform: translateX(16px);
-      background: var(--neon-cyan);
+      background: var(--yellow);
     }
   }
 }
 
-// Range slider; set --p (0-100%) on the element for the neon fill.
+// Range slider; set --p (0-100%) on the element for the accent fill.
 .slider {
   --p: 0%;
   -webkit-appearance: none;
@@ -324,7 +338,7 @@ select.input {
   &::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(to right, var(--neon-cyan) var(--p), var(--bg-3) var(--p));
+    background: linear-gradient(to right, var(--yellow) var(--p), var(--bg-3) var(--p));
   }
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -334,10 +348,9 @@ select.input {
     border-radius: 50%;
     border: 0;
     background: var(--text);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--neon-cyan) 60%, transparent);
   }
   &:hover::-webkit-slider-thumb {
-    background: #fff;
+    background: #fbf1c7;
   }
 }
 
@@ -355,7 +368,7 @@ select.input {
 }
 
 .chip {
-  --c: var(--neon-cyan);
+  --c: var(--yellow);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -364,7 +377,7 @@ select.input {
   border-radius: 11px;
   border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
   background: color-mix(in srgb, var(--c) 14%, transparent);
-  color: var(--c);
+  color: oklch(from var(--c) max(l, 0.7) c h); // lifts only colors too dark to read; hue is kept
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -394,17 +407,17 @@ select.input {
   border-radius: 50%;
   background: var(--text-faint);
   &.on {
-    background: var(--neon-lime);
-    box-shadow: 0 0 8px var(--neon-lime);
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
   }
   &.joining {
-    background: var(--neon-amber);
-    box-shadow: 0 0 8px var(--neon-amber);
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
     animation: led-pulse 0.9s ease-in-out infinite alternate;
   }
   &.error {
-    background: var(--neon-red);
-    box-shadow: 0 0 8px var(--neon-red);
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
   }
 }
 @keyframes led-pulse {
@@ -482,7 +495,7 @@ select.input {
     box-shadow: none;
   }
   &.danger {
-    color: var(--neon-red);
+    color: var(--red);
   }
   .icon {
     color: var(--text-dim);
@@ -491,7 +504,7 @@ select.input {
 
 // Dialogs (@angular/cdk/dialog; panelClass 'echo-dialog')
 .cdk-overlay-dark-backdrop {
-  background: rgba(8, 10, 13, 0.6);
+  background: rgba(29, 32, 33, 0.7);
 }
 .echo-dialog .cdk-dialog-container,
 .cdk-dialog-container.echo-dialog {
@@ -507,7 +520,7 @@ select.input {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--neon-cyan) 10%, transparent);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   h2 {
     font-size: 16px;
     font-weight: 600;

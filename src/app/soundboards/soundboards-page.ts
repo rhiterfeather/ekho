@@ -74,18 +74,17 @@ import { SoundboardPlayer } from './soundboard-player';
       align-items: center;
       gap: 14px;
       cursor: pointer;
-      transition: border-color 0.12s, box-shadow 0.12s;
+      transition: border-color 0.12s;
       &:hover {
-        border-color: var(--neon-cyan);
-        box-shadow: var(--glow);
+        border-color: var(--yellow);
       }
       &.live {
-        border-color: color-mix(in srgb, var(--neon-lime) 60%, var(--border));
+        border-color: color-mix(in srgb, var(--green) 60%, var(--border));
       }
     }
     .big {
       font-size: 32px;
-      color: var(--neon-cyan);
+      color: var(--yellow);
     }
     .info {
       flex: 1;
@@ -109,7 +108,7 @@ import { SoundboardPlayer } from './soundboard-player';
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      color: var(--neon-lime);
+      color: var(--green);
     }
   `,
 })

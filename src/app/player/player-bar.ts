@@ -125,7 +125,7 @@ function formatTime(s: number): string {
       color: var(--text-dim);
       font-size: 12px;
       &:hover {
-        color: var(--neon-cyan);
+        color: var(--yellow);
       }
       .icon {
         margin-right: 4px;
@@ -142,9 +142,6 @@ function formatTime(s: number): string {
       display: flex;
       justify-content: center;
       gap: 6px;
-    }
-    .icon-btn.active {
-      filter: drop-shadow(0 0 5px var(--neon-cyan));
     }
     .scrub {
       display: flex;

@@ -114,7 +114,8 @@ Feature-specific payload types live in `shared/<feature>.ts`.
 - Angular: standalone components, `inject()`, signals for all state (the app is zoneless), `@if/@for`
   control flow, `input()/output()`. File names without `.component` suffix (`library-page.ts` -> `LibraryPage`),
   selector prefix `echo-`.
-- Styling: use the tokens and primitives in `src/styles.scss` (`--bg-*`, `--text*`, `--neon-*`, `.btn`,
+- Styling: use the tokens and primitives in `src/styles.scss` (`--bg-*`, `--text*`, `--yellow`, `--green`,
+  `--red`, `--select`, `.btn`,
   `.icon-btn`, `.card`, `.chip`, `.slider`, `.input`...). Icons: Material Symbols Rounded via `<span class="icon">play_arrow</span>`.
 - Shared helpers: `DataStore` (library data + common mutations), `SettingsStore`, `DialogService`
   (prompt/confirm), `NotifyService` (toasts), `mediaUrl(path)`, `trackName(path)`, `echoReorder`

@@ -184,12 +184,11 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
       gap: 12px;
       margin-bottom: 18px;
       padding: 10px 14px;
-      border: 1px solid var(--neon-magenta);
+      border: 1px solid var(--orange);
       border-radius: var(--radius);
-      background: color-mix(in srgb, var(--neon-magenta) 10%, var(--bg-2));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--neon-magenta) 35%, transparent);
+      background: color-mix(in srgb, var(--orange) 10%, var(--bg-2));
       .icon {
-        color: var(--neon-magenta);
+        color: var(--orange);
       }
       .what {
         flex: 1;
@@ -235,8 +234,7 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
           color: var(--text);
         }
         &.drop {
-          border-color: var(--neon-cyan);
-          box-shadow: var(--glow);
+          border-color: var(--yellow);
         }
       }
       .here {
@@ -263,8 +261,7 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
       background-repeat: no-repeat; // the gradient already fills the content box; no stray lines in the padding
       outline: none;
       &.drop-root {
-        border-color: var(--neon-cyan);
-        box-shadow: var(--glow);
+        border-color: var(--yellow);
       }
     }
     .row {
@@ -286,13 +283,12 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
         background: var(--bg-2);
       }
       &.sel {
-        background: color-mix(in srgb, var(--neon-cyan) 14%, var(--bg-2));
-        border-color: color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+        background: var(--bg-3);
+        border-color: color-mix(in srgb, var(--select) 45%, transparent);
       }
       &.drop {
-        background: color-mix(in srgb, var(--neon-cyan) 22%, var(--bg-2));
-        border-color: var(--neon-cyan);
-        box-shadow: var(--glow);
+        background: color-mix(in srgb, var(--yellow) 22%, var(--bg-2));
+        border-color: var(--yellow);
       }
       .chev {
         color: var(--text-dim);
@@ -306,13 +302,13 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
         color: var(--text-dim);
         font-size: 18px;
         &.filled {
-          color: var(--neon-amber);
+          color: var(--gold);
         }
       }
       .check {
         color: var(--text-faint);
         &.on {
-          color: var(--neon-magenta);
+          color: var(--orange);
         }
       }
       .name {

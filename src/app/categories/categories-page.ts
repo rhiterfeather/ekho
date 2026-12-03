@@ -160,7 +160,6 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
       cursor: pointer;
       &.sel {
         border-color: var(--text);
-        box-shadow: 0 0 8px currentColor;
       }
     }
     .small .swatch {

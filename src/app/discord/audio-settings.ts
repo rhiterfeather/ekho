@@ -138,7 +138,7 @@ import { AudioDevicesService } from './audio-devices';
       font-weight: 400;
     }
     .status {
-      color: var(--neon-amber);
+      color: var(--gold);
       font-size: 12px;
     }
     .vol {
@@ -167,7 +167,7 @@ import { AudioDevicesService } from './audio-devices';
       }
     }
     .error {
-      color: var(--neon-red);
+      color: var(--red);
     }
     .warn {
       margin-bottom: 10px;

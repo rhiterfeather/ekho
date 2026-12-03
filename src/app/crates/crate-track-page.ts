@@ -97,7 +97,7 @@ import { valuesOf } from './crate-filter';
       margin: 4px 0 18px;
       color: var(--text-dim);
       a {
-        color: var(--neon-cyan);
+        color: var(--yellow);
       }
     }
     .card {
@@ -132,7 +132,7 @@ import { valuesOf } from './crate-filter';
       border-radius: 50%;
     }
     .icon-btn.fav.active {
-      color: var(--neon-amber);
+      color: var(--gold);
     }
     .editor {
       flex: 1;
@@ -156,7 +156,6 @@ import { valuesOf } from './crate-filter';
       &.on {
         opacity: 1;
         background: color-mix(in srgb, var(--c) 28%, transparent);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--c) 35%, transparent);
       }
     }
     .chip.toggle:disabled {
@@ -172,7 +171,7 @@ import { valuesOf } from './crate-filter';
       }
     }
     .link {
-      color: var(--neon-cyan);
+      color: var(--yellow);
     }
     .note {
       display: flex;

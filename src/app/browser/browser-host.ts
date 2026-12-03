@@ -3,10 +3,10 @@ import { echo } from '../core/echo';
 import { BrowserTabs } from './browser-tabs';
 
 const QUICK_LINKS = [
-  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--neon-red)' },
-  { name: 'YouTube Music', url: 'https://music.youtube.com', icon: 'library_music', color: 'var(--neon-magenta)' },
-  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--neon-amber)' },
-  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--neon-lime)' },
+  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--red)' },
+  { name: 'YouTube Music', url: 'https://music.youtube.com', icon: 'library_music', color: 'var(--orange)' },
+  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--gold)' },
+  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--green)' },
 ];
 
 // Fills the content area while a browser tab is active. The tab's native view sits exactly on the
@@ -96,7 +96,7 @@ const QUICK_LINKS = [
       font-size: 13px;
     }
     .muted {
-      color: var(--neon-red);
+      color: var(--red);
     }
     .area {
       position: relative;
@@ -111,7 +111,7 @@ const QUICK_LINKS = [
       align-items: center;
       justify-content: center;
       gap: 22px;
-      background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--neon-cyan) 9%, var(--bg-0)), var(--bg-0) 70%);
+      background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--yellow) 9%, var(--bg-0)), var(--bg-0) 70%);
     }
     h1 {
       font-size: 30px;
@@ -147,7 +147,6 @@ const QUICK_LINKS = [
       }
       &:hover {
         border-color: var(--c);
-        box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent);
       }
     }
   `,
