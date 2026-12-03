@@ -19,7 +19,7 @@ import { AudioDevicesService } from './audio-devices';
           <option [value]="d.id" [selected]="d.id === current()?.id">{{ d.label }}</option>
         }
         @if (saved() && !current()) {
-          <option value="" disabled selected>{{ saved()!.label }} (not connected: using the system default)</option>
+          <option value="" disabled hidden selected>{{ saved()!.label }} (not connected: using the system default)</option>
         }
       </select>
       <p class="note">
@@ -70,7 +70,7 @@ import { AudioDevicesService } from './audio-devices';
         <p class="warn"><span class="icon">warning</span>If an input is the same cable This Computer output plays on, turn off its "Include in This Computer output", or the sound loops back on itself.</p>
       }
       <select class="input wide" aria-label="Add an input" #add (change)="addInput(add)" [disabled]="!addable().length">
-        <option value="" selected>{{ addable().length ? 'Add an input…' : audio.devices().inputs.length ? 'Every input device is added' : 'No input devices found' }}</option>
+        <option value="" selected disabled hidden>{{ addable().length ? 'Add an input…' : audio.devices().inputs.length ? 'Every input device is added' : 'No input devices found' }}</option>
         @for (d of addable(); track d.id) {
           <option [value]="d.id">{{ d.label }}</option>
         }

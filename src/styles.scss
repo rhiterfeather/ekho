@@ -286,10 +286,64 @@ a {
     border-color: var(--yellow);
   }
 }
+// base-select (Chromium) makes the open list stylable; it matches the .menu context menus below.
+select.input,
+select.input::picker(select) {
+  appearance: base-select;
+}
 select.input {
-  padding-right: 6px;
-  option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  padding-right: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+  &:not(:disabled) {
+    cursor: pointer;
+  }
+  &:disabled {
+    opacity: 0.45;
+  }
+  &::picker-icon {
+    color: var(--text-faint);
+    font-size: 10px;
+  }
+  &::picker(select) {
+    // Open below (scrolling if needed); flip above only when under ~3 rows fit. The default picks the roomier side.
+    position-try-order: normal;
+    min-block-size: calc-size(auto, min(size, 110px));
+    margin-block: 4px;
+    padding: 4px;
     background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+  }
+  option {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    // The base-select option styles would otherwise show hidden placeholders.
+    &[hidden] {
+      display: none;
+    }
+    &::checkmark {
+      display: none;
+    }
+    &:checked {
+      background: var(--select-bg);
+      color: var(--select);
+    }
+    &:hover,
+    &:focus-visible {
+      background: var(--bg-3);
+      outline: none;
+    }
   }
 }
 
