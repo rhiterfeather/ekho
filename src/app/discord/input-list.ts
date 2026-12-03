@@ -76,7 +76,7 @@ import { AudioDevicesService } from './audio-devices';
       color: var(--text-faint);
       cursor: pointer;
       &:hover {
-        background: var(--bg-2);
+        background: var(--bg-3);
         color: var(--text);
       }
       .icon {

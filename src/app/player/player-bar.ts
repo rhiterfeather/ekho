@@ -87,7 +87,7 @@ function formatTime(s: number): string {
     :host {
       display: block;
       height: 105px; /* fixed: 32 + 72 + 1px divider, it must not jump */
-      background: var(--bg-1);
+      background: var(--bg-chrome);
     }
     .boards {
       height: 32px;

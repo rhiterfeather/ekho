@@ -60,7 +60,7 @@ import { BrowserTabs } from './browser-tabs';
       gap: 4px;
       min-width: 0;
       padding: 0 140px 0 8px;
-      background: var(--bg-1);
+      background: var(--bg-chrome);
       border-bottom: 1px solid var(--border);
     }
     .strip {
@@ -68,6 +68,10 @@ import { BrowserTabs } from './browser-tabs';
       align-items: flex-end;
       gap: 2px;
       min-width: 0;
+      // No browser tabs: drop it, or the host gap is counted on both sides of it.
+      &:empty {
+        display: none;
+      }
     }
     .tab {
       display: flex;
@@ -85,13 +89,45 @@ import { BrowserTabs } from './browser-tabs';
       cursor: pointer;
       overflow: hidden;
       &:hover {
-        background: var(--bg-2);
+        background: var(--bg-3);
         color: var(--text);
       }
       &.active {
         background: var(--bg-0);
         color: var(--text);
-        box-shadow: inset 0 2px 0 var(--select-line);
+        // The bar's rule carries on around the tab; its top edge doubles as the accent line.
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-top-color: var(--select-line);
+        box-shadow: inset 0 1px 0 var(--select-line);
+        // Covers the bar's bottom rule so the tab runs into the page.
+        height: 33px;
+        margin-bottom: -1px;
+        padding-bottom: 1px;
+        // 1px less each side offsets the side borders: the title gets the same room as when inactive.
+        padding-inline: 9px 5px;
+        // Curved feet sit outside the tab, so it cannot clip; min-width keeps its content inside.
+        position: relative;
+        z-index: 1;
+        overflow: visible;
+        min-width: 96px;
+        &::before,
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          width: 8px;
+          height: 8px;
+          pointer-events: none;
+        }
+        &::before {
+          left: -8px;
+          background: radial-gradient(circle at 0 0, transparent 6.5px, var(--border) 7px 7.75px, var(--bg-0) 8.25px);
+        }
+        &::after {
+          right: -8px;
+          background: radial-gradient(circle at 100% 0, transparent 6.5px, var(--border) 7px 7.75px, var(--bg-0) 8.25px);
+        }
       }
     }
     .home {
@@ -100,6 +136,9 @@ import { BrowserTabs } from './browser-tabs';
       font-weight: 500;
       &.active {
         color: var(--select);
+        padding-inline: 13px;
+        // It never shrinks, so it needs no minimum; one would widen it and push the other tabs over.
+        min-width: 0;
       }
     }
     .fav {
