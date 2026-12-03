@@ -159,7 +159,7 @@ const VIEWS = new Map<string, View>();
                             } @empty {
                               <div class="menu-title faint">No categories yet</div>
                             }
-                            <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()"><span class="icon">sell</span>Manage categories…</button>
+                            <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
                           </div>
                         </ng-template>
                       </th>
