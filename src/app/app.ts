@@ -2,7 +2,8 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
 import { Reorder, savedOrder } from './core/reorder';
 import { SettingsStore } from './core/settings-store';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { leaveSettings } from './core/leave-settings';
 import { NotifyService } from './core/notify';
 import { Bookmarks } from './browser/bookmarks';
 import { BrowserHost } from './browser/browser-host';
@@ -22,6 +23,11 @@ export class App {
   protected readonly tabs = inject(BrowserTabs);
   protected readonly notify = inject(NotifyService);
   private readonly settings = inject(SettingsStore);
+  private readonly router = inject(Router);
+  protected readonly onSettings = computed(
+    () => !!this.router.lastSuccessfulNavigation()?.finalUrl?.toString().startsWith('/settings'),
+  );
+
   private static readonly NAV = [
     { path: '/library', label: 'Library', icon: 'library_music' },
     { path: '/playlists', label: 'Playlists', icon: 'queue_music' },
@@ -34,5 +40,12 @@ export class App {
     const paths = this.nav().map((n) => n.path);
     moveItemInArray(paths, paths.indexOf(from), paths.indexOf(to));
     void this.settings.set({ navOrder: paths });
+  }
+  /** The gear opens Settings; clicked while Settings is showing, it goes back. */
+  protected toggleSettings(): void {
+    const showing = this.onSettings() && this.tabs.activeTab() === null;
+    this.tabs.showHome();
+    if (showing) leaveSettings(this.router);
+    else void this.router.navigateByUrl('/settings');
   }
 }

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
+import { leaveSettings } from '../core/leave-settings';
 import { SettingsStore } from '../core/settings-store';
 import { BrowserSettings } from '../browser/browser-settings';
 import { AudioSettings } from '../discord/audio-settings';
@@ -67,10 +68,8 @@ export class SettingsPage {
   private readonly router = inject(Router);
   protected readonly settings = inject(SettingsStore);
 
-  /** Back to the page Settings was opened from (the gear is reachable from anywhere). */
   protected back(): void {
-    const from = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl;
-    void this.router.navigateByUrl(from && !from.toString().startsWith('/settings') ? from : '/library');
+    leaveSettings(this.router);
   }
   protected readonly data = inject(DataStore);
 }

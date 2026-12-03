@@ -2,9 +2,9 @@
   <aside class="sidebar">
     <div class="side-top drag">
       <span class="wordmark gradient-text">ECHO</span>
-      <a class="icon-btn no-drag" routerLink="/settings" routerLinkActive="active" title="Settings" (click)="tabs.showHome()">
+      <button class="icon-btn no-drag" type="button" title="Settings" [class.active]="onSettings()" (click)="toggleSettings()">
         <span class="icon">settings</span>
-      </a>
+      </button>
     </div>
     <echo-bookmarks />
     <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
