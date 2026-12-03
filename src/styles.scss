@@ -349,8 +349,12 @@ select.input {
     border: 0;
     background: var(--text);
   }
-  &:hover::-webkit-slider-thumb {
+  &:hover:not(:disabled)::-webkit-slider-thumb {
     background: #fbf1c7;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 }
 

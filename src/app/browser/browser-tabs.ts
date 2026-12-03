@@ -1,3 +1,4 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from '../../../shared/tabs';
 import { echo, ipcErrorMessage } from '../core/echo';
@@ -80,6 +81,16 @@ export class BrowserTabs {
       if (next) void this.select(next.id);
       else this.showHome();
     }
+  }
+
+  /** Moves tab `id` to the place of tab `toId`; the saved URLs follow the order. */
+  move(id: number, toId: number): void {
+    const list = [...this.tabs()];
+    const from = list.findIndex((t) => t.id === id);
+    const to = list.findIndex((t) => t.id === toId);
+    if (from < 0 || to < 0) return;
+    moveItemInArray(list, from, to);
+    this.tabs.set(list);
   }
 
   toggleMute(id: number): void {

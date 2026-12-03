@@ -16,10 +16,6 @@ import { valuesOf } from './crate-filter';
         <div class="page-header">
           <button class="icon-btn" type="button" title="Back to the crate" (click)="back()"><span class="icon">arrow_back</span></button>
           <h1>{{ name() }}</h1>
-          <div class="actions">
-            <button class="btn" type="button" (click)="back()">Cancel</button>
-            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
-          </div>
         </div>
         <div class="column">
           <p class="path mono">{{ t.path }}</p>
@@ -71,6 +67,11 @@ import { valuesOf } from './crate-filter';
             }
             <p class="note"><span class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
           </div>
+
+          <div class="footer">
+            <button class="btn" type="button" (click)="back()">Cancel</button>
+            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
+          </div>
         </div>
       </div>
     } @else {
@@ -84,6 +85,19 @@ import { valuesOf } from './crate-filter';
     }
   `,
   styles: `
+    .page {
+      padding-bottom: 0; /* the sticky footer reaches the bottom edge */
+    }
+    .footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      background: var(--bg-0);
+    }
     .column {
       max-width: 820px;
       margin-inline: auto;

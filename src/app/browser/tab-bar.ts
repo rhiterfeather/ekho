@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { KeyClick } from '../core/key-click';
+import { Reorder } from '../core/reorder';
 import { BrowserTabs } from './browser-tabs';
 
 // The 40px row above the content; it is the window's drag region. The 140px right padding keeps tabs
 // clear of the native window buttons (titleBarOverlay).
 @Component({
   selector: 'echo-tab-bar',
-  imports: [KeyClick],
+  imports: [KeyClick, Reorder],
   host: { class: 'drag' },
   template: `
     <button type="button" class="tab home no-drag" [class.active]="tabs.activeTab() === null" (click)="tabs.showHome()">
@@ -18,6 +19,8 @@ import { BrowserTabs } from './browser-tabs';
           class="tab no-drag"
           role="button"
           echoKeyClick
+          [echoReorder]="'' + t.id"
+          (moved)="tabs.move(+$event, t.id)"
           [class.active]="t.id === tabs.activeTab()"
           [title]="t.title"
           (click)="tabs.select(t.id)"
