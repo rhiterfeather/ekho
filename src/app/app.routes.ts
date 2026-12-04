@@ -1,12 +1,14 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn, type Routes } from '@angular/router';
 import { DataStore } from './core/data-store';
+import { SettingsStore } from './core/settings-store';
 
 /** Everything except welcome/settings needs a loaded library. */
 const needsLibrary: CanActivateFn = () => inject(DataStore).loaded() || inject(Router).createUrlTree(['/welcome']);
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'library' },
+  // Opens on the top sidebar tab.
+  { path: '', pathMatch: 'full', redirectTo: () => inject(SettingsStore).settings()?.navOrder[0] ?? '/library' },
   { path: 'welcome', loadComponent: () => import('./welcome/welcome-page').then((m) => m.WelcomePage) },
   { path: 'settings', loadComponent: () => import('./settings/settings-page').then((m) => m.SettingsPage) },
   {

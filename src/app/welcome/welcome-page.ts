@@ -66,6 +66,6 @@ export class WelcomePage {
   private readonly router = inject(Router);
 
   protected async choose(): Promise<void> {
-    if (await this.settings.chooseLibrary()) await this.router.navigateByUrl('/library');
+    if (await this.settings.chooseLibrary()) await this.router.navigateByUrl('/');
   }
 }
