@@ -72,13 +72,13 @@ export class DataStore {
 
   createPlaylist(name: string): string {
     const id = crypto.randomUUID();
-    this.update((d) => ({ ...d, playlists: [...d.playlists, { id, name, entries: [], volume: 1, loop: false, shuffle: false }] }));
+    this.update((d) => ({ ...d, playlists: [...d.playlists, { id, name, entries: [], loop: false, shuffle: false }] }));
     return id;
   }
 
   createSoundboard(name: string): string {
     const id = crypto.randomUUID();
-    this.update((d) => ({ ...d, soundboards: [...d.soundboards, { id, name, volume: 1, sounds: [] }] }));
+    this.update((d) => ({ ...d, soundboards: [...d.soundboards, { id, name, sounds: [] }] }));
     return id;
   }
 
@@ -130,7 +130,7 @@ export class DataStore {
 
   createCrate(name: string): string {
     const id = crypto.randomUUID();
-    this.update((d) => ({ ...d, crates: [...d.crates, { id, name, volume: 1, tracks: [], pins: [], columns: [], loopAll: false }] }));
+    this.update((d) => ({ ...d, crates: [...d.crates, { id, name, tracks: [], pins: [], columns: [], loopAll: false }] }));
     return id;
   }
 

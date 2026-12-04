@@ -34,18 +34,6 @@ import { PlaylistPlayer } from '../player/playlist-player';
           <button class="icon-btn" [class.active]="p.loop" title="Loop" (click)="player.toggleLoop(p.id)">
             <span class="icon">repeat</span>
           </button>
-          <span class="icon vol-icon">{{ p.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
-          <input
-            class="slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            aria-label="Playlist volume"
-            [value]="p.volume"
-            [style.--p]="p.volume * 100 + '%'"
-            #volBar (input)="player.setVolume(+volBar.value, p.id)"
-          />
           <span class="spacer"></span>
           <a class="btn" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"><span class="icon">add</span>Add tracks</a>
           <button class="btn danger" (click)="remove()"><span class="icon">delete</span>Delete</button>
@@ -115,13 +103,6 @@ import { PlaylistPlayer } from '../player/playlist-player';
       align-items: center;
       gap: 8px;
       margin-bottom: 16px;
-      .slider {
-        width: 120px;
-      }
-    }
-    .vol-icon {
-      margin-left: 8px;
-      color: var(--text-dim);
     }
     .list {
       display: flex;

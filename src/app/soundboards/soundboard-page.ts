@@ -26,8 +26,6 @@ import { SoundboardPlayer } from './soundboard-player';
           <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
         </div>
         <div class="toolbar">
-          <span class="icon vol-icon">{{ b.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
-          <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Board volume" title="Board volume" [value]="b.volume" [style.--p]="b.volume * 100 + '%'" #boardVol (input)="setBoardVolume(+boardVol.value)" />
           <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset sound volumes</button>
           <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span class="icon">repeat</span>Loop all</button>
           <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
@@ -100,12 +98,6 @@ import { SoundboardPlayer } from './soundboard-player';
       }
     }
     .sub {
-      color: var(--text-dim);
-    }
-    .vol {
-      width: 120px;
-    }
-    .vol-icon {
       color: var(--text-dim);
     }
     .toolbar {
@@ -230,9 +222,6 @@ export class SoundboardPage {
     this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => ({ ...s, loop })) }));
   }
 
-  protected setBoardVolume(volume: number): void {
-    this.updateBoard((b) => ({ ...b, volume }));
-  }
   private updateBoard(fn: (b: Soundboard) => Soundboard): void {
     this.store.updateSoundboard(this.id(), fn);
   }
@@ -245,7 +234,7 @@ export class SoundboardPage {
   protected async resetVolumes(): Promise<void> {
     const ok = await this.dialogs.confirm({
       title: 'Reset sound volumes',
-      message: 'Set every sound on this board to 100%, so each plays at exactly the board volume?',
+      message: 'Set every sound on this board to 100%, so each plays at exactly the Sounds volume?',
       okText: 'Reset',
     });
     if (ok) this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => ({ ...s, volume: 1 })) }));

@@ -393,7 +393,7 @@ select.input {
   &::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(to right, var(--yellow) var(--p), var(--bg-3) var(--p));
+    background: linear-gradient(to right, var(--fill, var(--yellow)) var(--p), var(--bg-3) var(--p));
   }
   &::-webkit-slider-thumb {
     -webkit-appearance: none;

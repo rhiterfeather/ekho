@@ -45,6 +45,7 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
       : key === 'inputs' ? Array.isArray(v) && (v as unknown as Record<string, unknown>[]).every(isInput)
       : key === 'localDevice' ? v === null || isDevice(v as unknown as Record<string, unknown>)
       : key === 'bookmarks' ? Array.isArray(v) && (v as unknown as Record<string, unknown>[]).every((b) => typeof b?.['id'] === 'string' && typeof b['name'] === 'string' && typeof b['url'] === 'string')
+      : key === 'musicVolume' || key === 'soundsVolume' ? typeof v === 'number' && v >= 0 && v <= 1
       : Array.isArray(d) ? Array.isArray(v) && v.every((x) => typeof x === 'string')
       : typeof v === typeof d;
     if (ok) next[key] = v;

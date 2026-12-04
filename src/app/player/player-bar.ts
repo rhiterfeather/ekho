@@ -4,6 +4,7 @@ import { BrowserTabs } from '../browser/browser-tabs';
 import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import { PlaylistPlayer } from './playlist-player';
+import { Volumes } from './volumes';
 
 function formatTime(s: number): string {
   const t = Math.max(0, Math.floor(Number.isFinite(s) ? s : 0));
@@ -14,7 +15,16 @@ function formatTime(s: number): string {
   selector: 'echo-player-bar',
   imports: [SoundboardNowPlaying, RouterLink],
   template: `
-    <div class="boards"><echo-soundboard-now-playing /></div>
+    <div class="boards">
+      <echo-soundboard-now-playing />
+      <div class="vol sounds">
+        <button class="icon-btn" [class.active]="v.soundsMuted()" [title]="v.soundsMuted() ? 'Unmute sounds' : 'Mute sounds'" (click)="v.soundsMuted.set(!v.soundsMuted())">
+          <span class="icon">{{ volIcon(v.soundsMuted(), v.sounds()) }}</span>
+        </button>
+        <input class="slider" type="range" min="0" max="1" step="0.01" aria-label="Sounds volume" title="Sounds volume"
+          [value]="v.sounds()" [style.--p]="v.sounds() * 100 + '%'" #soundsBar (input)="v.sounds.set(+soundsBar.value)" (change)="v.save()" />
+      </div>
+    </div>
     <div class="row">
       <div class="info">
         @if (cr.crate(); as c) {
@@ -65,33 +75,25 @@ function formatTime(s: number): string {
       </div>
 
       <div class="vol">
-        <button class="icon-btn" [class.active]="deck().muted()" title="Mute" (click)="deck().muted.set(!deck().muted())">
-          <span class="icon">{{ deck().muted() || volume() === 0 ? 'volume_off' : volume() < 0.5 ? 'volume_down' : 'volume_up' }}</span>
+        <button class="icon-btn" [class.active]="v.musicMuted()" [title]="v.musicMuted() ? 'Unmute music' : 'Mute music'" (click)="v.musicMuted.set(!v.musicMuted())">
+          <span class="icon">{{ volIcon(v.musicMuted(), v.music()) }}</span>
         </button>
-        <input
-          class="slider"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          [attr.aria-label]="crate() ? 'Crate volume' : 'Playlist volume'"
-          [value]="volume()"
-          [disabled]="!active()"
-          [style.--p]="volume() * 100 + '%'"
-          #volBar (input)="deck().setVolume(+volBar.value)"
-        />
+        <input class="slider" type="range" min="0" max="1" step="0.01" aria-label="Music volume" title="Music volume"
+          [value]="v.music()" [style.--p]="v.music() * 100 + '%'" #musicBar (input)="v.music.set(+musicBar.value)" (change)="v.save()" />
       </div>
     </div>
   `,
   styles: `
     :host {
       display: block;
-      height: 105px; /* fixed: 32 + 72 + 1px divider, it must not jump */
+      /* 105px (32 + 72 + 1px divider) until the sound chips wrap: the bar grows upward, so the music row and both volume controls stay put */
       background: var(--bg-chrome);
     }
     .boards {
-      height: 32px;
+      display: flex;
+      align-items: flex-end; /* the volume control stays on the bottom chip row, right above the music volume */
       min-width: 0;
+      padding-right: 20px; /* the music row's padding: the two volume controls line up */
       border-bottom: 1px solid var(--border);
       overflow: hidden;
     }
@@ -168,6 +170,21 @@ function formatTime(s: number): string {
       .slider {
         width: 120px;
       }
+      &.sounds {
+        flex: none;
+        height: 32px;
+        .icon-btn {
+          width: 28px;
+          height: 28px;
+          margin: 0 2px; /* same center as the music mute button below */
+          &.active {
+            color: var(--green);
+          }
+        }
+        .slider {
+          --fill: var(--green);
+        }
+      }
     }
   `,
 })
@@ -175,13 +192,17 @@ export class PlayerBar {
   protected readonly pl = inject(PlaylistPlayer);
   protected readonly cr = inject(CratePlayer);
   protected readonly tabs = inject(BrowserTabs);
+  protected readonly v = inject(Volumes);
   protected readonly fmt = formatTime;
   /** The crate holds the music deck (otherwise the playlist player, playing or idle). */
   protected readonly crate = computed(() => this.cr.crate() !== null);
-  /** Transport, scrubber and volume act on whichever player holds the deck; both have the same members. */
+  /** Transport and scrubber act on whichever player holds the deck; both have the same members. Volume is app-wide (Volumes). */
   protected readonly deck = computed<PlaylistPlayer | CratePlayer>(() => (this.crate() ? this.cr : this.pl));
   protected readonly active = computed(() => this.crate() || this.pl.playlist() !== null);
-  protected readonly volume = computed(() => (this.crate() ? this.cr.crate()!.volume : (this.pl.playlist()?.volume ?? 1)));
   protected readonly loop = computed(() => (this.crate() ? !!this.cr.track()?.loop : !!this.pl.playlist()?.loop));
   protected readonly seekPct = computed(() => (this.deck().duration() ? (this.deck().currentTime() / this.deck().duration()) * 100 : 0));
+
+  protected volIcon(muted: boolean, v: number): string {
+    return muted || v === 0 ? 'volume_off' : v < 0.5 ? 'volume_down' : 'volume_up';
+  }
 }

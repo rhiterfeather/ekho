@@ -15,8 +15,8 @@ const base = () => ({
   playlists: [],
   soundboards: [],
   crates: [
-    { id: 'c1', name: 'Shows both', volume: 1, tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
-    { id: 'c2', name: 'Shows neither', volume: 1, tracks: [], pins: [], columns: [], loopAll: false },
+    { id: 'c1', name: 'Shows both', tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
+    { id: 'c2', name: 'Shows neither', tracks: [], pins: [], columns: [], loopAll: false },
   ],
 }) as never as import('../../../shared/data').EchoData;
 

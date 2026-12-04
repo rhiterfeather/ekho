@@ -3,6 +3,7 @@ import { DataStore } from '../core/data-store';
 import { mediaUrl, trackName } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
+import { Volumes } from '../player/volumes';
 
 export interface PlayingSound {
   soundId: string;
@@ -21,6 +22,7 @@ export class SoundboardPlayer {
   private readonly store = inject(DataStore);
   private readonly library = inject(LibraryStore);
   private readonly notify = inject(NotifyService);
+  private readonly volumes = inject(Volumes);
 
   private readonly els = new Map<string, HTMLAudioElement>();
   /** soundId -> boardId, in start order. */
@@ -44,6 +46,7 @@ export class SoundboardPlayer {
     // Keep live elements in sync with the data: loop and volume apply immediately; removed sounds/boards stop.
     effect(() => {
       const boards = this.store.data().soundboards;
+      const master = this.volumes.sounds(), muted = this.volumes.soundsMuted();
       for (const { soundId, boardId } of this.active()) {
         const board = boards.find((b) => b.id === boardId);
         const sound = board?.sounds.find((s) => s.id === soundId);
@@ -54,7 +57,8 @@ export class SoundboardPlayer {
         const el = this.els.get(soundId);
         if (el) {
           el.loop = sound.loop;
-          el.volume = clamp(sound.volume * board.volume);
+          el.volume = clamp(sound.volume * master);
+          el.muted = muted;
         }
       }
     });
@@ -92,7 +96,8 @@ export class SoundboardPlayer {
     }
     const el = new Audio(mediaUrl(sound.path));
     el.loop = sound.loop;
-    el.volume = clamp(sound.volume * board.volume);
+    el.volume = clamp(sound.volume * this.volumes.sounds());
+    el.muted = this.volumes.soundsMuted();
     el.addEventListener('ended', () => this.stop(soundId));
     el.addEventListener('error', () => {
       this.notify.error(`Could not play "${name}".`);

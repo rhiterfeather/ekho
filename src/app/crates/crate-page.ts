@@ -55,8 +55,6 @@ const VIEWS = new Map<string, View>();
           <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
         </div>
         <div class="toolbar">
-          <span class="icon dim">{{ c.volume === 0 ? 'volume_off' : 'volume_up' }}</span>
-          <input class="slider vol" type="range" min="0" max="1" step="0.01" aria-label="Crate volume" title="Crate volume" [value]="c.volume" [style.--p]="c.volume * 100 + '%'" #vol (input)="setVolume(+vol.value)" />
           <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()"><span class="icon">stop</span>Stop</button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
@@ -265,9 +263,6 @@ const VIEWS = new Map<string, View>();
     }
     .sub {
       color: var(--text-dim);
-    }
-    .vol {
-      width: 120px;
     }
     .toolbar {
       margin-bottom: 16px;
@@ -649,9 +644,6 @@ export class CratePage {
   }
   protected togglePin(trackId: string): void {
     this.updateCrate((c) => ({ ...c, pins: c.pins.includes(trackId) ? c.pins.filter((p) => p !== trackId) : [...c.pins, trackId] }));
-  }
-  protected setVolume(volume: number): void {
-    this.updateCrate((c) => ({ ...c, volume }));
   }
   protected removeTrack(trackId: string): void {
     this.updateCrate((c) => ({ ...c, tracks: c.tracks.filter((t) => t.id !== trackId), pins: c.pins.filter((p) => p !== trackId) }));

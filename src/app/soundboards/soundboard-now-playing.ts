@@ -4,7 +4,7 @@ import { BrowserTabs } from '../browser/browser-tabs';
 import { KeyClick } from '../core/key-click';
 import { SoundboardPlayer } from './soundboard-player';
 
-/** One 32 px row inside the player bar: a chip per playing soundboard sound. */
+/** Inside the player bar: a chip per playing soundboard sound, wrapping onto up to 3 rows of 32 px, then scrolling. */
 @Component({
   selector: 'echo-soundboard-now-playing',
   imports: [KeyClick],
@@ -27,18 +27,20 @@ import { SoundboardPlayer } from './soundboard-player';
   styles: `
     :host {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 4px 8px;
       flex: 1;
       min-width: 0;
-      height: 32px;
-      padding: 0 12px;
-      overflow-x: auto;
-      overflow-y: hidden;
+      max-height: 88px; /* 3 rows: 4 + 3 x 24 + 2 x 4 gap + 4 */
+      padding: 4px 12px;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     .none {
       color: var(--text-faint);
       font-size: 12px;
+      line-height: 24px;
       white-space: nowrap;
     }
     .np {

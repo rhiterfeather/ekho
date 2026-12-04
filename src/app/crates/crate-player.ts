@@ -4,6 +4,7 @@ import { mediaUrl, trackName } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
 import { claimDeck } from '../player/music-deck';
+import { Volumes } from '../player/volumes';
 
 /** Plays one crate track at a time on the music deck it shares with the playlist player. */
 @Injectable({ providedIn: 'root' })
@@ -11,6 +12,7 @@ export class CratePlayer {
   private readonly store = inject(DataStore);
   private readonly library = inject(LibraryStore);
   private readonly notify = inject(NotifyService);
+  private readonly volumes = inject(Volumes);
   private readonly audio = new Audio();
   private readonly release = () => this.stop();
 
@@ -19,7 +21,6 @@ export class CratePlayer {
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
-  readonly muted = signal(false);
 
   readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.crateId()) ?? null);
   /** The loaded track; null when nothing from a crate is on the deck. */
@@ -42,14 +43,16 @@ export class CratePlayer {
       this.stop();
     });
 
-    // Volume and loop apply live; the track or crate going away stops playback.
+    // Loop applies live; the track or crate going away stops playback.
     effect(() => {
-      const c = this.crate(), t = this.track();
-      a.volume = c?.volume ?? 1;
+      const t = this.track();
       a.loop = t?.loop ?? false;
       if (!t) untracked(() => this.stop());
     });
-    effect(() => (a.muted = this.muted()));
+    effect(() => {
+      a.volume = this.volumes.music();
+      a.muted = this.volumes.musicMuted();
+    });
     // Library switch
     effect(() => {
       this.store.root();
@@ -93,11 +96,6 @@ export class CratePlayer {
   toggleLoop(): void {
     const id = this.trackId(), crateId = this.crateId();
     if (id && crateId) this.store.updateCrate(crateId, (c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === id ? { ...t, loop: !t.loop } : t)) }));
-  }
-
-  setVolume(v: number): void {
-    const crateId = this.crateId();
-    if (crateId) this.store.updateCrate(crateId, (c) => ({ ...c, volume: Math.min(1, Math.max(0, v)) }));
   }
 
   seek(seconds: number): void {

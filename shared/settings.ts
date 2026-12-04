@@ -42,6 +42,10 @@ export interface AppSettings {
   inputs: AudioInput[];
   /** The device This Computer output plays on (e.g. a virtual cable, so other apps can use Echo as a microphone); null = system default. */
   localDevice: AudioDevice | null;
+  /** 0..1, playlists and crates (the music deck). */
+  musicVolume: number;
+  /** 0..1, soundboard sounds (times each sound's own volume). */
+  soundsVolume: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -55,6 +59,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   outputs: ['local'],
   inputs: [],
   localDevice: null,
+  musicVolume: 1,
+  soundsVolume: 1,
 };
 
 /** Payload of the `app:notify` event (main -> renderer toast). */

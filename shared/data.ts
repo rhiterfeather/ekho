@@ -52,8 +52,6 @@ export interface Playlist {
   name: string;
   /** Play order. The same path may appear more than once. */
   entries: PlaylistEntry[];
-  /** 0..1 */
-  volume: number;
   loop: boolean;
   shuffle: boolean;
 }
@@ -66,8 +64,6 @@ export interface PlaylistEntry {
 export interface Soundboard {
   id: string;
   name: string;
-  /** 0..1, multiplies every sound's own volume. */
-  volume: number;
   /** Unordered (displayed sorted by name). A path appears at most once per board. */
   sounds: SoundboardSound[];
 }
@@ -75,7 +71,7 @@ export interface Soundboard {
 export interface SoundboardSound {
   id: string;
   path: string;
-  /** 0..1, relative to the board: effective volume = sound.volume * board.volume. */
+  /** 0..1, multiplied by the app-wide Sounds volume. */
   volume: number;
   loop: boolean;
 }
@@ -84,8 +80,6 @@ export interface SoundboardSound {
 export interface Crate {
   id: string;
   name: string;
-  /** 0..1 */
-  volume: number;
   /** A path appears at most once per crate. */
   tracks: CrateTrack[];
   /** CrateTrack ids, in pin order. */

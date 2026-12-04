@@ -15,9 +15,9 @@ const ct = (id: string, path: string) => ({ id, path, loop: false, favorite: id 
 const d: EchoData = {
   ...emptyData(),
   tracks: { 'a.wav': { ino: '1', values: { m: 'moved' } }, 'b.wav': { values: { m: 'old' } }, 'x.wav': { values: { m: 'x' } } },
-  playlists: [{ id: 'p', name: 'P', volume: 1, loop: false, shuffle: false, entries: [{ id: 'e1', path: 'a.wav' }, { id: 'e2', path: 'x.wav' }, { id: 'e3', path: 'b.wav' }] }],
-  soundboards: [{ id: 's', name: 'S', volume: 1, sounds: [{ id: 's1', path: 'b.wav', volume: 1, loop: false }, { id: 's2', path: 'x.wav', volume: 1, loop: true }] }],
-  crates: [{ id: 'c', name: 'C', volume: 1, tracks: [ct('t1', 'b.wav'), ct('t2', 'x.wav'), ct('t3', 'a.wav')], pins: ['t2', 't3', 't1'], columns: [], loopAll: false }],
+  playlists: [{ id: 'p', name: 'P', loop: false, shuffle: false, entries: [{ id: 'e1', path: 'a.wav' }, { id: 'e2', path: 'x.wav' }, { id: 'e3', path: 'b.wav' }] }],
+  soundboards: [{ id: 's', name: 'S', sounds: [{ id: 's1', path: 'b.wav', volume: 1, loop: false }, { id: 's2', path: 'x.wav', volume: 1, loop: true }] }],
+  crates: [{ id: 'c', name: 'C', tracks: [ct('t1', 'b.wav'), ct('t2', 'x.wav'), ct('t3', 'a.wav')], pins: ['t2', 't3', 't1'], columns: [], loopAll: false }],
 };
 const m = movePaths(d, new Map([['a.wav', 'c.wav'], ['x.wav', 'b.wav']]));
 assert.deepEqual(Object.keys(m.tracks).sort(), ['b.wav', 'c.wav']);

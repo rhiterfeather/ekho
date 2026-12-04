@@ -6,6 +6,7 @@ import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
 import { claimDeck } from './music-deck';
 import { EMPTY_QUEUE, advance, rebuild, retreat, start, track, type QueueCtx, type QueueState } from './playlist-queue';
+import { Volumes } from './volumes';
 
 /** The one playlist player: a single HTMLAudioElement; the play order comes from playlist-queue.ts. */
 @Injectable({ providedIn: 'root' })
@@ -13,6 +14,7 @@ export class PlaylistPlayer {
   private readonly store = inject(DataStore);
   private readonly library = inject(LibraryStore);
   private readonly notify = inject(NotifyService);
+  private readonly volumes = inject(Volumes);
   private readonly audio = new Audio();
 
   readonly playlistId = signal<string | null>(null);
@@ -20,7 +22,6 @@ export class PlaylistPlayer {
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
-  readonly muted = signal(false);
 
   readonly playlist = computed(() => this.store.data().playlists.find((p) => p.id === this.playlistId()) ?? null);
   readonly currentPath = computed(() => this.playlist()?.entries.find((e) => e.id === this.entryId())?.path ?? null);
@@ -44,10 +45,9 @@ export class PlaylistPlayer {
     a.addEventListener('error', () => this.onError());
 
     effect(() => {
-      const p = this.playlist();
-      a.volume = p?.volume ?? 1;
+      a.volume = this.volumes.music();
+      a.muted = this.volumes.musicMuted();
     });
-    effect(() => (a.muted = this.muted()));
     // Edits while playing: remember where the current entry sits; deleting the playlist stops playback.
     effect(() => {
       const p = this.playlist();
@@ -100,11 +100,6 @@ export class PlaylistPlayer {
   seek(seconds: number): void {
     this.audio.currentTime = seconds;
     this.currentTime.set(seconds);
-  }
-
-  /** Sets a playlist's volume (default: the playing one). */
-  setVolume(v: number, id = this.playlistId()): void {
-    this.patch(id, { volume: Math.min(1, Math.max(0, v)) });
   }
 
   toggleLoop(id = this.playlistId()): void {
