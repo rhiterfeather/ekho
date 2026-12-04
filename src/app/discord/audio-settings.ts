@@ -3,11 +3,12 @@ import { findDevice } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
 import { DialogService } from '../core/dialogs';
 import { SettingsStore } from '../core/settings-store';
-import { AudioDevicesService } from './audio-devices';
+import { AudioDevicesService, InputVolume } from './audio-devices';
 
 /** Settings page: the device This Computer output plays on, and the input devices mixed into everything Echo plays. */
 @Component({
   selector: 'echo-audio-settings',
+  imports: [InputVolume],
   template: `
     <section class="card">
       <h2>Audio</h2>
@@ -54,8 +55,7 @@ import { AudioDevicesService } from './audio-devices';
             <button class="icon-btn" type="button" [class.active]="i.muted" [attr.aria-pressed]="i.muted" [title]="i.muted ? 'Unmute' : 'Mute'" (click)="audio.patch(i.deviceId, { muted: !i.muted })">
               <span aria-hidden="true" class="icon">{{ i.muted ? 'volume_off' : 'volume_up' }}</span>
             </button>
-            <input class="slider vol" type="range" min="0" max="1" step="0.01" [attr.aria-label]="(i.name ?? i.label) + ' volume'" [value]="i.volume" [style.--p]="i.volume * 100 + '%'"
-              #vol (input)="vol.style.setProperty('--p', +vol.value * 100 + '%'); audio.previewVolume(i.deviceId, +vol.value)" (change)="audio.patch(i.deviceId, { volume: +vol.value })" />
+            <input class="slider vol" [echoInputVolume]="i" />
             <label class="toggle">
               <input type="checkbox" class="switch" [checked]="i.local" #loc (change)="audio.patch(i.deviceId, { local: loc.checked })" />
               Include in This Computer output

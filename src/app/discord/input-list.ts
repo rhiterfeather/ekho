@@ -2,12 +2,12 @@ import { Component, inject } from '@angular/core';
 import { looksVirtual } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
 import { Reorder } from '../core/reorder';
-import { AudioDevicesService } from './audio-devices';
+import { AudioDevicesService, InputVolume } from './audio-devices';
 
 /** Sidebar INPUTS list: the input devices mixed in, with mute (the icon) and volume; drag to reorder. Set up in Settings > Audio. */
 @Component({
   selector: 'echo-input-list',
-  imports: [Reorder],
+  imports: [Reorder, InputVolume],
   template: `
     @for (i of audio.inputs(); track i.deviceId) {
       @let state = audio.state(i);
@@ -19,19 +19,7 @@ import { AudioDevicesService } from './audio-devices';
           <span aria-hidden="true" class="icon" [class.slashed]="i.muted && cable">{{ cable ? 'cable' : i.muted ? 'mic_off' : 'mic' }}</span>
         </button>
         <span class="name">{{ i.name ?? i.label }}</span>
-        <input
-          class="slider vol"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          [attr.aria-label]="(i.name ?? i.label) + ' volume'"
-          [value]="i.volume"
-          [style.--p]="i.volume * 100 + '%'"
-          #vol
-          (input)="vol.style.setProperty('--p', +vol.value * 100 + '%'); audio.previewVolume(i.deviceId, +vol.value)"
-          (change)="audio.patch(i.deviceId, { volume: +vol.value })"
-        />
+        <input class="slider vol" [echoInputVolume]="i" />
       </div>
     }
   `,

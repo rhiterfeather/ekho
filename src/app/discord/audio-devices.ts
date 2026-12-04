@@ -1,30 +1,16 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Directive, ElementRef, Injectable, computed, inject, input } from '@angular/core';
 import { looksVirtual, type AudioDevice, type AudioDevices } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
-import { echo } from '../core/echo';
+import { echo, mainState } from '../core/echo';
 import { SettingsStore } from '../core/settings-store';
 
 /** The connected audio devices (as the mixer reports them) and the input devices mixed in (saved in the settings). */
 @Injectable({ providedIn: 'root' })
 export class AudioDevicesService {
   private readonly settings = inject(SettingsStore);
-  readonly devices = signal<AudioDevices>({ inputs: [], outputs: [], inputState: {} });
+  readonly devices = mainState<AudioDevices>('mixer:devices', 'mixer:get-devices', { inputs: [], outputs: [], inputState: {} });
   readonly inputs = computed(() => this.settings.settings()?.inputs ?? []);
-
-  constructor() {
-    let pushed = false;
-    echo.on<AudioDevices>('mixer:devices', (d) => {
-      pushed = true;
-      this.devices.set(d);
-    });
-    echo.invoke<AudioDevices>('mixer:get-devices').then(
-      (d) => {
-        if (!pushed) this.devices.set(d); // a pushed list is newer
-      },
-      () => undefined,
-    );
-  }
 
   /** 'ok', 'missing', an error message, or undefined before the mixer has tried it. */
   state(input: AudioInput): string | undefined {
@@ -54,12 +40,36 @@ export class AudioDevicesService {
     void this.settings.set({ inputs: this.inputs().filter((i) => i.deviceId !== deviceId) });
   }
 
-  /** While a volume slider is dragged; `patch` saves it on release. */
-  previewVolume(deviceId: string, volume: number): void {
-    echo.send('mixer:input-volume', deviceId, volume);
-  }
-
   setLocalDevice(device: AudioDevice | null): void {
     void this.settings.set({ localDevice: device });
+  }
+}
+
+/**
+ * An audio input's volume slider, on an `<input class="slider">` (the sidebar and Settings both show one): while it
+ * is dragged only the mixer follows; releasing it saves the volume.
+ */
+@Directive({
+  selector: 'input[echoInputVolume]',
+  host: {
+    type: 'range',
+    min: '0',
+    max: '1',
+    step: '0.01',
+    '[attr.aria-label]': '(input().name ?? input().label) + " volume"',
+    '[value]': 'input().volume',
+    '[style.--p]': 'input().volume * 100 + "%"',
+    '(input)': 'slide()',
+    '(change)': 'audio.patch(input().deviceId, { volume: +el.value })',
+  },
+})
+export class InputVolume {
+  readonly input = input.required<AudioInput>({ alias: 'echoInputVolume' });
+  protected readonly audio = inject(AudioDevicesService);
+  protected readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+  protected slide(): void {
+    this.el.style.setProperty('--p', +this.el.value * 100 + '%');
+    echo.send('mixer:input-volume', this.input().deviceId, +this.el.value);
   }
 }

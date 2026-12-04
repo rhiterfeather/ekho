@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import type { DiscordState } from '../../../shared/discord';
-import { echo } from '../core/echo';
+import { echo, mainState } from '../core/echo';
 
 const INITIAL: DiscordState = {
   status: 'disconnected', hasToken: false, guilds: [], joined: [], joining: [], failed: {}, outputs: [], multipleOutputs: false,
@@ -9,21 +9,7 @@ const INITIAL: DiscordState = {
 /** The Discord bot and the selected outputs, as the main process reports them (`discord:state`). */
 @Injectable({ providedIn: 'root' })
 export class DiscordService {
-  readonly state = signal<DiscordState>(INITIAL);
-
-  constructor() {
-    let pushed = false;
-    echo.on<DiscordState>('discord:state', (s) => {
-      pushed = true;
-      this.state.set(s);
-    });
-    echo.invoke<DiscordState>('discord:state').then(
-      (s) => {
-        if (!pushed) this.state.set(s); // a pushed state is newer
-      },
-      () => undefined,
-    );
-  }
+  readonly state = mainState<DiscordState>('discord:state', 'discord:state', INITIAL);
 
   /** Saves the token (encrypted, in main) and connects; '' removes it. Rejects with a readable message for a malformed token. */
   setToken(token: string): Promise<void> {
