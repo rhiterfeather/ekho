@@ -50,8 +50,8 @@ export class CratePlayer extends DeckPlayer {
 
   /** Loop of the current track. */
   toggleLoop(): void {
-    const id = this.trackId(), crateId = this.crateId();
-    if (id && crateId) this.store.updateCrate(crateId, (c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === id ? { ...t, loop: !t.loop } : t)) }));
+    const t = this.track(), crateId = this.crateId();
+    if (t && crateId) this.store.patchCrateTrack(crateId, t.id, { loop: !t.loop });
   }
 
   protected loaded(): boolean {

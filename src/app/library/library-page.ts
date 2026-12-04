@@ -611,13 +611,9 @@ export class LibraryPage {
   }
 
   private addPaths(t: { kind: Kind; id: string; name: string }, paths: string[]): void {
-    if (t.kind === 'playlist') {
-      this.data.addToPlaylist(t.id, paths);
-      this.notify.info(`Added ${plural(paths.length, 'track')} to ${t.name}`);
-      return;
-    }
+    const added = ADD_KINDS[t.kind].add(this.data, t.id, paths);
+    if (t.kind === 'playlist') return void this.notify.info(`Added ${plural(added, 'track')} to ${t.name}`);
     const board = t.kind === 'soundboard';
-    const added = board ? this.data.addToSoundboard(t.id, paths) : this.data.addToCrate(t.id, paths);
     const dup = paths.length - added;
     const noun = board ? 'sound' : 'track', where = board ? 'on the board' : 'in the crate';
     this.notify.info(
@@ -633,17 +629,9 @@ export class LibraryPage {
     const t = this.target();
     if (!t) return;
     const { add, remove } = this.diff();
-    if (remove.length) {
-      const gone = new Set(remove);
-      if (t.kind === 'playlist') this.data.updatePlaylist(t.id, (p) => ({ ...p, entries: p.entries.filter((e) => !gone.has(e.path)) }));
-      else if (t.kind === 'soundboard') this.data.updateSoundboard(t.id, (b) => ({ ...b, sounds: b.sounds.filter((s) => !gone.has(s.path)) }));
-      else this.data.removeFromCrate(t.id, gone);
-    }
-    if (add.length) {
-      if (t.kind === 'playlist') this.data.addToPlaylist(t.id, add);
-      else if (t.kind === 'soundboard') this.data.addToSoundboard(t.id, add);
-      else this.data.addToCrate(t.id, add);
-    }
+    const k = ADD_KINDS[t.kind];
+    if (remove.length) k.remove(this.data, t.id, new Set(remove));
+    if (add.length) k.add(this.data, t.id, add);
     this.notify.info(pickSummary(add.length, remove.length));
     this.leave();
   }

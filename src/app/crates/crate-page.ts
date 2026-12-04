@@ -627,7 +627,7 @@ export class CratePage {
     this.store.updateCrate(this.id(), fn);
   }
   protected patch(trackId: string, p: Partial<CrateTrack>): void {
-    this.updateCrate((c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === trackId ? { ...t, ...p } : t)) }));
+    this.store.patchCrateTrack(this.id(), trackId, p);
   }
   /** Flips the crate's loop-all switch: every track follows, and so do tracks added later. A playing track picks it up live. */
   protected toggleLoopAll(): void {

@@ -1,6 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, signal } from '@angular/core';
-import { emptyData, movePaths, type Collection, type Crate, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
+import { emptyData, movePaths, type Collection, type Crate, type CrateTrack, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
@@ -93,8 +93,8 @@ export class DataStore {
     this.update((d) => ({ ...d, soundboards: d.soundboards.map((b) => (b.id === id ? fn(b) : b)) }));
   }
 
-  /** Appends the paths in the given order (duplicates allowed). */
-  addToPlaylist(id: string, paths: string[]): void {
+  /** Appends the paths in the given order (duplicates allowed); returns how many were added: all of them. */
+  addToPlaylist(id: string, paths: string[]): number {
     this.update((d) => ({
       ...d,
       tracks: withTracks(d.tracks, paths),
@@ -102,6 +102,12 @@ export class DataStore {
         p.id === id ? { ...p, entries: [...p.entries, ...paths.map((path) => ({ id: crypto.randomUUID(), path }))] } : p,
       ),
     }));
+    return paths.length;
+  }
+
+  /** Removes every entry with one of these paths. */
+  removeFromPlaylist(id: string, paths: ReadonlySet<string>): void {
+    this.updatePlaylist(id, (p) => ({ ...p, entries: p.entries.filter((e) => !paths.has(e.path)) }));
   }
 
   /** Adds the paths that are not on the board yet; returns how many were added. */
@@ -119,6 +125,11 @@ export class DataStore {
       }),
     }));
     return count;
+  }
+
+  /** Removes the board's sounds with these paths. */
+  removeFromSoundboard(id: string, paths: ReadonlySet<string>): void {
+    this.updateSoundboard(id, (b) => ({ ...b, sounds: b.sounds.filter((s) => !paths.has(s.path)) }));
   }
 
   createCrate(name: string): string {
@@ -146,6 +157,11 @@ export class DataStore {
       }),
     }));
     return count;
+  }
+
+  /** Changes one track's per-crate flags (loop, favorite). */
+  patchCrateTrack(crateId: string, trackId: string, patch: Partial<CrateTrack>): void {
+    this.updateCrate(crateId, (c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === trackId ? { ...t, ...patch } : t)) }));
   }
 
   /** Removes the crate's tracks with these paths (and their pins). */
