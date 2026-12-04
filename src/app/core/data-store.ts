@@ -164,6 +164,11 @@ export class DataStore {
     this.updateCrate(crateId, (c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === trackId ? { ...t, ...patch } : t)) }));
   }
 
+  /** Pins a crate track (to the end of the pinned strip) or unpins it. */
+  toggleCratePin(crateId: string, trackId: string): void {
+    this.updateCrate(crateId, (c) => ({ ...c, pins: c.pins.includes(trackId) ? c.pins.filter((p) => p !== trackId) : [...c.pins, trackId] }));
+  }
+
   /** Removes the crate's tracks with these paths (and their pins). */
   removeFromCrate(id: string, paths: ReadonlySet<string>): void {
     this.updateCrate(id, (c) => {
