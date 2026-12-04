@@ -10,7 +10,7 @@ import { BrowserTabs } from './browser-tabs';
   imports: [KeyClick, Reorder],
   host: { class: 'drag' },
   template: `
-    <button type="button" class="tab home no-drag" [class.active]="tabs.activeTab() === null" (click)="tabs.showHome()">
+    <button type="button" class="tab home no-drag" [class.active]="tabs.activeTab() === null" [attr.aria-current]="tabs.activeTab() === null ? 'page' : null" (click)="tabs.showHome()">
       <span aria-hidden="true" class="icon">graphic_eq</span>Echo
     </button>
     <div class="strip">
@@ -22,6 +22,7 @@ import { BrowserTabs } from './browser-tabs';
           [echoReorder]="'' + t.id"
           (moved)="tabs.move(+$event, t.id)"
           [class.active]="t.id === tabs.activeTab()"
+          [attr.aria-current]="t.id === tabs.activeTab() ? 'page' : null"
           [title]="t.title"
           (click)="tabs.select(t.id)"
           (auxclick)="$event.button === 1 && tabs.close(t.id)"

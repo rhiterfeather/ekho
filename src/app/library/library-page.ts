@@ -123,13 +123,13 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
               @if (!n.isFolder && lib.membership().get(n.path); as m) {
                 <span class="member">
                   @if (m.playlists.length) {
-                    <span [title]="m.playlists.join('\n')"><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span>
+                    <span role="img" [attr.aria-label]="inList(m.playlists, 'playlist')" [title]="m.playlists.join('\n')"><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span>
                   }
                   @if (m.boards.length) {
-                    <span [title]="m.boards.join('\n')"><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span>
+                    <span role="img" [attr.aria-label]="inList(m.boards, 'soundboard')" [title]="m.boards.join('\n')"><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span>
                   }
                   @if (m.crates.length) {
-                    <span [title]="m.crates.join('\n')"><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span>
+                    <span role="img" [attr.aria-label]="inList(m.crates, 'crate')" [title]="m.crates.join('\n')"><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span>
                   }
                 </span>
               }
@@ -570,6 +570,11 @@ export class LibraryPage {
       this.selected.set(new Set([to]));
       this.anchor = to;
     }
+  }
+
+  /** Spoken name of a usage badge ("In 2 playlists"); its tooltip, read as the description, lists them. */
+  protected inList(names: string[], noun: string): string {
+    return `In ${plural(names.length, noun)}`;
   }
 
   protected reveal(): void {
