@@ -3,7 +3,9 @@ import { app, ipcMain, net, session, WebContentsView, type BrowserWindow } from 
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from '../shared/tabs.ts';
+import type { Events } from '../shared/ipc.ts';
+import type { Bounds, TabUpdate } from '../shared/tabs.ts';
+import { emit, handle, listen } from './ipc.ts';
 import { notify } from './notify.ts';
 import { getSettings, settingsEvents } from './settings.ts';
 
@@ -56,8 +58,8 @@ function toBounds(b: Bounds): Bounds {
 export function registerTabs(win: BrowserWindow): void {
   const tabs = new Map<number, Tab>();
   const ses = session.fromPartition(PARTITION);
-  const send = (channel: string, payload: unknown) => {
-    if (!win.isDestroyed()) win.webContents.send(channel, payload);
+  const send = <C extends keyof Events>(channel: C, payload: Events[C]) => {
+    if (!win.isDestroyed()) emit(win.webContents, channel, payload);
   };
 
   // A normal Chrome user agent: sites (YouTube) degrade for "Electron/x".
@@ -208,14 +210,14 @@ export function registerTabs(win: BrowserWindow): void {
     for (const ev of ['did-start-loading', 'did-stop-loading', 'did-navigate-in-page', 'page-title-updated'] as const) wc.on(ev as 'did-start-loading', update);
     wc.on('did-navigate', () => { t.favicon = null; update(); });
     wc.on('page-favicon-updated', (_e, icons) => { t.favicon = icons.find((i) => /^https?:/i.test(i)) ?? null; update(); });
-    wc.on('media-started-playing', () => send('tabs:media', { id, playing: true } satisfies TabMedia));
-    wc.on('media-paused', () => send('tabs:media', { id, playing: false } satisfies TabMedia));
+    wc.on('media-started-playing', () => send('tabs:media', { id, playing: true }));
+    wc.on('media-paused', () => send('tabs:media', { id, playing: false }));
     wc.once('did-finish-load', () => {
       t.opened = true;
       tabEvents.emit('opened', id);
     });
     wc.setWindowOpenHandler(({ url: target }) => {
-      if (/^https?:\/\//i.test(target)) send('tabs:open-request', { url: target } satisfies TabOpenRequest);
+      if (/^https?:\/\//i.test(target)) send('tabs:open-request', { url: target });
       return { action: 'deny' };
     });
     wc.on('will-navigate', (e, target) => {
@@ -236,13 +238,13 @@ export function registerTabs(win: BrowserWindow): void {
     return snapshot(id, t);
   }
 
-  ipcMain.handle('tabs:create', async (_e, url: unknown, bounds: Bounds) => {
+  handle('tabs:create', async (_e, url: unknown, bounds: Bounds) => {
     const href = httpUrl(url);
     await applyAdblock();
     return createTab(href, toBounds(bounds));
   });
-  ipcMain.on('tabs:close', (_e, id: unknown) => closeTab(id as number));
-  ipcMain.on('tabs:show', (_e, id: unknown, bounds: Bounds) => {
+  listen('tabs:close', (_e, id: unknown) => closeTab(id as number));
+  listen('tabs:show', (_e, id: unknown, bounds: Bounds) => {
     const t = find(id);
     if (!t) return;
     for (const other of tabs.values()) if (other !== t) other.view.setVisible(false);
@@ -250,10 +252,10 @@ export function registerTabs(win: BrowserWindow): void {
     if (!t.fullscreen) t.view.setBounds(t.bounds);
     t.view.setVisible(true);
   });
-  ipcMain.on('tabs:hide-all', () => {
+  listen('tabs:hide-all', () => {
     for (const t of tabs.values()) t.view.setVisible(false);
   });
-  ipcMain.on('tabs:navigate', (_e, id: unknown, url: unknown) => {
+  listen('tabs:navigate', (_e, id: unknown, url: unknown) => {
     const t = find(id);
     let href: string;
     try {
@@ -263,13 +265,13 @@ export function registerTabs(win: BrowserWindow): void {
     }
     void t?.view.webContents.loadURL(href).catch(() => undefined);
   });
-  ipcMain.on('tabs:back', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goBack());
-  ipcMain.on('tabs:forward', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goForward());
-  ipcMain.on('tabs:reload', (_e, id: unknown) => find(id)?.view.webContents.reload());
-  ipcMain.on('tabs:stop', (_e, id: unknown) => find(id)?.view.webContents.stop());
+  listen('tabs:back', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goBack());
+  listen('tabs:forward', (_e, id: unknown) => find(id)?.view.webContents.navigationHistory.goForward());
+  listen('tabs:reload', (_e, id: unknown) => find(id)?.view.webContents.reload());
+  listen('tabs:stop', (_e, id: unknown) => find(id)?.view.webContents.stop());
   // Cookies, site storage and cache of the browser session (the app's own data and the ad block lists are untouched).
   // Open tabs reload so sites see the cleared state right away.
-  ipcMain.handle('tabs:clear-data', async () => {
+  handle('tabs:clear-data', async () => {
     await ses.clearStorageData();
     await ses.clearCache();
     for (const t of tabs.values()) t.view.webContents.reload();

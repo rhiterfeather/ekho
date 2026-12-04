@@ -12,7 +12,7 @@ export class NotifyService {
   private nextId = 1;
 
   constructor() {
-    echo.on<NotifyPayload>('app:notify', (p) => this.show(p.kind, p.message));
+    echo.on('app:notify', (p) => this.show(p.kind, p.message));
   }
 
   info(message: string): void {

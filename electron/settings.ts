@@ -1,8 +1,9 @@
-import { app, dialog, ipcMain } from 'electron';
+import { app, dialog } from 'electron';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings.ts';
+import { handle } from './ipc.ts';
 import { startLibrary } from './library.ts';
 
 /** Emits 'changed' (next: AppSettings, prev: AppSettings). */
@@ -92,19 +93,19 @@ export function registerSettings(): void {
   }
   if (process.env['ECHO_LIBRARY']) updateSettings({ libraryPath: process.env['ECHO_LIBRARY'] });
 
-  ipcMain.handle('settings:get', () => getSettings());
-  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => {
+  handle('settings:get', () => getSettings());
+  handle('settings:set', (_e, patch: Partial<AppSettings>) => {
     const prev = getLibraryRoot();
     const next = updateSettings(patch ?? {});
     const root = getLibraryRoot();
     if (root !== prev) startLibrary(root && fs.existsSync(root) ? root : null);
     return next;
   });
-  ipcMain.handle('app:pick-folder', async () => {
+  handle('app:pick-folder', async () => {
     const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
     return r.canceled ? null : (r.filePaths[0] ?? null);
   });
-  ipcMain.handle('app:download-bot-icon', async () => {
+  handle('app:download-bot-icon', async () => {
     const r = await dialog.showSaveDialog({ defaultPath: 'echo-icon.png', filters: [{ name: 'PNG image', extensions: ['png'] }] });
     if (r.canceled || !r.filePath) return false;
     await fs.promises.copyFile(botIconPath(), r.filePath);

@@ -49,7 +49,7 @@ export class TileArtPicker {
       const ref = this.dialog.open<Rect | null>(CropDialog, { data: bitmap, panelClass: 'echo-dialog' });
       const crop = await firstValueFrom(ref.closed, { defaultValue: null });
       if (!crop) return;
-      const art = await echo.invoke<string>('store:art', root, await thumbnail(bitmap, crop));
+      const art = await echo.invoke('store:art', root, await thumbnail(bitmap, crop));
       if (this.store.root() === root) this.store.setArt(list, id, art);
     } catch (err) {
       this.notify.error(`Could not use "${file.name}" as an image: ${ipcErrorMessage(err)}`);

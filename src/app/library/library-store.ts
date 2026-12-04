@@ -1,15 +1,10 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import type { LibraryScan } from '../../../shared/data';
+import type { LibraryScan, PathMove } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { echo, ipcErrorMessage } from '../core/echo';
 import { NotifyService } from '../core/notify';
 import { reconcile } from './library-reconcile';
 import { buildTree } from './library-tree';
-
-interface Move {
-  from: string;
-  to: string;
-}
 
 /** Latest scan of the library folder, its folder tree, and the file operations. */
 @Injectable({ providedIn: 'root' })
@@ -82,7 +77,7 @@ export class LibraryStore {
   start(): void {
     if (this.started) return;
     this.started = true;
-    echo.on<LibraryScan>('library:changed', (scan) => {
+    echo.on('library:changed', (scan) => {
       this.fetchSeq++;
       this.awaitingScan = false;
       this.scan.set(scan);
@@ -92,7 +87,7 @@ export class LibraryStore {
   private async fetch(): Promise<void> {
     const seq = ++this.fetchSeq;
     try {
-      const scan = await echo.invoke<LibraryScan | null>('library:scan');
+      const scan = await echo.invoke('library:scan');
       if (seq === this.fetchSeq) {
         this.awaitingScan = false;
         this.scan.set(scan);
@@ -133,7 +128,7 @@ export class LibraryStore {
     }
   }
 
-  private applyMoves(moves: Move[]): void {
+  private applyMoves(moves: PathMove[]): void {
     // The scan we hold predates the move: reconciling against it would undo the move.
     // ponytail: cleared by the next scan; a scan that was already in flight before the move can still slip through.
     if (moves.length) this.awaitingScan = true;
@@ -148,12 +143,12 @@ export class LibraryStore {
   }
 
   async mkdir(relDir: string): Promise<boolean> {
-    return (await this.run(echo.invoke<string>('library:mkdir', relDir))) !== undefined;
+    return (await this.run(echo.invoke('library:mkdir', relDir))) !== undefined;
   }
 
   /** Moves into `dest` ('' = root); returns the new paths, or null on failure. */
   async move(paths: string[], dest: string): Promise<string[] | null> {
-    const moves = await this.run(echo.invoke<Move[]>('library:move', paths, dest));
+    const moves = await this.run(echo.invoke('library:move', paths, dest));
     if (!moves) return null;
     this.applyMoves(moves);
     const nodes = this.tree().nodes;
@@ -168,7 +163,7 @@ export class LibraryStore {
 
   /** Returns the new path, or null on failure. */
   async rename(path: string, newName: string): Promise<string | null> {
-    const res = await this.run(echo.invoke<{ path: string; moves: Move[] }>('library:rename', path, newName));
+    const res = await this.run(echo.invoke('library:rename', path, newName));
     if (!res) return null;
     this.applyMoves(res.moves);
     if (this.tree().nodes.get(path)?.isFolder) this.remapExpanded(path, res.path);

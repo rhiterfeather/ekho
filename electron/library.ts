@@ -1,13 +1,10 @@
-import { ipcMain, shell, type BrowserWindow } from 'electron';
+import { shell, type BrowserWindow } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isAudioPath, type LibraryFile, type LibraryScan } from '../shared/data.ts';
+import { isAudioPath, type LibraryFile, type LibraryScan, type PathMove } from '../shared/data.ts';
+import type { Invokes } from '../shared/ipc.ts';
+import * as ipc from './ipc.ts';
 import { notify } from './notify.ts';
-
-interface Move {
-  from: string;
-  to: string;
-}
 
 const DEBOUNCE_MS = 300;
 
@@ -59,7 +56,7 @@ async function refresh(): Promise<void> {
   try {
     const scan = await scanRoot(root);
     warned = false;
-    if (mine === seq && win && !win.isDestroyed()) win.webContents.send('library:changed', scan);
+    if (mine === seq && win && !win.isDestroyed()) ipc.emit(win.webContents, 'library:changed', scan);
   } catch (err) {
     warn(`The library folder cannot be read: ${(err as Error).message}`);
   }
@@ -129,8 +126,8 @@ function topLevel(rels: unknown): string[] {
 }
 
 /** Audio files that changed path when `from` (a file or folder) became `to`. */
-function movedFiles(files: LibraryFile[], from: string, to: string): Move[] {
-  const out: Move[] = [];
+function movedFiles(files: LibraryFile[], from: string, to: string): PathMove[] {
+  const out: PathMove[] = [];
   for (const f of files) {
     if (f.path === from) out.push({ from, to });
     else if (f.path.startsWith(from + '/')) out.push({ from: f.path, to: to + f.path.slice(from.length) });
@@ -146,10 +143,11 @@ async function rename(from: string, to: string): Promise<void> {
   }
 }
 
-function handle<A extends unknown[], R>(channel: string, fn: (...args: A) => Promise<R>, changes = true): void {
-  ipcMain.handle(channel, async (_e, ...args) => {
+/** A library handler; one that `changes` the folder rescans it once it has answered. */
+function handle<C extends keyof Invokes>(channel: C, fn: (...args: Parameters<Invokes[C]>) => Promise<ReturnType<Invokes[C]>>, changes = true): void {
+  ipc.handle(channel, async (_e, ...args) => {
     try {
-      return await fn(...(args as A));
+      return await fn(...args);
     } finally {
       // After the handler returned, so the renderer applies the result before it sees the new scan.
       if (changes) setTimeout(() => void refresh(), 0);
@@ -171,10 +169,10 @@ export function registerLibrary(window: BrowserWindow): void {
     return relDir;
   });
 
-  handle('library:move', async (rels: string[], dest: string): Promise<Move[]> => {
+  handle('library:move', async (rels: string[], dest: string): Promise<PathMove[]> => {
     if (!root) throw new Error('No library folder is set');
     if (!(await fs.promises.stat(abs(dest, true)).catch(() => null))?.isDirectory()) throw new Error('The target folder no longer exists');
-    const plan: Move[] = [];
+    const plan: PathMove[] = [];
     const taken = new Set<string>();
     for (const from of topLevel(rels)) {
       abs(from);
@@ -190,7 +188,7 @@ export function registerLibrary(window: BrowserWindow): void {
       plan.push({ from, to });
     }
     const { files } = await scanRoot(root);
-    const moves: Move[] = [];
+    const moves: PathMove[] = [];
     for (const m of plan) {
       await rename(m.from, m.to);
       moves.push(...movedFiles(files, m.from, m.to));
@@ -198,7 +196,7 @@ export function registerLibrary(window: BrowserWindow): void {
     return moves;
   });
 
-  handle('library:rename', async (rel: string, newName: string): Promise<{ path: string; moves: Move[] }> => {
+  handle('library:rename', async (rel: string, newName: string): Promise<{ path: string; moves: PathMove[] }> => {
     if (!root) throw new Error('No library folder is set');
     const source = abs(rel);
     const stat = await fs.promises.stat(source).catch(() => null);

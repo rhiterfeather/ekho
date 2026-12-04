@@ -34,7 +34,7 @@ export class DataStore {
   async load(): Promise<void> {
     this.flush();
     try {
-      const res = await echo.invoke<{ root: string; data: EchoData | null }>('store:load');
+      const res = await echo.invoke('store:load');
       const data = res.data ?? emptyData();
       this.saved = data;
       this._root.set(res.root);

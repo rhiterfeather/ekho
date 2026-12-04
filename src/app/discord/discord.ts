@@ -9,7 +9,7 @@ const INITIAL: DiscordState = {
 /** The Discord bot and the selected outputs, as the main process reports them (`discord:state`). */
 @Injectable({ providedIn: 'root' })
 export class DiscordService {
-  readonly state = mainState<DiscordState>('discord:state', 'discord:state', INITIAL);
+  readonly state = mainState('discord:state', 'discord:state', INITIAL);
 
   /** Saves the token (encrypted, in main) and connects; '' removes it. Rejects with a readable message for a malformed token. */
   setToken(token: string): Promise<void> {

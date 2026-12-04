@@ -1,7 +1,7 @@
-import { ipcMain } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { EchoData } from '../shared/data.ts';
+import { handle, listen } from './ipc.ts';
 import { notify } from './notify.ts';
 import { getLibraryRoot } from './settings.ts';
 
@@ -93,7 +93,7 @@ function save(root: unknown, data: unknown): void {
 }
 
 export function registerStore(): void {
-  ipcMain.handle('store:load', () => load());
-  ipcMain.on('store:save', (_e, root: unknown, data: unknown) => save(root, data));
-  ipcMain.handle('store:art', (_e, root: unknown, bytes: unknown) => saveArt(root, bytes));
+  handle('store:load', () => load());
+  listen('store:save', (_e, root: unknown, data: unknown) => save(root, data));
+  handle('store:art', (_e, root: unknown, bytes: unknown) => saveArt(root, bytes));
 }

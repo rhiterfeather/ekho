@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { AudioDevices } from '../../shared/audio.ts';
 import { LOCAL_OUTPUT } from '../../shared/discord.ts';
 import type { AppSettings } from '../../shared/settings.ts';
+import { emit, handle, listen } from '../ipc.ts';
 import { notify } from '../notify.ts';
 import { getSettings, settingsEvents } from '../settings.ts';
 import { tabEvents } from '../tabs.ts';
@@ -148,9 +149,9 @@ export function registerAudio(win: BrowserWindow): void {
   ipcMain.on('mixer:devices', (e, next: AudioDevices) => {
     if (!fromMixer(e)) return;
     devices = next;
-    if (!mainWc.isDestroyed()) mainWc.send('mixer:devices', devices);
+    emit(mainWc, 'mixer:devices', devices);
   });
-  ipcMain.handle('mixer:get-devices', () => devices);
+  handle('mixer:get-devices', () => devices);
   ipcMain.on('mixer:pcm', (e, data: ArrayBuffer) => {
     if (!fromMixer(e) || !sinks.size) return;
     const pcm = Buffer.from(data);
@@ -159,7 +160,7 @@ export function registerAudio(win: BrowserWindow): void {
   });
 
   // The browser tabs' mute buttons (main renderer).
-  ipcMain.on('mixer:set-muted', (e, id: unknown, mute: unknown) => {
+  listen('mixer:set-muted', (e, id: unknown, mute: unknown) => {
     if (e.sender !== mainWc || typeof id !== 'number' || typeof mute !== 'boolean') return;
     if (mute) muted.add(id);
     else muted.delete(id);
@@ -167,7 +168,7 @@ export function registerAudio(win: BrowserWindow): void {
   });
 
   // Live input volume while its slider is dragged (the settings save it on release).
-  ipcMain.on('mixer:input-volume', (e, key: unknown, volume: unknown) => {
+  listen('mixer:input-volume', (e, key: unknown, volume: unknown) => {
     if (e.sender !== mainWc || typeof key !== 'string' || typeof volume !== 'number' || !(volume >= 0 && volume <= 1)) return;
     send('mixer:input-volume', key, volume);
   });

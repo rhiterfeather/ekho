@@ -1,6 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Directive, ElementRef, Injectable, computed, inject, input } from '@angular/core';
-import { looksVirtual, type AudioDevice, type AudioDevices } from '../../../shared/audio';
+import { looksVirtual, type AudioDevice } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
 import { echo, mainState } from '../core/echo';
 import { SettingsStore } from '../core/settings-store';
@@ -9,7 +9,7 @@ import { SettingsStore } from '../core/settings-store';
 @Injectable({ providedIn: 'root' })
 export class AudioDevicesService {
   private readonly settings = inject(SettingsStore);
-  readonly devices = mainState<AudioDevices>('mixer:devices', 'mixer:get-devices', { inputs: [], outputs: [], inputState: {} });
+  readonly devices = mainState('mixer:devices', 'mixer:get-devices', { inputs: [], outputs: [], inputState: {} });
   readonly inputs = computed(() => this.settings.settings()?.inputs ?? []);
 
   /** 'ok', 'missing', an error message, or undefined before the mixer has tried it. */

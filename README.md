@@ -36,6 +36,7 @@ node scripts/smoke.mjs <name> [--route /playlists] [--screenshot out.png] [--hol
 ```
 Main process (electron/, Node)
   main.ts            window, lifecycle, registers every module below
+  ipc.ts             handle/listen/emit: the renderer IPC, typed by shared/ipc.ts (the channel contract)
   settings.ts        machine settings: %APPDATA%/Echo/settings.json (library path, encrypted bot token, outputs, tabs)
   store.ts           <library>/.echo/library.json  (EchoData, see shared/data.ts; atomic write + .bak)
                      <library>/.echo/art/  tile images (written via IPC, unused ones swept on load)
@@ -48,8 +49,9 @@ Main process (electron/, Node)
 
 Renderer (src/, Angular 22: standalone, zoneless, signals)
   All UI. Playlists, soundboards and crates play with plain HTMLAudioElements using echo-media:// URLs.
-  PlaylistPlayer and CratePlayer each own one element and claim the music deck (player/music-deck.ts)
-  when they start a track; SoundboardPlayer creates one element per playing sound.
+  PlaylistPlayer and CratePlayer extend DeckPlayer (player/music-deck.ts): each owns one element and takes
+  the music deck when it starts a track. SoundboardPlayer creates one element per playing sound.
+  core/echo.ts calls main through the preload bridge, typed by the same shared/ipc.ts.
 
 Mixer (hidden BrowserWindow, electron/audio/)
   Tab-captures the main window and every browser tab (webContents.getMediaSourceId + getUserMedia

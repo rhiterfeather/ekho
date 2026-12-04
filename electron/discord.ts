@@ -1,4 +1,4 @@
-import { ipcMain, safeStorage, type BrowserWindow } from 'electron';
+import { safeStorage, type BrowserWindow } from 'electron';
 import type { AudioPlayer, VoiceConnection, VoiceConnectionState } from '@discordjs/voice';
 import type { Client, Guild, VoiceChannel } from 'discord.js';
 import {
@@ -7,6 +7,7 @@ import {
 } from '../shared/discord.ts';
 import { onPcm } from './audio/mixer.ts';
 import { createOpusFeed, type OpusFeed } from './audio/opus.ts';
+import { emit, handle } from './ipc.ts';
 import { notify } from './notify.ts';
 import { getSettings, getStoredValue, setStoredValue, settingsEvents, updateSettings } from './settings.ts';
 
@@ -87,7 +88,7 @@ function state(): DiscordState {
 }
 
 function push(): void {
-  if (!win.isDestroyed()) win.webContents.send('discord:state', state());
+  if (!win.isDestroyed()) emit(win.webContents, 'discord:state', state());
 }
 
 function setStatus(next: DiscordStatus, message?: string): void {
@@ -336,8 +337,8 @@ function select(id: unknown): void {
 
 export function registerDiscord(w: BrowserWindow): void {
   win = w;
-  ipcMain.handle('discord:state', () => state());
-  ipcMain.handle('discord:set-token', async (_e, raw: unknown) => {
+  handle('discord:state', () => state());
+  handle('discord:set-token', async (_e, raw: unknown) => {
     const token = typeof raw === 'string' ? raw.trim().replace(/^Bot\s+/i, '') : '';
     if (!token) {
       setStoredValue(TOKEN_KEY, undefined);
@@ -351,9 +352,9 @@ export function registerDiscord(w: BrowserWindow): void {
     setStoredValue(TOKEN_KEY, safeStorage.encryptString(token).toString('base64'));
     void connect();
   });
-  ipcMain.handle('discord:connect', () => void connect());
-  ipcMain.handle('discord:disconnect', () => disconnect());
-  ipcMain.handle('discord:select-output', (_e, id: unknown) => select(id));
+  handle('discord:connect', () => void connect());
+  handle('discord:disconnect', () => disconnect());
+  handle('discord:select-output', (_e, id: unknown) => select(id));
 
   settingsEvents.on('changed', (next, prev) => {
     if (prev.multipleOutputs && !next.multipleOutputs && next.outputs.length > 1) {

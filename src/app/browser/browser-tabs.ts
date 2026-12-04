@@ -1,6 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from '../../../shared/tabs';
+import type { Bounds } from '../../../shared/tabs';
 import { echo, ipcErrorMessage } from '../core/echo';
 import { NotifyService } from '../core/notify';
 import { sameList } from '../core/same-list';
@@ -37,9 +37,9 @@ export class BrowserTabs {
   private readonly creating = new Set<number>();
 
   constructor() {
-    echo.on<TabUpdate>('tabs:updated', ({ title, ...u }) => this.patch(u.id, title ? { ...u, title } : u)); // an empty title keeps the old one
-    echo.on<TabMedia>('tabs:media', (m) => this.patch(m.id, { playing: m.playing }));
-    echo.on<TabOpenRequest>('tabs:open-request', (r) => this.open(r.url));
+    echo.on('tabs:updated', ({ title, ...u }) => this.patch(u.id, title ? { ...u, title } : u)); // an empty title keeps the old one
+    echo.on('tabs:media', (m) => this.patch(m.id, { playing: m.playing }));
+    echo.on('tabs:open-request', (r) => this.open(r.url));
 
     // Restore the saved tabs without views: a view is created when the tab is first selected, so nothing plays by itself.
     const saved = this.settings.settings()?.tabs ?? [];
@@ -131,7 +131,7 @@ export class BrowserTabs {
     if (this.creating.has(tab.id)) return;
     this.creating.add(tab.id);
     try {
-      const snap = await echo.invoke<TabUpdate>('tabs:create', tab.url, this.areaBounds);
+      const snap = await echo.invoke('tabs:create', tab.url, this.areaBounds);
       if (!this.tabs().some((t) => t.id === tab.id)) {
         echo.send('tabs:close', snap.id); // closed while its view was being created
         return;

@@ -123,6 +123,12 @@ export interface LibraryFile {
   ino: string;
 }
 
+/** A library file that changed path (an Echo move or rename). */
+export interface PathMove {
+  from: string;
+  to: string;
+}
+
 /** What Echo treats as audio (the formats Chromium plays natively): lower-case extension, no dot -> MIME type. */
 export const AUDIO_TYPES: Readonly<Record<string, string>> = {
   mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
