@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { BrowserTabs } from '../browser/browser-tabs';
 import { KeyClick } from '../core/key-click';
+import { Reveal } from '../core/reveal';
 import { SoundboardPlayer } from './soundboard-player';
 
 /** Inside the player bar: a chip per playing soundboard sound, wrapping onto up to 3 rows of 32 px, then scrolling. */
@@ -10,7 +9,13 @@ import { SoundboardPlayer } from './soundboard-player';
   imports: [KeyClick],
   template: `
     @for (p of player.playing(); track p.soundId) {
-      <div class="np" role="button" echoKeyClick [title]="p.boardName + ' / ' + p.name" (click)="open(p.boardId)">
+      <div
+        class="np"
+        role="button"
+        echoKeyClick
+        [title]="p.boardName + ' / ' + p.name"
+        (click)="reveal.go(['/soundboards', p.boardId], p.soundId)"
+      >
         <span class="name">{{ p.name }}</span>
         @if (p.loop) {
           <span aria-hidden="true" class="icon loop">repeat</span>
@@ -96,11 +101,5 @@ import { SoundboardPlayer } from './soundboard-player';
 })
 export class SoundboardNowPlaying {
   protected readonly player = inject(SoundboardPlayer);
-  private readonly router = inject(Router);
-  private readonly tabs = inject(BrowserTabs);
-
-  protected open(boardId: string): void {
-    this.tabs.showHome();
-    void this.router.navigate(['/soundboards', boardId]);
-  }
+  protected readonly reveal = inject(Reveal);
 }

@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { Reveal } from '../core/reveal';
 import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import type { DeckPlayer } from './music-deck';
@@ -46,12 +47,26 @@ function formatTime(s: number): string {
     <div class="row">
       <div class="info">
         @if (cr.crate(); as c) {
-          <span class="title" [title]="cr.title() ?? ''">{{ cr.title() }}</span>
+          <button
+            class="title"
+            type="button"
+            [title]="'Show in the crate: ' + cr.title()"
+            (click)="reveal.go(['/crates', c.id], cr.trackId()!)"
+          >
+            {{ cr.title() }}
+          </button>
           <a class="list" [routerLink]="['/crates', c.id]" (click)="tabs.showHome()"
             ><span aria-hidden="true" class="icon">inventory_2</span>{{ c.name }}</a
           >
         } @else if (pl.playlist(); as p) {
-          <span class="title" [title]="pl.title() ?? ''">{{ pl.title() }}</span>
+          <button
+            class="title"
+            type="button"
+            [title]="'Show in the playlist: ' + pl.title()"
+            (click)="reveal.go(['/playlists', p.id], pl.entryId()!)"
+          >
+            {{ pl.title() }}
+          </button>
           <a class="list" [routerLink]="['/playlists', p.id]" (click)="tabs.showHome()">{{ p.name }}</a>
         } @else {
           <span class="title idle">Nothing playing</span>
@@ -172,6 +187,21 @@ function formatTime(s: number): string {
         font-weight: 500;
       }
     }
+    button.title {
+      align-self: flex-start; /* only the text is clickable, not the empty space after a short title */
+      max-width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      &:hover {
+        color: var(--yellow);
+      }
+    }
     .list {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -244,6 +274,7 @@ export class PlayerBar {
   protected readonly pl = inject(PlaylistPlayer);
   protected readonly cr = inject(CratePlayer);
   protected readonly tabs = inject(BrowserTabs);
+  protected readonly reveal = inject(Reveal);
   protected readonly v = inject(Volumes);
   protected readonly fmt = formatTime;
   /** The crate holds the music deck (otherwise the playlist player, playing or idle). */

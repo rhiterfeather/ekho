@@ -67,6 +67,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
               <div
                 class="row"
                 cdkDrag
+                [attr.data-reveal]="e.id"
                 [class.playing]="current() && player.entryId() === e.id"
                 [class.missing]="library.isMissing(e.path)"
                 tabindex="0"

@@ -1,10 +1,11 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
+import { Reveal } from '../core/reveal';
 import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
 import { EMPTY, countValues, filterItems, isUsed, sortItems, toggleValue, valuesOf, type Filters, type Sort } from './crate-filter';
@@ -50,7 +51,13 @@ const VIEWS = new Map<string, View>();
           </button>
         </div>
         <div class="toolbar">
-          <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()">
+          <button
+            class="btn"
+            type="button"
+            [class.primary]="player.crateId() === c.id"
+            [disabled]="player.crateId() !== c.id"
+            (click)="player.stop()"
+          >
             <span aria-hidden="true" class="icon">stop</span>Stop
           </button>
           <span class="spacer"></span>
@@ -82,6 +89,20 @@ const VIEWS = new Map<string, View>();
               #searchBox
               (input)="setView({ search: searchBox.value })"
             />
+            @if (usedCats().length) {
+              <button
+                class="btn"
+                type="button"
+                [class.on]="view().filterOpen"
+                [attr.aria-expanded]="view().filterOpen"
+                (click)="setView({ filterOpen: !view().filterOpen })"
+              >
+                <span aria-hidden="true" class="icon">filter_list</span>Filters
+                @if (activeChips().length) {
+                  <span class="badge">{{ activeChips().length }}</span>
+                }
+              </button>
+            }
             <button
               class="btn"
               type="button"
@@ -104,20 +125,6 @@ const VIEWS = new Map<string, View>();
                 c.pins.length
               }}</span>
             </button>
-            @if (usedCats().length) {
-              <button
-                class="btn"
-                type="button"
-                [class.on]="view().filterOpen"
-                [attr.aria-expanded]="view().filterOpen"
-                (click)="setView({ filterOpen: !view().filterOpen })"
-              >
-                <span aria-hidden="true" class="icon">filter_list</span>Filters
-                @if (activeChips().length) {
-                  <span class="badge">{{ activeChips().length }}</span>
-                }
-              </button>
-            }
           </div>
           @if (activeChips().length) {
             <div class="active-filters">
@@ -260,6 +267,7 @@ export class CratePage {
   protected readonly actions = inject(CollectionActions);
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
+  private readonly reveal = inject(Reveal);
 
   protected readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.id()));
   protected readonly view = linkedSignal(() => VIEWS.get(this.id()) ?? DEFAULT_VIEW);
@@ -323,6 +331,16 @@ export class CratePage {
       }));
     }),
   );
+
+  constructor() {
+    // Asked to reveal a track this crate's view hides: show everything rather than leave the user looking for it.
+    effect(() => {
+      const id = this.reveal.target();
+      untracked(() => {
+        if (id && this.crate()?.tracks.some((t) => t.id === id) && !this.shown().some((s) => s.t.id === id)) this.clearAll();
+      });
+    });
+  }
 
   protected setView(p: Partial<View>): void {
     const v = { ...this.view(), ...p };

@@ -1,5 +1,5 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Soundboard, SoundboardSound } from '../../../shared/data';
 import { BrowserTabs } from '../browser/browser-tabs';
@@ -9,6 +9,7 @@ import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
+import { Reveal } from '../core/reveal';
 import { LibraryStore } from '../library/library-store';
 import { SoundboardPlayer } from './soundboard-player';
 
@@ -31,8 +32,14 @@ import { SoundboardPlayer } from './soundboard-player';
           <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
         </div>
         <div class="toolbar">
-          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()">
-            <span aria-hidden="true" class="icon">tune</span>Reset sound volumes
+          <button
+            class="btn"
+            type="button"
+            [class.primary]="player.playingOnBoard(b.id)"
+            [disabled]="!player.playingOnBoard(b.id)"
+            (click)="player.stopBoard(b.id)"
+          >
+            <span aria-hidden="true" class="icon">stop</span>Stop all
           </button>
           <button
             class="btn"
@@ -44,8 +51,8 @@ import { SoundboardPlayer } from './soundboard-player';
           >
             <span aria-hidden="true" class="icon">repeat</span>Loop all
           </button>
-          <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)">
-            <span aria-hidden="true" class="icon">stop</span>Stop all
+          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()">
+            <span aria-hidden="true" class="icon">tune</span>Reset sound volumes
           </button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add sounds</button>
@@ -63,65 +70,86 @@ import { SoundboardPlayer } from './soundboard-player';
             </button>
           </div>
         } @else {
-          <div class="grid">
-            @for (r of sounds(); track r.sound.id) {
-              <div
-                class="card sound"
-                role="button"
-                echoKeyClick
-                [class.playing]="player.isPlaying(r.sound.id)"
-                [class.missing]="r.missing"
-                (click)="player.toggle(b.id, r.sound.id)"
-              >
-                <div class="top">
-                  <span aria-hidden="true" class="icon state filled">{{
-                    player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle'
-                  }}</span>
-                  <span class="title" [title]="r.sound.path">{{ r.name }}</span>
-                  @if (r.missing) {
-                    <span class="badge miss">missing</span>
+          <div class="searchbar">
+            <span aria-hidden="true" class="icon dim">search</span>
+            <input
+              class="input search"
+              type="search"
+              placeholder="Search sounds"
+              aria-label="Search sounds"
+              [value]="search()"
+              #searchBox
+              (input)="search.set(searchBox.value)"
+            />
+          </div>
+          @if (shown().length === 0) {
+            <div class="empty-state">
+              <span aria-hidden="true" class="icon">search_off</span>
+              <p>No sounds match.</p>
+              <button class="btn" type="button" (click)="search.set('')">Clear search</button>
+            </div>
+          } @else {
+            <div class="grid">
+              @for (r of shown(); track r.sound.id) {
+                <div
+                  class="card sound"
+                  role="button"
+                  echoKeyClick
+                  [attr.data-reveal]="r.sound.id"
+                  [class.playing]="player.isPlaying(r.sound.id)"
+                  [class.missing]="r.missing"
+                  (click)="player.toggle(b.id, r.sound.id)"
+                >
+                  <div class="top">
+                    <span aria-hidden="true" class="icon state filled">{{
+                      player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle'
+                    }}</span>
+                    <span class="title" [title]="r.sound.path">{{ r.name }}</span>
+                    @if (r.missing) {
+                      <span class="badge miss">missing</span>
+                    }
+                  </div>
+                  <div class="controls" (click)="$event.stopPropagation()">
+                    <button
+                      class="icon-btn"
+                      type="button"
+                      title="Loop"
+                      [class.active]="r.sound.loop"
+                      [attr.aria-pressed]="r.sound.loop"
+                      (click)="patch(r.sound.id, { loop: !r.sound.loop })"
+                    >
+                      <span aria-hidden="true" class="icon">repeat</span>
+                    </button>
+                    <input
+                      class="slider"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      title="Sound volume"
+                      [value]="r.sound.volume"
+                      [style.--p.%]="r.sound.volume * 100"
+                      #soundVol
+                      (input)="patch(r.sound.id, { volume: +soundVol.value })"
+                    />
+                    <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu">
+                      <span aria-hidden="true" class="icon">more_vert</span>
+                    </button>
+                    <ng-template #menu>
+                      <div class="menu" cdkMenu>
+                        <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)">
+                          <span aria-hidden="true" class="icon">playlist_remove</span>Remove from board
+                        </button>
+                      </div>
+                    </ng-template>
+                  </div>
+                  @if (player.isPlaying(r.sound.id)) {
+                    <span class="progress" [style.width.%]="player.progressOf(r.sound.id) * 100"></span>
                   }
                 </div>
-                <div class="controls" (click)="$event.stopPropagation()">
-                  <button
-                    class="icon-btn"
-                    type="button"
-                    title="Loop"
-                    [class.active]="r.sound.loop"
-                    [attr.aria-pressed]="r.sound.loop"
-                    (click)="patch(r.sound.id, { loop: !r.sound.loop })"
-                  >
-                    <span aria-hidden="true" class="icon">repeat</span>
-                  </button>
-                  <input
-                    class="slider"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    title="Sound volume"
-                    [value]="r.sound.volume"
-                    [style.--p.%]="r.sound.volume * 100"
-                    #soundVol
-                    (input)="patch(r.sound.id, { volume: +soundVol.value })"
-                  />
-                  <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu">
-                    <span aria-hidden="true" class="icon">more_vert</span>
-                  </button>
-                  <ng-template #menu>
-                    <div class="menu" cdkMenu>
-                      <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)">
-                        <span aria-hidden="true" class="icon">playlist_remove</span>Remove from board
-                      </button>
-                    </div>
-                  </ng-template>
-                </div>
-                @if (player.isPlaying(r.sound.id)) {
-                  <span class="progress" [style.width.%]="player.progressOf(r.sound.id) * 100"></span>
-                }
-              </div>
-            }
-          </div>
+              }
+            </div>
+          }
         }
       </div>
     } @else {
@@ -135,6 +163,10 @@ import { SoundboardPlayer } from './soundboard-player';
     }
   `,
   styles: `
+    /* Sounds are green (cards, player bar chips and volume): primary buttons, sliders and active toggles here follow. */
+    :host {
+      --fill: var(--green);
+    }
     .head {
       display: flex;
       align-items: center;
@@ -158,9 +190,22 @@ import { SoundboardPlayer } from './soundboard-player';
       gap: 8px;
       margin-bottom: 16px;
     }
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search {
+      flex: 1;
+      max-width: 420px;
+    }
+    .dim {
+      color: var(--text-dim);
+    }
     .btn.on {
-      border-color: var(--yellow);
-      color: var(--yellow);
+      border-color: var(--green);
+      color: var(--green);
     }
     .grid {
       display: grid;
@@ -254,6 +299,7 @@ export class SoundboardPage {
   protected readonly actions = inject(CollectionActions);
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
+  private readonly reveal = inject(Reveal);
 
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
 
@@ -263,6 +309,22 @@ export class SoundboardPage {
       .map((sound) => ({ sound, name: trackName(sound.path), missing: this.library.isMissing(sound.path) }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
   );
+  // ponytail: not remembered: a one-word search is quick to retype, and a stale one would silently hide sounds.
+  protected readonly search = linkedSignal({ source: this.id, computation: () => '' });
+  protected readonly shown = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    return q ? this.sounds().filter((r) => r.name.toLowerCase().includes(q)) : this.sounds();
+  });
+
+  constructor() {
+    // Asked to reveal a sound the search hides (a player bar chip): clear the search so it can be scrolled to.
+    effect(() => {
+      const id = this.reveal.target();
+      untracked(() => {
+        if (id && this.board()?.sounds.some((s) => s.id === id) && !this.shown().some((r) => r.sound.id === id)) this.search.set('');
+      });
+    });
+  }
 
   // --- edits
   protected patch(soundId: string, p: Partial<SoundboardSound>): void {

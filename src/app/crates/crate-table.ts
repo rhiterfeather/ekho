@@ -103,6 +103,7 @@ export interface ShownTrack {
         @for (s of shown(); track s.t.id) {
           <tr
             echoKeyClick
+            [attr.data-reveal]="s.t.id"
             [class.playing]="player.isCurrent(s.t.id)"
             [class.missing]="s.row.missing"
             [title]="s.row.missing ? 'Missing from the library' : ''"

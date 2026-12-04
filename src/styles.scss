@@ -230,13 +230,14 @@ a {
     opacity: 0.45;
     cursor: default;
   }
+  // --fill: the accent, shared with .slider and .icon-btn.active (soundboards set it to green)
   &.primary {
-    background: var(--yellow);
-    border-color: var(--yellow);
+    background: var(--fill, var(--yellow));
+    border-color: var(--fill, var(--yellow));
     color: #282828;
     font-weight: 600;
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--yellow) 85%, white);
+      background: color-mix(in srgb, var(--fill, var(--yellow)) 85%, white);
     }
   }
   &.danger {
@@ -269,7 +270,7 @@ a {
     color: var(--text);
   }
   &.active {
-    color: var(--yellow);
+    color: var(--fill, var(--yellow));
   }
   // Filled yellow (the main play buttons).
   &.accent {
