@@ -65,6 +65,11 @@ export function buildTree(scan: LibraryScan): Tree {
   return { root, nodes, order };
 }
 
+/** Whether the dragged `paths` may be moved into folder `dest` ('' = root): not into themselves or their subfolders, and not where all of them already are. */
+export function canMoveTo(paths: readonly string[], dest: string): boolean {
+  return paths.length > 0 && !paths.some((p) => dest === p || dest.startsWith(p + '/')) && !paths.every((p) => dirOf(p) === dest);
+}
+
 /** The rows that are visible when only the folders in `expanded` are open. */
 export function visibleRows(root: TreeNode, expanded: ReadonlySet<string>): TreeNode[] {
   const out: TreeNode[] = [];

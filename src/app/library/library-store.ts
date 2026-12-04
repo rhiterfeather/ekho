@@ -19,6 +19,8 @@ export class LibraryStore {
   readonly tree = computed(() => buildTree(this.scan() ?? { root: '', folders: [], files: [] }));
   /** Folders that are open in the page; kept while the app runs. */
   readonly expanded = signal<ReadonlySet<string>>(new Set());
+  /** Paths being dragged out of the library tree (drop targets: its rows and the page's breadcrumbs); [] otherwise. */
+  dragging: string[] = [];
 
   /** Track path -> names of the playlists / soundboards / crates that hold it; one pass per data change. */
   readonly membership = computed(() => {
