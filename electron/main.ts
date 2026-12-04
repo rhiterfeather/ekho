@@ -1,13 +1,13 @@
-import { app, BrowserWindow, powerSaveBlocker, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { registerAudio } from './audio/mixer.ts';
 import { selfTestAudio } from './audio/selftest.ts';
 import { registerDiscord } from './discord.ts';
-import { registerLibrary, startLibrary } from './library.ts';
+import { registerLibrary } from './library.ts';
 import { registerMediaProtocol, registerMediaScheme } from './media-protocol.ts';
 import { notify, setNotifyTarget } from './notify.ts';
-import { botIconPath, getLibraryRoot, registerSettings } from './settings.ts';
+import { botIconPath, registerSettings } from './settings.ts';
 import { registerStore } from './store.ts';
 import { registerTabs } from './tabs.ts';
 
@@ -52,7 +52,6 @@ function start(): void {
   registerSettings();
   registerStore();
   registerMediaProtocol();
-  powerSaveBlocker.start('prevent-app-suspension');
 
   const win = createWindow();
   mainWindow = win;
@@ -61,8 +60,7 @@ function start(): void {
   registerTabs(win);
   registerAudio(win);
   registerDiscord(win);
-  const root = getLibraryRoot();
-  if (root && fs.existsSync(root)) startLibrary(root);
+  // The library starts scanning/watching when the renderer loads it ('store:load').
 
   // The hidden mixer window must not keep the app alive.
   win.on('closed', () => app.quit());
@@ -103,6 +101,22 @@ function createWindow(): BrowserWindow {
   });
   wc.on('console-message', (e) => {
     console.log(`[renderer:${e.level}] ${e.message} (${e.sourceId}:${e.lineNumber})`);
+  });
+  // A crashed renderer leaves a blank window while the mixer and Discord keep running: bring the UI back.
+  // Same cap as the mixer (3 crashes a minute): a renderer that crashes on load must not reload forever.
+  let crashes: number[] = [];
+  wc.on('render-process-gone', (_e, d) => {
+    console.error(`[main] renderer gone: ${d.reason}`);
+    // Destroyed: the window closed (quitting) and its renderer went with it.
+    if (smoke || d.reason === 'clean-exit' || wc.isDestroyed()) return;
+    const now = Date.now();
+    crashes = [...crashes.filter((t) => now - t < 60_000), now];
+    if (crashes.length > 3) {
+      dialog.showErrorBox('Echo stopped', `Echo's window keeps crashing (${d.reason}). Restart Echo to try again.`);
+      app.quit();
+      return;
+    }
+    wc.reload();
   });
 
   const route = smoke ? env['ECHO_SMOKE_ROUTE']?.replace(/^\/?/, '') : undefined;

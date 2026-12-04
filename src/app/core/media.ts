@@ -6,6 +6,18 @@ export function mediaUrl(path: string): string {
   return 'echo-media://library/' + path.split('/').map(encodeURIComponent).join('/');
 }
 
+/**
+ * The file an element plays was moved or renamed: its old URL 404s on the next Range request (seek, loop,
+ * re-buffer), so point it at the new path and carry on from the same position.
+ */
+export function repoint(a: HTMLAudioElement, path: string): void {
+  const t = a.currentTime;
+  const paused = a.paused;
+  a.src = mediaUrl(path);
+  a.currentTime = t;
+  if (!paused) void a.play().catch(() => {});
+}
+
 /** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.echo/art). */
 export const artUrl = (art: string): string => 'echo-media://art/' + art;
 

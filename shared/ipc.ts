@@ -18,6 +18,8 @@ export interface Invokes {
   /** Main keeps only known keys with valid values; returns the settings now in effect. */
   'settings:set': (patch: Partial<AppSettings>) => AppSettings;
   'store:load': () => { root: string; data: EchoData | null };
+  /** False when the write failed (main has shown why): the renderer keeps the data unsaved and tries again. */
+  'store:save': (root: string, data: EchoData) => boolean;
   /** Saves a tile image (WebP) into `root`'s art folder; returns its Collection.art name. */
   'store:art': (root: string, bytes: Uint8Array) => string;
   /** Null while no library folder is open. */
@@ -43,7 +45,6 @@ export interface Invokes {
 
 /** Renderer -> main, one-way: `echo.send` / `listen`. */
 export interface Sends {
-  'store:save': (root: string, data: EchoData) => void;
   'tabs:close': (id: number) => void;
   'tabs:show': (id: number, bounds: Bounds) => void;
   'tabs:hide-all': () => void;

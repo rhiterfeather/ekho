@@ -11,8 +11,9 @@ export class PlaylistPlayer extends DeckPlayer {
   readonly entryId = signal<string | null>(null);
 
   readonly playlist = computed(() => this.store.data().playlists.find((p) => p.id === this.playlistId()) ?? null);
+  /** From the loaded path: the playing entry may have been removed from the playlist (it plays on). */
   readonly title = computed(() => {
-    const path = this.playlist()?.entries.find((e) => e.id === this.entryId())?.path;
+    const path = this.path();
     return path ? trackName(path) : null;
   });
 
@@ -85,6 +86,10 @@ export class PlaylistPlayer extends DeckPlayer {
     if (!p) return;
     this.patch(id, { shuffle: !p.shuffle });
     if (id === this.playlistId()) this.queue = rebuild(this.queue, this.ctx(this.byId(id)!)); // the current track keeps playing
+  }
+
+  protected livePath(): string | undefined {
+    return this.playlist()?.entries.find((e) => e.id === this.entryId())?.path;
   }
 
   protected loaded(): boolean {

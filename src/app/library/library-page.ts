@@ -238,8 +238,17 @@ export class LibraryPage {
   private readonly router = inject(Router);
 
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  /**
+   * Add mode: the paths the user checked or unchecked, relative to what the target holds. Not a copy of the target:
+   * a track it holds can be re-linked to a new path while picking (moved outside Echo), and must stay checked.
+   */
+  private readonly toggled = signal<ReadonlySet<string>>(new Set());
   /** Add mode: the tracks the target should hold. */
-  protected readonly checked = signal<ReadonlySet<string>>(new Set());
+  protected readonly checked = computed<ReadonlySet<string>>(() => {
+    const out = new Set(this.target()?.has);
+    for (const p of this.toggled()) if (!out.delete(p)) out.add(p);
+    return out;
+  });
   protected readonly crumbDrop = signal<string | null>(null);
   /** Row that was right-clicked (null = empty area). */
   protected readonly ctx = signal<string | null>(null);
@@ -289,7 +298,7 @@ export class LibraryPage {
     effect(() => {
       this.addTo();
       untracked(() => {
-        this.checked.set(new Set(this.target()?.has));
+        this.toggled.set(new Set());
         this.selected.set(new Set());
       });
     });
@@ -333,7 +342,8 @@ export class LibraryPage {
     const next = new Set(this.checked());
     if (paths.every((p) => next.has(p))) paths.forEach((p) => next.delete(p));
     else paths.forEach((p) => next.add(p));
-    this.checked.set(next);
+    const has = this.target()?.has ?? new Set<string>();
+    this.toggled.set(new Set([...next, ...has].filter((p) => next.has(p) !== has.has(p))));
   }
 
   /** The folder a new folder goes into: the item's own folder, or the shown one. */

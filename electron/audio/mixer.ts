@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain, webContents, type WebContents } from 'electron';
+import { BrowserWindow, ipcMain, powerSaveBlocker, webContents, type WebContents } from 'electron';
 import path from 'node:path';
 import type { AudioDevices } from '../../shared/audio.ts';
 import { LOCAL_OUTPUT } from '../../shared/discord.ts';
@@ -36,10 +36,25 @@ function send(channel: string, ...args: unknown[]): void {
 export function onPcm(sink: (pcm: Buffer) => void): () => void {
   sinks.add(sink);
   send('mixer:stream', true);
+  keepAwake();
   return () => {
     sinks.delete(sink);
     send('mixer:stream', sinks.size > 0);
+    keepAwake();
   };
+}
+
+/**
+ * The PC must not idle-sleep while the mix streams to Discord. Chromium already keeps it awake while a page is
+ * audible, but with This Computer off nothing here is. Otherwise Echo lets the PC sleep.
+ */
+let blocker: number | null = null;
+function keepAwake(): void {
+  if (sinks.size && blocker === null) blocker = powerSaveBlocker.start('prevent-app-suspension');
+  else if (!sinks.size && blocker !== null) {
+    powerSaveBlocker.stop(blocker);
+    blocker = null;
+  }
 }
 
 /** Whether the mixer currently captures the webContents with this id (self-test). */

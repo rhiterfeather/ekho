@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DataStore } from '../core/data-store';
-import { mediaUrl, trackName } from '../core/media';
+import { mediaUrl, repoint, trackName } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
 import { Volumes } from '../player/volumes';
@@ -25,6 +25,8 @@ export class SoundboardPlayer {
   private readonly volumes = inject(Volumes);
 
   private readonly els = new Map<string, HTMLAudioElement>();
+  /** soundId -> the library path its element loaded. */
+  private readonly paths = new Map<string, string>();
   /** soundId -> boardId, in start order. */
   private readonly active = signal<{ soundId: string; boardId: string }[]>([]);
   private readonly progress = signal<Record<string, number>>({});
@@ -67,6 +69,11 @@ export class SoundboardPlayer {
         }
         const el = this.els.get(soundId);
         if (el) {
+          // Moved or renamed while playing: the old URL 404s on the next loop or seek.
+          if (this.paths.get(soundId) !== sound.path) {
+            this.paths.set(soundId, sound.path);
+            repoint(el, sound.path);
+          }
           el.loop = sound.loop;
           el.volume = clamp(sound.volume * master);
           el.muted = muted;
@@ -116,6 +123,7 @@ export class SoundboardPlayer {
       this.stop(soundId);
     });
     this.els.set(soundId, el);
+    this.paths.set(soundId, sound.path);
     this.active.update((a) => [...a, { soundId, boardId }]);
     el.play().catch((err: unknown) => {
       if (this.els.get(soundId) !== el) return; // stopped meanwhile (AbortError)
@@ -130,6 +138,7 @@ export class SoundboardPlayer {
     const el = this.els.get(soundId);
     if (el) {
       this.els.delete(soundId);
+      this.paths.delete(soundId);
       el.pause();
       el.removeAttribute('src');
       el.load();

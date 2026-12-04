@@ -100,6 +100,8 @@ export function registerSettings(): void {
   file = path.join(app.getPath('userData'), 'settings.json');
   try {
     stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // Valid JSON but not settings (`null`, a list): getSettings would throw and no window would ever open.
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) throw new Error('not an object');
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
       console.error('settings: unreadable, starting fresh', err);

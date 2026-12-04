@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, inject, viewChild } from '@angular/core';
 import { KeyClick } from '../core/key-click';
 import { Reorder } from '../core/reorder';
 import { BrowserTabs } from './browser-tabs';
@@ -19,7 +19,7 @@ import { BrowserTabs } from './browser-tabs';
     >
       <span aria-hidden="true" class="icon">graphic_eq</span>Echo
     </button>
-    <div class="strip">
+    <div class="strip" #strip (wheel)="strip.scrollLeft = strip.scrollLeft + $event.deltaY">
       @for (t of tabs.tabs(); track t.id) {
         <div
           class="tab no-drag"
@@ -77,6 +77,14 @@ import { BrowserTabs } from './browser-tabs';
       align-items: flex-end;
       gap: 2px;
       min-width: 0;
+      // Too many tabs to fit: scroll (wheel or the active tab) rather than slide under the window buttons.
+      // The padding keeps the active tab's feet and its 1px overlap of the bottom rule inside the scroll box;
+      // the negative margins cancel it in the layout (host gap 4px).
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding: 0 8px 1px;
+      margin: 0 -4px -1px;
       // No browser tabs: drop it, or the host gap is counted on both sides of it.
       &:empty {
         display: none;
@@ -227,4 +235,13 @@ import { BrowserTabs } from './browser-tabs';
 })
 export class TabBar {
   protected readonly tabs = inject(BrowserTabs);
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+
+  constructor() {
+    // A new or selected tab scrolled out of the strip: bring it into view.
+    afterRenderEffect(() => {
+      this.tabs.activeTab();
+      this.strip()?.nativeElement.querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
 }

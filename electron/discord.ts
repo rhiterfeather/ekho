@@ -1,4 +1,4 @@
-import { safeStorage, type BrowserWindow } from 'electron';
+import { app, safeStorage, type BrowserWindow } from 'electron';
 import type { AudioPlayer, VoiceConnection, VoiceConnectionState } from '@discordjs/voice';
 import type { Client, Guild, VoiceChannel } from 'discord.js';
 import {
@@ -389,7 +389,19 @@ export function registerDiscord(w: BrowserWindow): void {
       sync();
     }
   });
-  w.on('closed', () => void teardown());
+  // Quitting: the voice leave and the gateway close are async, and a bot that just vanishes stays in its voice
+  // channel for a while. Hold the quit until they went out (at most 2 s).
+  let stopping: Promise<void> | null = null;
+  let held = false;
+  w.on('closed', () => {
+    stopping = teardown();
+  });
+  app.on('before-quit', (e) => {
+    if (held) return; // the second quit, once the bot is gone
+    held = true;
+    e.preventDefault();
+    void Promise.race([stopping ?? teardown(), new Promise((r) => setTimeout(r, 2000))]).then(() => app.quit());
+  });
 
   if (fake) setStatus('connected');
   else if (typeof getStoredValue(TOKEN_KEY) === 'string') void connect();

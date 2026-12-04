@@ -1,6 +1,6 @@
 import { effect, inject, signal, untracked } from '@angular/core';
 import { DataStore } from '../core/data-store';
-import { mediaUrl } from '../core/media';
+import { mediaUrl, repoint } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
 import { Volumes } from './volumes';
@@ -25,6 +25,8 @@ export abstract class DeckPlayer {
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
+  /** Library path of the loaded file; null when nothing is loaded. */
+  readonly path = signal<string | null>(null);
 
   constructor() {
     const a = this.audio;
@@ -41,6 +43,16 @@ export abstract class DeckPlayer {
       a.volume = this.volumes.music();
       a.muted = this.volumes.musicMuted();
     });
+    // The loaded file was moved or renamed (in Echo, or re-linked after a move outside it): follow it.
+    effect(() => {
+      const next = this.livePath();
+      untracked(() => {
+        if (next && this.path() && next !== this.path()) {
+          this.path.set(next);
+          repoint(a, next);
+        }
+      });
+    });
     // A different library folder: whatever played came from the old one.
     effect(() => {
       this.store.root();
@@ -48,6 +60,8 @@ export abstract class DeckPlayer {
     });
   }
 
+  /** The loaded track's path in the data now (undefined once it is gone from it). */
+  protected abstract livePath(): string | undefined;
   /** Something is loaded (playing or paused). */
   protected abstract loaded(): boolean;
   /** Forgets what is loaded (ids, queue); `stop` does the rest. */
@@ -77,6 +91,7 @@ export abstract class DeckPlayer {
     this.audio.pause();
     this.audio.removeAttribute('src');
     this.audio.load();
+    this.path.set(null);
     this.currentTime.set(0);
     this.duration.set(0);
     this.playing.set(false);
@@ -87,6 +102,7 @@ export abstract class DeckPlayer {
     if (onDeck !== this) onDeck?.stop();
     onDeck = this;
     this.currentTime.set(0);
+    this.path.set(path);
     this.audio.src = mediaUrl(path);
     void this.audio.play().catch(() => {}); // AbortError when a newer track replaced this one; real failures fire 'error'
   }

@@ -78,6 +78,11 @@ import { BrowserTabs } from './browser-tabs';
     :host {
       display: block;
       padding: 8px 8px 0;
+      // Many bookmarks scroll here instead of squeezing the output list out of the sidebar.
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: 40%;
+      overflow-y: auto;
     }
     .head {
       display: flex;

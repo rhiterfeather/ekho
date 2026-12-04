@@ -80,7 +80,16 @@ export class DataStore {
     const data = this._data();
     if (!root || data === this.saved) return;
     this.saved = data;
-    echo.send('store:save', root, data);
+    // A failed write (e.g. OneDrive or antivirus holding library.json) leaves the data unsaved: the next change or
+    // flush (closing the window, switching libraries) writes it again.
+    void echo.invoke('store:save', root, data).then(
+      (ok) => {
+        if (!ok && this.saved === data) this.saved = null;
+      },
+      () => {
+        if (this.saved === data) this.saved = null;
+      },
+    );
   }
 
   createPlaylist(name: string): string {

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { EchoData } from '../shared/data.ts';
-import { handle, listen } from './ipc.ts';
+import { handle } from './ipc.ts';
+import { ensureLibrary } from './library.ts';
 import { notify } from './notify.ts';
 import { getLibraryRoot } from './settings.ts';
 
@@ -55,6 +56,7 @@ function load(): { root: string; data: EchoData | null } {
   if (!root) throw new Error('No library folder is selected.');
   if (!fs.existsSync(root)) throw new Error(`The library folder was not found: ${root}`);
   loadedRoots.add(root);
+  ensureLibrary(root);
   const file = dataFile(root);
   if (!fs.existsSync(file)) return { root, data: null };
   try {
@@ -86,7 +88,7 @@ function load(): { root: string; data: EchoData | null } {
   }
 }
 
-function save(root: unknown, data: unknown): void {
+function save(root: unknown, data: unknown): boolean {
   try {
     if (typeof root !== 'string' || !data || typeof data !== 'object') throw new Error('invalid save request');
     if (!loadedRoots.has(root)) throw new Error(`refusing to write outside a loaded library: ${root}`);
@@ -97,13 +99,15 @@ function save(root: unknown, data: unknown): void {
     fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
     if (fs.existsSync(file)) fs.copyFileSync(file, file + '.bak');
     fs.renameSync(file + '.tmp', file);
+    return true;
   } catch (err) {
-    notify('error', `Could not save your library data: ${(err as Error).message}`);
+    notify('error', `Could not save your library data: ${(err as Error).message}. Echo tries again with your next change.`);
+    return false;
   }
 }
 
 export function registerStore(): void {
   handle('store:load', () => load());
-  listen('store:save', (_e, root: unknown, data: unknown) => save(root, data));
+  handle('store:save', (_e, root: unknown, data: unknown) => save(root, data));
   handle('store:art', (_e, root: unknown, bytes: unknown) => saveArt(root, bytes));
 }

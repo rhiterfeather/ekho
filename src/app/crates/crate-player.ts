@@ -58,6 +58,10 @@ export class CratePlayer extends DeckPlayer {
     if (t && crateId) this.store.patchCrateTrack(crateId, t.id, { loop: !t.loop });
   }
 
+  protected livePath(): string | undefined {
+    return this.track()?.path;
+  }
+
   protected loaded(): boolean {
     return this.trackId() !== null;
   }

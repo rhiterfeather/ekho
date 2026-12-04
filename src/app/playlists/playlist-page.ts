@@ -72,7 +72,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 [class.missing]="library.isMissing(e.path)"
                 tabindex="0"
                 aria-keyshortcuts="Enter"
-                (dblclick)="player.play(p.id, e.id)"
+                (dblclick)="!$any($event.target).closest('button') && player.play(p.id, e.id)"
                 (keydown.enter)="$event.target === $event.currentTarget && player.play(p.id, e.id)"
               >
                 <span class="grip" cdkDragHandle><span aria-hidden="true" class="icon">drag_indicator</span></span>

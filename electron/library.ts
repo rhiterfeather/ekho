@@ -77,17 +77,30 @@ export function startLibrary(newRoot: string | null): void {
   warned = false;
   if (!newRoot) return;
   try {
-    watcher = fs.watch(newRoot, { recursive: true }, (_event, name) => {
+    const w = fs.watch(newRoot, { recursive: true }, (_event, name) => {
       // Echo's own data file (.echo/) and other hidden paths never change the listing.
       if (name && name.split(/[\\/]/).some(hidden)) return;
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(), DEBOUNCE_MS);
     });
-    watcher.on('error', (err) => warn(`Echo lost track of the library folder: ${err.message}`));
+    watcher = w;
+    // Node closes a watcher that errors (e.g. the drive was unplugged): forget it so the next load restarts it.
+    w.on('error', (err) => {
+      if (watcher === w) watcher = null;
+      warn(`Echo lost track of the library folder: ${err.message}. Choose it again in Settings once it is back.`);
+    });
   } catch (err) {
     warn(`Echo cannot watch the library folder: ${(err as Error).message}`);
   }
   void refresh();
+}
+
+/**
+ * Starts the library at `r` unless it already runs there. Every library load goes through here: picking the same
+ * folder again (it was missing at launch, or its watcher died) would otherwise leave no scan and no watcher.
+ */
+export function ensureLibrary(r: string): void {
+  if (r !== root || !watcher) startLibrary(r);
 }
 
 /** Absolute path of a library-relative path, refusing anything outside the library or inside `.echo/`. */

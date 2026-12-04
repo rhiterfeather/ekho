@@ -113,9 +113,15 @@ export function registerTabs(win: BrowserWindow): void {
   const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
   // net.fetch (Chromium's network stack), not Node's fetch: undici's parser can throw an uncaught
   // AssertionError (assert(!this.paused)) when a list download's socket ends mid-stream.
+  // Ghostery reads any answer as a list: a 404 or rate-limit page must fail the build instead of being cached.
+  const fetchOk = (async (url: string, init?: RequestInit) => {
+    const r = await net.fetch(url, init);
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+    return r;
+  }) as typeof fetch;
   const build = (allowStale: boolean) =>
     ElectronBlocker.fromLists(
-      net.fetch as typeof fetch,
+      fetchOk,
       lists,
       {},
       {
@@ -185,7 +191,11 @@ export function registerTabs(win: BrowserWindow): void {
 
   // --- Tabs --------------------------------------------------------------------------------------------
   // A tab can close while a message for it is in flight: one-way messages ignore unknown ids.
-  const find = (id: unknown): Tab | undefined => (typeof id === 'number' ? tabs.get(id) : undefined);
+  // A page that calls window.close() destroys its webContents while the tab stays listed (the user closes it): skip it.
+  const find = (id: unknown): Tab | undefined => {
+    const t = typeof id === 'number' ? tabs.get(id) : undefined;
+    return t && !t.view.webContents.isDestroyed() ? t : undefined;
+  };
   const get = (id: unknown): Tab => {
     const t = find(id);
     if (!t) throw new Error('No such tab');
@@ -210,7 +220,7 @@ export function registerTabs(win: BrowserWindow): void {
     tabs.delete(id);
     if (t.opened) tabEvents.emit('closed', id);
     if (!win.isDestroyed()) win.contentView.removeChildView(t.view);
-    t.view.webContents.close();
+    if (!t.view.webContents.isDestroyed()) t.view.webContents.close();
   }
 
   function createTab(url: string, bounds: Bounds): TabUpdate {
@@ -281,7 +291,8 @@ export function registerTabs(win: BrowserWindow): void {
 
   handle('tabs:create', async (_e, url: unknown, bounds: Bounds) => {
     const href = httpUrl(url);
-    await applyAdblock();
+    // Off: no list download; turning it on later applies it through the settings listener.
+    if (getSettings().adblock) await applyAdblock();
     return createTab(href, toBounds(bounds));
   });
   listen('tabs:close', (_e, id: unknown) => closeTab(id as number));
@@ -315,10 +326,15 @@ export function registerTabs(win: BrowserWindow): void {
   handle('tabs:clear-data', async () => {
     await ses.clearStorageData();
     await ses.clearCache();
-    for (const t of tabs.values()) t.view.webContents.reload();
+    for (const t of tabs.values()) if (!t.view.webContents.isDestroyed()) t.view.webContents.reload();
   });
 
   win.on('closed', () => {
+    for (const id of [...tabs.keys()]) closeTab(id);
+  });
+  // The renderer crashed (main.ts reloads it) and restores its tabs from the settings: these views would be orphans,
+  // invisible but still heard through the mixer.
+  win.webContents.on('render-process-gone', () => {
     for (const id of [...tabs.keys()]) closeTab(id);
   });
 

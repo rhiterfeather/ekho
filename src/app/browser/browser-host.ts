@@ -42,6 +42,7 @@ const QUICK_LINKS = [
             (input)="draft.set(address.value)"
             (focus)="address.select()"
             (keydown.enter)="go(t.id, draft()); address.blur()"
+            (keydown.escape)="draft.set(t.url); address.blur()"
           />
           <button
             type="button"
@@ -167,8 +168,12 @@ export class BrowserHost {
   protected readonly tabs = inject(BrowserTabs);
   protected readonly links = QUICK_LINKS;
   protected readonly tab = this.tabs.current;
-  /** What the URL bar shows: the tab's address until the user types. */
-  protected readonly draft = linkedSignal(() => this.tab()?.url ?? '');
+  /** The tab's id and address only: every load/title/favicon/media update makes a new tab object. */
+  private readonly address = computed(() => ({ id: this.tab()?.id, url: this.tab()?.url ?? '' }), {
+    equal: (a, b) => a.id === b.id && a.url === b.url,
+  });
+  /** What the URL bar shows: the tab's address until the user types (reset when the address or tab changes). */
+  protected readonly draft = linkedSignal(() => this.address().url);
   private readonly area = viewChild<ElementRef<HTMLElement>>('area');
   /** Id of the tab whose native view should be showing; null = none (home, start page, view not created yet). */
   private readonly viewId = computed(() => {
