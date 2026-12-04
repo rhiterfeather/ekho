@@ -9,7 +9,7 @@ import { CratePlayer } from './crate-player';
 
 /** A crate's pinned tracks, in pin order: a strip of chips that play (or stop) their track. Hidden while nothing is pinned. */
 @Component({
-  selector: 'echo-crate-pins',
+  selector: 'ekho-crate-pins',
   imports: [EqBars, KeyClick],
   host: { role: 'group', 'aria-label': 'Pinned tracks', '[hidden]': '!chips().length' },
   template: `
@@ -18,14 +18,14 @@ import { CratePlayer } from './crate-player';
       <div
         class="pin"
         role="button"
-        echoKeyClick
+        ekhoKeyClick
         [class.playing]="player.isCurrent(p.id)"
         [class.missing]="p.missing"
         [title]="p.path"
         (click)="player.toggleTrack(crate().id, p.id)"
       >
         @if (player.isCurrent(p.id)) {
-          <echo-eq-bars [playing]="player.playing()" />
+          <ekho-eq-bars [playing]="player.playing()" />
         }
         <span class="name">{{ p.name }}</span>
         <button class="x" type="button" title="Unpin" (click)="$event.stopPropagation(); store.toggleCratePin(crate().id, p.id)">
@@ -80,7 +80,7 @@ import { CratePlayer } from './crate-player';
         opacity: 0.5;
         cursor: not-allowed;
       }
-      echo-eq-bars {
+      ekho-eq-bars {
         font-size: 13px;
       }
       .name {

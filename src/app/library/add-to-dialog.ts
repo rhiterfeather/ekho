@@ -1,6 +1,6 @@
 import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, computed, inject } from '@angular/core';
-import type { EchoData } from '../../../shared/data';
+import type { EkhoData } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { PluralPipe } from '../core/plural';
@@ -15,7 +15,7 @@ interface KindSpec {
   /** List page route. */
   route: string;
   /** The containers of this kind, with the paths each holds. */
-  list: (d: EchoData) => { id: string; name: string; paths: string[] }[];
+  list: (d: EkhoData) => { id: string; name: string; paths: string[] }[];
   /** A new empty container; returns its id. */
   create: (s: DataStore, name: string) => string;
   /** Returns how many were added: soundboards and crates skip paths they already hold. */
@@ -57,9 +57,9 @@ export interface AddToDialogData {
 
 /** Pick an existing playlist/soundboard/crate or create one. Closes with its id (undefined when cancelled). */
 @Component({
-  selector: 'echo-add-to-dialog',
+  selector: 'ekho-add-to-dialog',
   imports: [PluralPipe],
-  host: { class: 'echo-dialog-body' },
+  host: { class: 'ekho-dialog-body' },
   template: `
     <h2>Add {{ opts.count | plural: 'track' }} to a {{ opts.kind }}</h2>
     <div class="list">

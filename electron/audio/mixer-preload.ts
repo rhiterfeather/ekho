@@ -50,10 +50,10 @@ async function start(): Promise<void> {
   toLocal.connect(out);
   local.srcObject = out.stream;
   local.muted = true; // until main says 'local' is selected
-  if (process.argv.includes('--echo-silent')) local.volume = 0; // test runs: never audible
+  if (process.argv.includes('--ekho-silent')) local.volume = 0; // test runs: never audible
   document.body.append(local);
   await ctx.audioWorklet.addModule('mixer.worklet.js');
-  pcm = new AudioWorkletNode(ctx, 'echo-pcm-frames', {
+  pcm = new AudioWorkletNode(ctx, 'ekho-pcm-frames', {
     numberOfInputs: 1,
     numberOfOutputs: 0,
     channelCount: 2,
@@ -243,10 +243,10 @@ ipcRenderer.on('mixer:input-volume', (_e, key: string, volume: number) => {
 });
 
 // Test runs (silent): the self-test reads the local mix's loudest sample over 1 s (the speakers are at volume 0).
-if (process.argv.includes('--echo-silent')) {
+if (process.argv.includes('--ekho-silent')) {
   const meter = ctx.createAnalyser();
   toLocal.connect(meter);
-  contextBridge.exposeInMainWorld('__echoTest', {
+  contextBridge.exposeInMainWorld('__ekhoTest', {
     localPeak: async () => {
       const buf = new Float32Array(meter.fftSize);
       let max = 0;
@@ -261,5 +261,5 @@ if (process.argv.includes('--echo-silent')) {
 
 // Preloads run before <body> exists.
 window.addEventListener('DOMContentLoaded', () => {
-  start().catch((err) => fail(`The audio mixer failed to start, so Echo plays nothing: ${(err as Error).message || err}`));
+  start().catch((err) => fail(`The audio mixer failed to start, so Ekho plays nothing: ${(err as Error).message || err}`));
 });

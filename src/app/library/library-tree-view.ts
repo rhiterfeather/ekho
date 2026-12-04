@@ -10,7 +10,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
  * Add mode (`checked` set): rows show checkboxes, a click or Space picks a track or a whole folder, nothing drags.
  */
 @Component({
-  selector: 'echo-library-tree',
+  selector: 'ekho-library-tree',
   host: {
     role: 'tree',
     'aria-label': 'Library',

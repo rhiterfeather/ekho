@@ -29,7 +29,7 @@ const LOGIN_TIMEOUT_MS = 15_000;
 const JOIN_TIMEOUT_MS = 20_000;
 const RECOVER_MS = 5_000;
 /** Test hook: a fake connected bot with three servers (sidebar screenshots, output clicks). */
-const fake = process.env['ECHO_FAKE_DISCORD'] === '1';
+const fake = process.env['EKHO_FAKE_DISCORD'] === '1';
 
 interface Voice {
   channelId: string;
@@ -126,7 +126,7 @@ function loginError(err: unknown, token = ''): string {
   if (code === 'TokenInvalid' || code === 4004)
     return 'Discord rejected the bot token. Copy it again from the Developer Portal (Bot, Reset Token).';
   if (code === 4013 || code === 4014)
-    return "Discord refused the bot's intents. Echo only needs the standard Guilds and Voice States intents.";
+    return "Discord refused the bot's intents. Ekho only needs the standard Guilds and Voice States intents.";
   if (e.message === 'timeout') return "Discord didn't answer within 15 seconds. Check your internet connection and try again.";
   if (typeof code === 'string' && /^(ENOTFOUND|EAI_AGAIN|ECONN|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|UND_ERR)/.test(code)) {
     return "Can't reach Discord. Check your internet connection.";
@@ -407,7 +407,7 @@ export function registerDiscord(w: BrowserWindow): void {
   else if (typeof getStoredValue(TOKEN_KEY) === 'string') void connect();
 }
 
-// --- Test hook (ECHO_FAKE_DISCORD=1) ----------------------------------------------------------------------
+// --- Test hook (EKHO_FAKE_DISCORD=1) ----------------------------------------------------------------------
 
 const FAKE_ICON =
   'data:image/svg+xml,' +
@@ -445,7 +445,7 @@ function fakeState(s: DiscordState): DiscordState {
   return {
     ...s,
     hasToken: true,
-    botName: 'Echo Bot',
+    botName: 'Ekho Bot',
     joined: selected.filter((id) => id !== 'c21' && id !== 'c31'),
     joining: selected.filter((id) => id === 'c21'),
     failed: selected.includes('c31') ? { c31: 'The bot needs the Connect and Speak permissions in Voice.' } : {},

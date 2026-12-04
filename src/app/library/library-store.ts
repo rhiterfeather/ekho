@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { LibraryScan, PathMove } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
-import { echo, ipcErrorMessage } from '../core/echo';
+import { ekho, ipcErrorMessage } from '../core/ekho';
 import { NotifyService } from '../core/notify';
 import { reconcile } from './library-reconcile';
 import { buildTree } from './library-tree';
@@ -58,7 +58,7 @@ export class LibraryStore {
       const { moves, inos } = reconcile(tracks, scan.files);
       if (moves.size) {
         this.data.applyPathMoves(moves);
-        this.notify.info(`Re-linked ${moves.size} track${moves.size === 1 ? ' that was' : 's that were'} moved outside Echo`);
+        this.notify.info(`Re-linked ${moves.size} track${moves.size === 1 ? ' that was' : 's that were'} moved outside Ekho`);
       } else if (inos.size) {
         // ponytail: a second pass records ids of re-linked tracks (the data change re-runs this effect).
         this.data.update((d) => {
@@ -79,7 +79,7 @@ export class LibraryStore {
   start(): void {
     if (this.started) return;
     this.started = true;
-    echo.on('library:changed', (scan) => {
+    ekho.on('library:changed', (scan) => {
       this.fetchSeq++;
       this.awaitingScan = false;
       this.scan.set(scan);
@@ -89,7 +89,7 @@ export class LibraryStore {
   private async fetch(): Promise<void> {
     const seq = ++this.fetchSeq;
     try {
-      const scan = await echo.invoke('library:scan');
+      const scan = await ekho.invoke('library:scan');
       if (seq === this.fetchSeq) {
         this.awaitingScan = false;
         this.scan.set(scan);
@@ -145,12 +145,12 @@ export class LibraryStore {
   }
 
   async mkdir(relDir: string): Promise<boolean> {
-    return (await this.run(echo.invoke('library:mkdir', relDir))) !== undefined;
+    return (await this.run(ekho.invoke('library:mkdir', relDir))) !== undefined;
   }
 
   /** Moves into `dest` ('' = root); returns the new paths, or null on failure. */
   async move(paths: string[], dest: string): Promise<string[] | null> {
-    const moves = await this.run(echo.invoke('library:move', paths, dest));
+    const moves = await this.run(ekho.invoke('library:move', paths, dest));
     if (!moves) return null;
     this.applyMoves(moves);
     const nodes = this.tree().nodes;
@@ -165,7 +165,7 @@ export class LibraryStore {
 
   /** Returns the new path, or null on failure. */
   async rename(path: string, newName: string): Promise<string | null> {
-    const res = await this.run(echo.invoke('library:rename', path, newName));
+    const res = await this.run(ekho.invoke('library:rename', path, newName));
     if (!res) return null;
     this.applyMoves(res.moves);
     if (this.tree().nodes.get(path)?.isFolder) this.remapExpanded(path, res.path);
@@ -174,14 +174,14 @@ export class LibraryStore {
 
   /** Moves to the Recycle Bin; playlists/soundboards/crates keep their (now missing) references. */
   async trash(paths: string[]): Promise<boolean> {
-    return (await this.run(echo.invoke('library:trash', paths).then(() => true))) === true;
+    return (await this.run(ekho.invoke('library:trash', paths).then(() => true))) === true;
   }
 
   async open(relPath: string): Promise<void> {
-    await this.run(echo.invoke('library:open', relPath));
+    await this.run(ekho.invoke('library:open', relPath));
   }
 
   async reveal(relPath: string): Promise<void> {
-    await this.run(echo.invoke('library:reveal', relPath));
+    await this.run(ekho.invoke('library:reveal', relPath));
   }
 }

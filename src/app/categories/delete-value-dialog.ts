@@ -12,9 +12,9 @@ export interface DeleteValueOptions {
 
 /** Closes with the value to move the tracks to, '' to just remove it from them, or undefined when cancelled. */
 @Component({
-  selector: 'echo-delete-value-dialog',
+  selector: 'ekho-delete-value-dialog',
   imports: [PluralPipe],
-  host: { class: 'echo-dialog-body' },
+  host: { class: 'ekho-dialog-body' },
   template: `
     <h2>Delete value</h2>
     <p class="message">Delete "{{ opts.value }}"? {{ opts.count | plural: 'track' }} {{ opts.count === 1 ? 'has' : 'have' }} it.</p>

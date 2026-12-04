@@ -10,7 +10,7 @@ import { ART_NAME, artDir } from './store.ts';
 /** Must run before app ready. */
 export function registerMediaScheme(): void {
   protocol.registerSchemesAsPrivileged([
-    { scheme: 'echo-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
+    { scheme: 'ekho-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
   ]);
 }
 
@@ -20,7 +20,7 @@ const status = (code: number, headers: Record<string, string> = {}) =>
   new Response(null, { status: code, headers: { ...CORS, ...headers } });
 
 export function registerMediaProtocol(): void {
-  protocol.handle('echo-media', async (request) => {
+  protocol.handle('ekho-media', async (request) => {
     const root = getLibraryRoot();
     if (!root) return status(404);
     let url: URL;

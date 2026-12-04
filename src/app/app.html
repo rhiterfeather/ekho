@@ -1,12 +1,12 @@
 <div class="shell">
   <aside class="sidebar">
     <div class="side-top drag">
-      <span class="wordmark gradient-text">ECHO</span>
+      <span class="wordmark gradient-text">EKHO</span>
       <button class="icon-btn no-drag" type="button" title="Settings" [class.active]="onSettings()" (click)="toggleSettings()">
         <span aria-hidden="true" class="icon">settings</span>
       </button>
     </div>
-    <echo-bookmarks />
+    <ekho-bookmarks />
     <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
       @for (n of nav(); track n.path) {
         <a
@@ -14,7 +14,7 @@
           [routerLink]="n.path"
           routerLinkActive="active"
           (click)="tabs.showHome()"
-          [echoReorder]="n.path"
+          [ekhoReorder]="n.path"
           (moved)="move($event, n.path)"
         >
           <span aria-hidden="true" class="icon">{{ n.icon }}</span>
@@ -24,23 +24,23 @@
     </nav>
     @if (hasInputs()) {
       <div class="section-label">INPUTS</div>
-      <echo-input-list />
+      <ekho-input-list />
     }
     <div class="section-label">OUTPUT</div>
-    <echo-output-list />
+    <ekho-output-list />
   </aside>
 
   <main class="main">
-    <echo-tab-bar />
+    <ekho-tab-bar />
     <div class="content">
       <div class="routed" [hidden]="tabs.activeTab() !== null">
         <router-outlet />
       </div>
-      <echo-browser-host [hidden]="tabs.activeTab() === null" />
+      <ekho-browser-host [hidden]="tabs.activeTab() === null" />
     </div>
   </main>
 
-  <echo-player-bar class="player" />
+  <ekho-player-bar class="player" />
 
   <!-- Live region: screen readers announce each new toast. -->
   <div class="toasts" aria-live="polite">
@@ -48,7 +48,7 @@
       <div
         class="toast"
         role="button"
-        echoKeyClick
+        ekhoKeyClick
         aria-description="Dismiss"
         [class.error]="t.kind === 'error'"
         (click)="notify.dismiss(t.id)"

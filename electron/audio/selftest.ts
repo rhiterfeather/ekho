@@ -5,7 +5,7 @@ import { tabEvents } from '../tabs.ts';
 import { audioDevices, isCaptured, mixerContents, onPcm } from './mixer.ts';
 import { createOpusFeed } from './opus.ts';
 
-// ECHO_SELFTEST_AUDIO=1 smoke runs: proves the mixer path without making a sound. Quiet tones play in the main
+// EKHO_SELFTEST_AUDIO=1 smoke runs: proves the mixer path without making a sound. Quiet tones play in the main
 // window (a library WAV, like playlists do) and in a test tab, both captured and with their own output muted,
 // while "This Computer" is deselected and the mixer's local output is at volume 0 anyway (test runs).
 
@@ -79,15 +79,15 @@ async function run(win: BrowserWindow): Promise<string> {
     // Muting a webContents only silences its own output; the tab capture still receives the audio.
     main.setAudioMuted(true);
     tab.setAudioMuted(true);
-    await tab.loadURL('data:text/html,<title>Echo audio self-test</title>');
+    await tab.loadURL('data:text/html,<title>Ekho audio self-test</title>');
     tabEvents.emit('opened', tab.id);
     await waitFor(() => isCaptured(tab.id), 'the test tab was never captured');
 
     await main.executeJavaScript(
       `(() => {
-      const a = new Audio('echo-media://library/Music/Tavern%20Theme.wav');
+      const a = new Audio('ekho-media://library/Music/Tavern%20Theme.wav');
       a.loop = true;
-      window.__echoSelfTest = a;
+      window.__ekhoSelfTest = a;
       return a.play();
     })()`,
       true,
@@ -106,7 +106,7 @@ async function run(win: BrowserWindow): Promise<string> {
     const both = await record();
 
     // The tab bar's mute button path: main renderer -> main -> mixer.
-    await main.executeJavaScript(`window.echo.send('mixer:set-muted', ${tab.id}, true)`);
+    await main.executeJavaScript(`window.ekho.send('mixer:set-muted', ${tab.id}, true)`);
     await sleep(300);
     const tabMuted = await record();
 
@@ -156,7 +156,7 @@ async function run(win: BrowserWindow): Promise<string> {
     if (problems.length) throw new Error(`${problems.join('; ')} ${summary}`);
 
     // Input devices (test runs use Chromium's fake input, which beeps) and This Computer's device.
-    await main.executeJavaScript('window.__echoSelfTest?.pause()');
+    await main.executeJavaScript('window.__ekhoSelfTest?.pause()');
     updateSettings({ inputs: [], localDevice: null }); // the test profile may hold inputs from earlier runs
     await sleep(500);
     const silent = peak(await record());
@@ -170,7 +170,7 @@ async function run(win: BrowserWindow): Promise<string> {
     );
     const withInput = peak([...(await record()), ...(await record())]);
     // "Include in This Computer output": the input reaches the local mix only when it is on (and not muted).
-    const localPeak = async () => (await mixer.executeJavaScript('window.__echoTest.localPeak()', true)) as number;
+    const localPeak = async () => (await mixer.executeJavaScript('window.__ekhoTest.localPeak()', true)) as number;
     const localWhenOff = Math.max(await localPeak(), await localPeak());
     updateSettings({ inputs: [{ ...input, local: true }] });
     await sleep(300);
@@ -226,7 +226,7 @@ async function run(win: BrowserWindow): Promise<string> {
     return `${summary} inputs=${inputSummary} dave=v${davey.DAVE_PROTOCOL_VERSION} keyPackage=${keyPackage}B`;
   } finally {
     unsubscribe();
-    await main.executeJavaScript('window.__echoSelfTest?.pause()').catch(() => undefined);
+    await main.executeJavaScript('window.__ekhoSelfTest?.pause()').catch(() => undefined);
     tabEvents.emit('closed', tab.id);
     tab.close();
     main.setAudioMuted(false);
@@ -235,9 +235,9 @@ async function run(win: BrowserWindow): Promise<string> {
   }
 }
 
-/** Runs the audio self-test when ECHO_SELFTEST_AUDIO=1. Returns the failure message, or null (passed / not enabled). */
+/** Runs the audio self-test when EKHO_SELFTEST_AUDIO=1. Returns the failure message, or null (passed / not enabled). */
 export async function selfTestAudio(win: BrowserWindow): Promise<string | null> {
-  if (process.env['ECHO_SELFTEST_AUDIO'] !== '1') return null;
+  if (process.env['EKHO_SELFTEST_AUDIO'] !== '1') return null;
   try {
     console.log(`AUDIO SELFTEST PASS ${await run(win)}`);
     return null;

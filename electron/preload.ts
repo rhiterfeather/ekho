@@ -4,11 +4,11 @@ const PREFIXES = ['app:', 'settings:', 'store:', 'library:', 'tabs:', 'mixer:', 
 
 function check(channel: string): void {
   if (typeof channel !== 'string' || !PREFIXES.some((p) => channel.startsWith(p))) {
-    throw new Error(`Echo: IPC channel not allowed: ${channel}`);
+    throw new Error(`Ekho: IPC channel not allowed: ${channel}`);
   }
 }
 
-contextBridge.exposeInMainWorld('echo', {
+contextBridge.exposeInMainWorld('ekho', {
   invoke: (channel: string, ...args: unknown[]) => (check(channel), ipcRenderer.invoke(channel, ...args)),
   send: (channel: string, ...args: unknown[]) => (check(channel), ipcRenderer.send(channel, ...args)),
   on: (channel: string, listener: (...args: unknown[]) => void) => {

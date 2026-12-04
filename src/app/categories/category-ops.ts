@@ -1,10 +1,10 @@
-// Pure edits of EchoData for category/option changes that must reach every track.
-import type { CategoryValue, EchoData, TrackMeta } from '../../../shared/data';
+// Pure edits of EkhoData for category/option changes that must reach every track.
+import type { CategoryValue, EkhoData, TrackMeta } from '../../../shared/data';
 
 const list = (v: CategoryValue): string[] => (Array.isArray(v) ? v : [v]);
 
 /** Rewrites one category's value on every track; `fn` maps a value list to the new list (empty = drop the value). */
-function mapValues(d: EchoData, catId: string, fn: (vals: string[]) => string[]): EchoData {
+function mapValues(d: EkhoData, catId: string, fn: (vals: string[]) => string[]): EkhoData {
   const tracks: Record<string, TrackMeta> = {};
   for (const [path, meta] of Object.entries(d.tracks)) {
     const cur = meta.values[catId];
@@ -29,7 +29,7 @@ export function optionUsage(tracks: Record<string, TrackMeta>): Map<string, numb
 }
 export const usageKey = (catId: string, value: string) => `${catId}\n${value}`;
 
-export function addOption(d: EchoData, catId: string, value: string): EchoData {
+export function addOption(d: EkhoData, catId: string, value: string): EkhoData {
   const v = value.trim();
   return !v || d.categories.find((c) => c.id === catId)?.options.includes(v) !== false
     ? d
@@ -37,7 +37,7 @@ export function addOption(d: EchoData, catId: string, value: string): EchoData {
 }
 
 /** Renames the option and the value on every track; renaming onto an existing option merges the two. */
-export function renameOption(d: EchoData, catId: string, from: string, to: string): EchoData {
+export function renameOption(d: EkhoData, catId: string, from: string, to: string): EkhoData {
   const v = to.trim();
   if (!v || v === from) return d;
   const dedupe = (a: string[]) => [...new Set(a)];
@@ -48,7 +48,7 @@ export function renameOption(d: EchoData, catId: string, from: string, to: strin
   };
 }
 
-export function deleteOption(d: EchoData, catId: string, value: string): EchoData {
+export function deleteOption(d: EkhoData, catId: string, value: string): EkhoData {
   const next = mapValues(d, catId, (vals) => vals.filter((x) => x !== value));
   return {
     ...next,
@@ -57,7 +57,7 @@ export function deleteOption(d: EchoData, catId: string, value: string): EchoDat
 }
 
 /** Removes the category, its values from every track, and its column from every crate. */
-export function deleteCategory(d: EchoData, catId: string): EchoData {
+export function deleteCategory(d: EkhoData, catId: string): EkhoData {
   const next = mapValues(d, catId, () => []);
   return {
     ...next,

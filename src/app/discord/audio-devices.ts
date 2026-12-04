@@ -2,7 +2,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Directive, ElementRef, Injectable, computed, inject, input } from '@angular/core';
 import { looksVirtual, type AudioDevice } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
-import { echo, mainState } from '../core/echo';
+import { ekho, mainState } from '../core/ekho';
 import { SettingsStore } from '../core/settings-store';
 
 /** The connected audio devices (as the mixer reports them) and the input devices mixed in (saved in the settings). */
@@ -50,7 +50,7 @@ export class AudioDevicesService {
  * is dragged only the mixer follows; releasing it saves the volume.
  */
 @Directive({
-  selector: 'input[echoInputVolume]',
+  selector: 'input[ekhoInputVolume]',
   host: {
     type: 'range',
     min: '0',
@@ -64,12 +64,12 @@ export class AudioDevicesService {
   },
 })
 export class InputVolume {
-  readonly input = input.required<AudioInput>({ alias: 'echoInputVolume' });
+  readonly input = input.required<AudioInput>({ alias: 'ekhoInputVolume' });
   protected readonly audio = inject(AudioDevicesService);
   protected readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 
   protected slide(): void {
     this.el.style.setProperty('--p', +this.el.value * 100 + '%');
-    echo.send('mixer:input-volume', this.input().deviceId, +this.el.value);
+    ekho.send('mixer:input-volume', this.input().deviceId, +this.el.value);
   }
 }

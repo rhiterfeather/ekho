@@ -6,22 +6,22 @@ import {
   type Collection,
   type Crate,
   type CrateTrack,
-  type EchoData,
+  type EkhoData,
   type Playlist,
   type Soundboard,
   type TrackMeta,
 } from '../../../shared/data';
-import { echo, ipcErrorMessage } from './echo';
+import { ekho, ipcErrorMessage } from './ekho';
 
 const SAVE_DELAY_MS = 400;
 
-/** The EchoData lists of playlists, soundboards and crates (also their route paths: /playlists/:id). */
+/** The EkhoData lists of playlists, soundboards and crates (also their route paths: /playlists/:id). */
 export type CollectionList = 'playlists' | 'soundboards' | 'crates';
 
 /** Single source of truth for the library data (playlists, soundboards, crates, categories, track metadata). */
 @Injectable({ providedIn: 'root' })
 export class DataStore {
-  private readonly _data = signal<EchoData>(emptyData());
+  private readonly _data = signal<EkhoData>(emptyData());
   private readonly _loaded = signal(false);
   private readonly _root = signal<string | null>(null);
 
@@ -33,7 +33,7 @@ export class DataStore {
   readonly loadError = signal<string | null>(null);
 
   /** The data object last loaded or sent to main; anything else is unsaved. */
-  private saved: EchoData | null = null;
+  private saved: EkhoData | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -44,7 +44,7 @@ export class DataStore {
   async load(): Promise<void> {
     this.flush();
     try {
-      const res = await echo.invoke('store:load');
+      const res = await ekho.invoke('store:load');
       const data = res.data ?? emptyData();
       this.saved = data;
       this._root.set(res.root);
@@ -62,7 +62,7 @@ export class DataStore {
   }
 
   /** Immutable update; saved to disk ~400 ms later. */
-  update(fn: (d: EchoData) => EchoData): void {
+  update(fn: (d: EkhoData) => EkhoData): void {
     if (!this._loaded()) return;
     const prev = this._data();
     const next = fn(prev);
@@ -82,7 +82,7 @@ export class DataStore {
     this.saved = data;
     // A failed write (e.g. OneDrive or antivirus holding library.json) leaves the data unsaved: the next change or
     // flush (closing the window, switching libraries) writes it again.
-    void echo.invoke('store:save', root, data).then(
+    void ekho.invoke('store:save', root, data).then(
       (ok) => {
         if (!ok && this.saved === data) this.saved = null;
       },

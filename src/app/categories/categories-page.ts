@@ -20,7 +20,7 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
 ];
 
 @Component({
-  selector: 'echo-categories-page',
+  selector: 'ekho-categories-page',
   imports: [RouterLink],
   template: `
     <div class="page">
@@ -359,7 +359,7 @@ export class CategoriesPage {
       return;
     }
     const data: DeleteValueOptions = { value: option, count, others: c.options.filter((o) => o !== option) };
-    const ref = this.dialog.open<string | undefined>(DeleteValueDialog, { data, panelClass: 'echo-dialog' });
+    const ref = this.dialog.open<string | undefined>(DeleteValueDialog, { data, panelClass: 'ekho-dialog' });
     const to = await firstValueFrom(ref.closed, { defaultValue: undefined });
     // renaming onto an existing value merges the two (see renameOption)
     if (to !== undefined) this.store.update((d) => (to ? renameOption(d, c.id, option, to) : deleteOption(d, c.id, option)));

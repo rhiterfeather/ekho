@@ -15,7 +15,7 @@ import { OutputList } from './discord/output-list';
 import { PlayerBar } from './player/player-bar';
 
 @Component({
-  selector: 'echo-root',
+  selector: 'ekho-root',
   imports: [
     RouterOutlet,
     RouterLink,

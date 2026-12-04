@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 /** Three bouncing bars; frozen while not `playing`. Sized by font-size, colored by `color`. */
 @Component({
-  selector: 'echo-eq-bars',
+  selector: 'ekho-eq-bars',
   template: `<i></i><i></i><i></i>`,
   host: { '[class.paused]': '!playing()', 'aria-hidden': 'true' },
   styles: `

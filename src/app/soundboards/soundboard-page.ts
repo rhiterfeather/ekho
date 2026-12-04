@@ -14,7 +14,7 @@ import { LibraryStore } from '../library/library-store';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
-  selector: 'echo-soundboard-page',
+  selector: 'ekho-soundboard-page',
   imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, KeyClick],
   template: `
     @if (board(); as b) {
@@ -94,7 +94,7 @@ import { SoundboardPlayer } from './soundboard-player';
                 <div
                   class="card sound"
                   role="button"
-                  echoKeyClick
+                  ekhoKeyClick
                   [attr.data-reveal]="r.sound.id"
                   [class.playing]="player.isPlaying(r.sound.id)"
                   [class.missing]="r.missing"

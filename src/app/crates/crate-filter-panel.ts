@@ -12,7 +12,7 @@ const COLLAPSED = new Set<string>();
 
 /** The crate's filter side panel: a collapsible section per category used in the crate. */
 @Component({
-  selector: 'echo-crate-filter-panel',
+  selector: 'ekho-crate-filter-panel',
   host: { class: 'panel', role: 'complementary', 'aria-label': 'Filters' },
   template: `
     <div class="top">

@@ -4,13 +4,13 @@ import { firstValueFrom } from 'rxjs';
 import type { Rect } from './crop';
 import { CropDialog } from './crop-dialog';
 import { DataStore, type CollectionList } from './data-store';
-import { echo, ipcErrorMessage } from './echo';
+import { ekho, ipcErrorMessage } from './ekho';
 import { artUrl } from './media';
 import { NotifyService } from './notify';
 
 /** The art area of a collection tile: the user's image, else a gradient of `color` with `icon`. Content goes on top. */
 @Component({
-  selector: 'echo-tile-art',
+  selector: 'ekho-tile-art',
   template: `
     @if (!art()) {
       <span aria-hidden="true" class="icon">{{ icon() }}</span>
@@ -46,10 +46,10 @@ export class TileArtPicker {
     try {
       // ponytail: decodes at full size (a 48 MP photo is ~190 MB while the editor is open); pre-shrink if that bites.
       bitmap = await createImageBitmap(file);
-      const ref = this.dialog.open<Rect | null>(CropDialog, { data: bitmap, panelClass: 'echo-dialog' });
+      const ref = this.dialog.open<Rect | null>(CropDialog, { data: bitmap, panelClass: 'ekho-dialog' });
       const crop = await firstValueFrom(ref.closed, { defaultValue: null });
       if (!crop) return;
-      const art = await echo.invoke('store:art', root, await thumbnail(bitmap, crop));
+      const art = await ekho.invoke('store:art', root, await thumbnail(bitmap, crop));
       if (this.store.root() === root) this.store.setArt(list, id, art);
     } catch (err) {
       this.notify.error(`Could not use "${file.name}" as an image: ${ipcErrorMessage(err)}`);

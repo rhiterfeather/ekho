@@ -46,7 +46,7 @@ export function onPcm(sink: (pcm: Buffer) => void): () => void {
 
 /**
  * The PC must not idle-sleep while the mix streams to Discord. Chromium already keeps it awake while a page is
- * audible, but with This Computer off nothing here is. Otherwise Echo lets the PC sleep.
+ * audible, but with This Computer off nothing here is. Otherwise Ekho lets the PC sleep.
  */
 let blocker: number | null = null;
 function keepAwake(): void {
@@ -111,7 +111,7 @@ export function registerAudio(win: BrowserWindow): void {
       backgroundThrottling: false,
       autoplayPolicy: 'no-user-gesture-required',
       // Test runs never play anything on the speakers.
-      additionalArguments: process.env['ECHO_SMOKE'] === '1' ? ['--echo-silent'] : [],
+      additionalArguments: process.env['EKHO_SMOKE'] === '1' ? ['--ekho-silent'] : [],
     },
   });
   mixer = m;
@@ -123,7 +123,7 @@ export function registerAudio(win: BrowserWindow): void {
   });
   mwc.on('preload-error', (_e, _file, err) => notify('error', `The audio mixer failed to start: ${err.message}`));
   mwc.on('did-fail-load', (_e, _code, desc) => notify('error', `The audio mixer failed to load (${desc}).`));
-  // ponytail: fixed cap (3 crashes a minute), then the mixer stays down until Echo restarts.
+  // ponytail: fixed cap (3 crashes a minute), then the mixer stays down until Ekho restarts.
   let crashes: number[] = [];
   mwc.on('render-process-gone', (_e, d) => {
     ready = false;
@@ -131,7 +131,7 @@ export function registerAudio(win: BrowserWindow): void {
     const now = Date.now();
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     if (crashes.length > 3) {
-      notify('error', `The audio mixer keeps stopping (${d.reason}), so Echo's audio output is off. Restart Echo to try again.`);
+      notify('error', `The audio mixer keeps stopping (${d.reason}), so Ekho's audio output is off. Restart Ekho to try again.`);
       return;
     }
     notify('error', `The audio mixer stopped (${d.reason}). Restarting it.`);

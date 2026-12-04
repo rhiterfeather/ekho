@@ -1,8 +1,8 @@
 // Isolated headless-ish test run. Everything lives in .build-check/<name>/, so parallel agents never collide.
 // Usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot file.png] [--hold ms] [--fresh]
 //                               [--script file.js] [--no-library] [--no-build] [--env KEY=VALUE]...
-// --script runs file.js in the renderer after --hold, before the screenshot (see ECHO_SMOKE_SCRIPT in main.ts).
-// Exits with the app's exit code (0 = ECHO_SMOKE_OK).
+// --script runs file.js in the renderer after --hold, before the screenshot (see EKHO_SMOKE_SCRIPT in main.ts).
+// Exits with the app's exit code (0 = EKHO_SMOKE_OK).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -86,9 +86,9 @@ if (!flag('--no-library') && !fs.existsSync(path.join(library, 'notes.txt'))) {
   fs.mkdirSync(path.join(library, 'Empty Folder'), { recursive: true });
 }
 
-const env = { ...process.env, ECHO_SMOKE: '1', ECHO_USER_DATA: userData, ECHO_RENDERER_DIR: path.join(renderer, 'browser') };
+const env = { ...process.env, EKHO_SMOKE: '1', EKHO_USER_DATA: userData, EKHO_RENDERER_DIR: path.join(renderer, 'browser') };
 delete env.ELECTRON_RUN_AS_NODE;
-if (!flag('--no-library')) env.ECHO_LIBRARY = library;
+if (!flag('--no-library')) env.EKHO_LIBRARY = library;
 else fs.rmSync(path.join(userData, 'settings.json'), { force: true }); // a previous run's library must not leak in
 if (opt('--route')) {
   // Git Bash rewrites arguments starting with '/' into Windows paths (C:/Program Files/Git/playlists).
@@ -98,11 +98,11 @@ if (opt('--route')) {
     );
     process.exit(2);
   }
-  env.ECHO_SMOKE_ROUTE = opt('--route');
+  env.EKHO_SMOKE_ROUTE = opt('--route');
 }
-if (opt('--hold')) env.ECHO_SMOKE_HOLD = opt('--hold');
-if (opt('--screenshot')) env.ECHO_SMOKE_SCREENSHOT = path.resolve(root, opt('--screenshot'));
-if (opt('--script')) env.ECHO_SMOKE_SCRIPT = path.resolve(root, opt('--script'));
+if (opt('--hold')) env.EKHO_SMOKE_HOLD = opt('--hold');
+if (opt('--screenshot')) env.EKHO_SMOKE_SCREENSHOT = path.resolve(root, opt('--screenshot'));
+if (opt('--script')) env.EKHO_SMOKE_SCRIPT = path.resolve(root, opt('--script'));
 Object.assign(env, extraEnv);
 
 const electron = createRequire(import.meta.url)('electron');

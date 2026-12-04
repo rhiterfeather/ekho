@@ -1,9 +1,9 @@
 import type { Collection } from '../../../shared/data';
 export { trackName } from '../../../shared/data';
 
-/** echo-media://library/<path> URL for a library-relative path (served by electron/media-protocol.ts, supports Range). */
+/** ekho-media://library/<path> URL for a library-relative path (served by electron/media-protocol.ts, supports Range). */
 export function mediaUrl(path: string): string {
-  return 'echo-media://library/' + path.split('/').map(encodeURIComponent).join('/');
+  return 'ekho-media://library/' + path.split('/').map(encodeURIComponent).join('/');
 }
 
 /**
@@ -18,8 +18,8 @@ export function repoint(a: HTMLAudioElement, path: string): void {
   if (!paused) void a.play().catch(() => {});
 }
 
-/** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.echo/art). */
-export const artUrl = (art: string): string => 'echo-media://art/' + art;
+/** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.ekho/art). */
+export const artUrl = (art: string): string => 'ekho-media://art/' + art;
 
 /** Gruvbox palette for category chips (any CSS color is allowed, these are the defaults to offer). */
 export const CHIP_COLORS: readonly string[] = [

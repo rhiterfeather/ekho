@@ -36,12 +36,12 @@ export class CollectionActions {
  * button). The page also sets `current`/`live` and drag-to-reorder on the host.
  */
 @Component({
-  selector: 'echo-collection-tile',
+  selector: 'ekho-collection-tile',
   imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, TileArt],
   hostDirectives: [KeyClick],
   host: { class: 'card tile', role: 'link', '(click)': 'open()' },
   template: `
-    <echo-tile-art [icon]="icon()" [art]="item().art" [color]="color()"><ng-content select="[tileArt]" /></echo-tile-art>
+    <ekho-tile-art [icon]="icon()" [art]="item().art" [color]="color()"><ng-content select="[tileArt]" /></ekho-tile-art>
     <div class="meta">
       <div class="text">
         <div class="name" [title]="item().name">{{ item().name }}</div>

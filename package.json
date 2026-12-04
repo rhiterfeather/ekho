@@ -1,5 +1,5 @@
 {
-  "name": "echo",
+  "name": "ekho",
   "version": "0.1.0",
   "license": "GPL-3.0-or-later",
   "scripts": {
@@ -42,21 +42,21 @@
     "tslib": "^2.3.0",
     "typescript": "~6.0.2"
   },
-  "productName": "Echo",
+  "productName": "Ekho",
   "main": "dist-electron/main.js",
   "build": {
-    "appId": "io.github.rhiterfeather.echo",
+    "appId": "io.github.rhiterfeather.ekho",
     "directories": {
       "output": "release"
     },
     "files": [
-      "dist/echo/**",
+      "dist/ekho/**",
       "dist-electron/**",
       "!**/*.map"
     ],
     "win": {
       "target": "nsis",
-      "icon": "public/echo-icon.png"
+      "icon": "public/ekho-icon.png"
     }
   }
 }

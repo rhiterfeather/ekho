@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { echo, ipcErrorMessage } from '../core/echo';
+import { ekho, ipcErrorMessage } from '../core/ekho';
 import { SettingsStore } from '../core/settings-store';
 import { DiscordService } from './discord';
 
 /** Settings page: the bot token and connection, how to set up a bot, its avatar, and the multiple outputs mode. */
 @Component({
-  selector: 'echo-discord-settings',
+  selector: 'ekho-discord-settings',
   template: `
     <section class="card">
       <div class="head">
@@ -21,7 +21,7 @@ import { DiscordService } from './discord';
         </span>
       </div>
       <p class="lead">
-        Stream everything Echo plays (playlists, soundboards, crates and browser tabs) into a voice channel through your own bot.
+        Stream everything Ekho plays (playlists, soundboards, crates and browser tabs) into a voice channel through your own bot.
       </p>
       @if (state().status === 'error' && state().error) {
         <p class="error"><span aria-hidden="true" class="icon">error</span>{{ state().error }}</p>
@@ -73,17 +73,17 @@ import { DiscordService } from './discord';
             and pick a server you manage to invite the bot.
           </li>
           <li>
-            Open the <b>Bot</b> page, click <b>Reset Token</b> and copy the token. Paste it above and click <b>Save</b>; Echo then connects
+            Open the <b>Bot</b> page, click <b>Reset Token</b> and copy the token. Paste it above and click <b>Save</b>; Ekho then connects
             on its own. Keep the token private: anyone with it can control your bot. No privileged intents are needed.
           </li>
-          <li>Choose a voice channel under <b>OUTPUT</b> in the sidebar. Echo joins it and streams your audio.</li>
+          <li>Choose a voice channel under <b>OUTPUT</b> in the sidebar. Ekho joins it and streams your audio.</li>
         </ol>
       </details>
 
       <div class="bot-icon">
-        <img src="echo-icon.png" alt="Echo icon" width="48" height="48" />
+        <img src="ekho-icon.png" alt="Ekho icon" width="48" height="48" />
         <p>
-          Your bot needs an avatar. Use the Echo icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
+          Your bot needs an avatar. Use the Ekho icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
           <b>General Information</b> page.
         </p>
         <button class="btn" type="button" (click)="downloadIcon()">
@@ -270,7 +270,7 @@ export class DiscordSettings {
   protected async downloadIcon(): Promise<void> {
     this.iconError.set(null);
     try {
-      await echo.invoke('app:download-bot-icon');
+      await ekho.invoke('app:download-bot-icon');
     } catch (err) {
       this.iconError.set(ipcErrorMessage(err));
     }

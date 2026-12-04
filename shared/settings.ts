@@ -7,7 +7,7 @@ export interface Bookmark {
   url: string;
 }
 
-/** An audio input device mixed into everything Echo plays (e.g. a virtual audio cable carrying another app). */
+/** An audio input device mixed into everything Ekho plays (e.g. a virtual audio cable carrying another app). */
 export interface AudioInput {
   /** The mixer's id for the device; the label finds it again if the id changes. */
   deviceId: string;
@@ -40,7 +40,7 @@ export interface AppSettings {
   outputs: string[];
   /** Audio input devices mixed in. */
   inputs: AudioInput[];
-  /** The device This Computer output plays on (e.g. a virtual cable, so other apps can use Echo as a microphone); null = system default. */
+  /** The device This Computer output plays on (e.g. a virtual cable, so other apps can use Ekho as a microphone); null = system default. */
   localDevice: AudioDevice | null;
   /** 0..1, playlists and crates (the music deck). */
   musicVolume: number;

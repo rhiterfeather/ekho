@@ -25,8 +25,8 @@ interface Tab {
   fullscreen: boolean;
 }
 
-const PARTITION = 'persist:echo-browser';
-const smoke = process.env['ECHO_SMOKE'] === '1';
+const PARTITION = 'persist:ekho-browser';
+const smoke = process.env['EKHO_SMOKE'] === '1';
 
 function httpUrl(url: unknown): string {
   if (typeof url === 'string') {

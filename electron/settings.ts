@@ -90,10 +90,10 @@ export function setStoredValue(key: string, value: unknown): void {
   persist();
 }
 
-/** The Echo icon. public/ first: `npm start` never writes dist/, so a copy there may be missing or stale. */
+/** The Ekho icon. public/ first: `npm start` never writes dist/, so a copy there may be missing or stale. */
 export function botIconPath(): string {
-  const source = path.join(app.getAppPath(), 'public', 'echo-icon.png');
-  return fs.existsSync(source) ? source : path.join(app.getAppPath(), 'dist', 'echo', 'browser', 'echo-icon.png');
+  const source = path.join(app.getAppPath(), 'public', 'ekho-icon.png');
+  return fs.existsSync(source) ? source : path.join(app.getAppPath(), 'dist', 'ekho', 'browser', 'ekho-icon.png');
 }
 
 export function registerSettings(): void {
@@ -113,7 +113,7 @@ export function registerSettings(): void {
     }
     stored = {};
   }
-  if (process.env['ECHO_LIBRARY']) updateSettings({ libraryPath: process.env['ECHO_LIBRARY'] });
+  if (process.env['EKHO_LIBRARY']) updateSettings({ libraryPath: process.env['EKHO_LIBRARY'] });
 
   handle('settings:get', () => getSettings());
   handle('settings:set', (_e, patch: Partial<AppSettings>) => {
@@ -128,7 +128,7 @@ export function registerSettings(): void {
     return r.canceled ? null : (r.filePaths[0] ?? null);
   });
   handle('app:download-bot-icon', async () => {
-    const r = await dialog.showSaveDialog({ defaultPath: 'echo-icon.png', filters: [{ name: 'PNG image', extensions: ['png'] }] });
+    const r = await dialog.showSaveDialog({ defaultPath: 'ekho-icon.png', filters: [{ name: 'PNG image', extensions: ['png'] }] });
     if (r.canceled || !r.filePath) return false;
     await fs.promises.copyFile(botIconPath(), r.filePath);
     return true;

@@ -43,7 +43,7 @@ export abstract class DeckPlayer {
       a.volume = this.volumes.music();
       a.muted = this.volumes.musicMuted();
     });
-    // The loaded file was moved or renamed (in Echo, or re-linked after a move outside it): follow it.
+    // The loaded file was moved or renamed (in Ekho, or re-linked after a move outside it): follow it.
     effect(() => {
       const next = this.livePath();
       untracked(() => {

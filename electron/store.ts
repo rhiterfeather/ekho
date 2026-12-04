@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { EchoData } from '../shared/data.ts';
+import type { EkhoData } from '../shared/data.ts';
 import { handle } from './ipc.ts';
 import { ensureLibrary } from './library.ts';
 import { notify } from './notify.ts';
 import { getLibraryRoot } from './settings.ts';
 
-const dataFile = (root: string) => path.join(root, '.echo', 'library.json');
-/** Tile images (Collection.art), served as echo-media://art/<name> by media-protocol.ts. */
-export const artDir = (root: string) => path.join(root, '.echo', 'art');
+const dataFile = (root: string) => path.join(root, '.ekho', 'library.json');
+/** Tile images (Collection.art), served as ekho-media://art/<name> by media-protocol.ts. */
+export const artDir = (root: string) => path.join(root, '.ekho', 'art');
 export const ART_NAME = /^[0-9a-f-]{36}\.webp$/;
 const MAX_ART_BYTES = 8 * 1024 * 1024; // the renderer sends ~640px webp thumbnails, far below this
 
@@ -17,7 +17,7 @@ const MAX_ART_BYTES = 8 * 1024 * 1024; // the renderer sends ~640px webp thumbna
  * loading, so `data` is the latest. Not run when library.json was unreadable: the broken file may still reference
  * images the user gets back by repairing it.
  */
-function sweepArt(root: string, data: EchoData): void {
+function sweepArt(root: string, data: EkhoData): void {
   try {
     const used = new Set([...data.playlists, ...data.soundboards, ...data.crates].map((c) => c.art));
     for (const name of fs.readdirSync(artDir(root))) {
@@ -44,14 +44,14 @@ function saveArt(root: unknown, bytes: unknown): string {
  */
 const loadedRoots = new Set<string>();
 
-function readData(file: string): EchoData {
+function readData(file: string): EkhoData {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); // editors may add a BOM
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
-  // ponytail: Echo writes this file; until the first public release its shape changes freely (no migrations).
-  return raw as EchoData;
+  // ponytail: Ekho writes this file; until the first public release its shape changes freely (no migrations).
+  return raw as EkhoData;
 }
 
-function load(): { root: string; data: EchoData | null } {
+function load(): { root: string; data: EkhoData | null } {
   const root = getLibraryRoot();
   if (!root) throw new Error('No library folder is selected.');
   if (!fs.existsSync(root)) throw new Error(`The library folder was not found: ${root}`);
@@ -93,7 +93,7 @@ function save(root: unknown, data: unknown): boolean {
     if (typeof root !== 'string' || !data || typeof data !== 'object') throw new Error('invalid save request');
     if (!loadedRoots.has(root)) throw new Error(`refusing to write outside a loaded library: ${root}`);
     if (!fs.existsSync(root)) throw new Error(`library folder not found: ${root}`);
-    const dir = path.join(root, '.echo');
+    const dir = path.join(root, '.ekho');
     const file = dataFile(root);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
@@ -101,7 +101,7 @@ function save(root: unknown, data: unknown): boolean {
     fs.renameSync(file + '.tmp', file);
     return true;
   } catch (err) {
-    notify('error', `Could not save your library data: ${(err as Error).message}. Echo tries again with your next change.`);
+    notify('error', `Could not save your library data: ${(err as Error).message}. Ekho tries again with your next change.`);
     return false;
   }
 }

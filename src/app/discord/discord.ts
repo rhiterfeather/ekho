@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { DiscordState } from '../../../shared/discord';
-import { echo, mainState } from '../core/echo';
+import { ekho, mainState } from '../core/ekho';
 
 const INITIAL: DiscordState = {
   status: 'disconnected',
@@ -20,19 +20,19 @@ export class DiscordService {
 
   /** Saves the token (encrypted, in main) and connects; '' removes it. Rejects with a readable message for a malformed token. */
   setToken(token: string): Promise<void> {
-    return echo.invoke('discord:set-token', token);
+    return ekho.invoke('discord:set-token', token);
   }
 
   connect(): void {
-    void echo.invoke('discord:connect').catch(() => undefined);
+    void ekho.invoke('discord:connect').catch(() => undefined);
   }
 
   disconnect(): void {
-    void echo.invoke('discord:disconnect').catch(() => undefined);
+    void ekho.invoke('discord:disconnect').catch(() => undefined);
   }
 
   /** Clicks an output ('local' or a voice channel id); main applies the single/multiple outputs rules. */
   selectOutput(id: string): void {
-    void echo.invoke('discord:select-output', id).catch(() => undefined);
+    void ekho.invoke('discord:select-output', id).catch(() => undefined);
   }
 }

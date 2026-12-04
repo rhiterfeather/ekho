@@ -1,15 +1,15 @@
 // The IPC contract between the main process and the main window's renderer (electron/preload.ts bridges it):
-// every channel with its arguments and result. electron/ipc.ts and src/app/core/echo.ts type their calls with it, so
+// every channel with its arguments and result. electron/ipc.ts and src/app/core/ekho.ts type their calls with it, so
 // a renamed channel or a changed payload fails the typecheck on both sides.
 // Not here: the hidden mixer window's and the browser tabs' own channels (electron/audio, electron/tab-preload.ts).
 // Types only (no electron, node or angular imports).
 import type { AudioDevices } from './audio.ts';
-import type { EchoData, LibraryScan, PathMove } from './data.ts';
+import type { EkhoData, LibraryScan, PathMove } from './data.ts';
 import type { DiscordState } from './discord.ts';
 import type { AppSettings, NotifyPayload } from './settings.ts';
 import type { Bounds, TabMedia, TabOpenRequest, TabUpdate } from './tabs.ts';
 
-/** Renderer -> main, answered: `echo.invoke` / `handle`. A rejected handler rejects the invoke. */
+/** Renderer -> main, answered: `ekho.invoke` / `handle`. A rejected handler rejects the invoke. */
 export interface Invokes {
   'app:pick-folder': () => string | null;
   /** False when the save dialog was cancelled. */
@@ -17,9 +17,9 @@ export interface Invokes {
   'settings:get': () => AppSettings;
   /** Main keeps only known keys with valid values; returns the settings now in effect. */
   'settings:set': (patch: Partial<AppSettings>) => AppSettings;
-  'store:load': () => { root: string; data: EchoData | null };
+  'store:load': () => { root: string; data: EkhoData | null };
   /** False when the write failed (main has shown why): the renderer keeps the data unsaved and tries again. */
-  'store:save': (root: string, data: EchoData) => boolean;
+  'store:save': (root: string, data: EkhoData) => boolean;
   /** Saves a tile image (WebP) into `root`'s art folder; returns its Collection.art name. */
   'store:art': (root: string, bytes: Uint8Array) => string;
   /** Null while no library folder is open. */
@@ -43,7 +43,7 @@ export interface Invokes {
   'discord:select-output': (id: string) => void;
 }
 
-/** Renderer -> main, one-way: `echo.send` / `listen`. */
+/** Renderer -> main, one-way: `ekho.send` / `listen`. */
 export interface Sends {
   'tabs:close': (id: number) => void;
   'tabs:show': (id: number, bounds: Bounds) => void;
@@ -59,7 +59,7 @@ export interface Sends {
   'mixer:input-volume': (deviceId: string, volume: number) => void;
 }
 
-/** Main -> renderer: `emit` / `echo.on`. */
+/** Main -> renderer: `emit` / `ekho.on`. */
 export interface Events {
   'app:notify': NotifyPayload;
   'library:changed': LibraryScan;

@@ -10,7 +10,7 @@ import { EqBars } from '../player/eq-bars';
 import { CratePlayer } from './crate-player';
 
 @Component({
-  selector: 'echo-crates-page',
+  selector: 'ekho-crates-page',
   imports: [RouterLink, CollectionTile, EqBars, PluralPipe, Reorder],
   template: `
     <div class="page">
@@ -28,12 +28,12 @@ import { CratePlayer } from './crate-player';
         <div class="tile-grid">
           @for (c of store.data().crates; track c.id; let i = $index) {
             @let here = player.crateId() === c.id;
-            <echo-collection-tile
+            <ekho-collection-tile
               list="crates"
               icon="inventory_2"
               [item]="c"
               [color]="colors()[i]"
-              [echoReorder]="c.id"
+              [ekhoReorder]="c.id"
               (moved)="store.reorder('crates', $event, c.id)"
               [class.current]="here"
               [class.live]="here && player.playing()"
@@ -41,10 +41,10 @@ import { CratePlayer } from './crate-player';
               {{ c.tracks.length | plural: 'track' }}
               @if (here) {
                 <span class="now" [title]="player.title()"
-                  >· <echo-eq-bars [playing]="player.playing()" /><span class="t">{{ player.title() }}</span></span
+                  >· <ekho-eq-bars [playing]="player.playing()" /><span class="t">{{ player.title() }}</span></span
                 >
               }
-            </echo-collection-tile>
+            </ekho-collection-tile>
           }
         </div>
       } @else {

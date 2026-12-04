@@ -1,4 +1,4 @@
-// Echo theme: gruvbox dark hard, warm accents, thin borders. Glows mark indicators and selected or playing things only.
+// Ekho theme: gruvbox dark hard, warm accents, thin borders. Glows mark indicators and selected or playing things only.
 // Tokens + global primitives. Feature components should use these instead of inventing styles.
 
 // App typeface: Saira, SIL OFL 1.1 (license: public/fonts/Saira-OFL.txt).
@@ -518,7 +518,7 @@ select.input {
       gap: 4px;
       min-width: 0;
       color: var(--yellow);
-      echo-eq-bars {
+      ekho-eq-bars {
         flex: none;
         font-size: 13px; /* whole 3px bars: (13px - 2 gaps of 2px) / 3 */
       }
@@ -665,15 +665,15 @@ select.input {
   }
 }
 
-// Dialogs (@angular/cdk/dialog; panelClass 'echo-dialog')
+// Dialogs (@angular/cdk/dialog; panelClass 'ekho-dialog')
 .cdk-overlay-dark-backdrop {
   background: rgba(29, 32, 33, 0.7);
 }
-.echo-dialog .cdk-dialog-container,
-.cdk-dialog-container.echo-dialog {
+.ekho-dialog .cdk-dialog-container,
+.cdk-dialog-container.ekho-dialog {
   outline: none;
 }
-.echo-dialog-body {
+.ekho-dialog-body {
   display: flex;
   flex-direction: column;
   gap: 14px;

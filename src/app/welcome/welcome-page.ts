@@ -4,13 +4,13 @@ import { DataStore } from '../core/data-store';
 import { SettingsStore } from '../core/settings-store';
 
 @Component({
-  selector: 'echo-welcome-page',
+  selector: 'ekho-welcome-page',
   template: `
     <div class="wrap">
       <div class="card welcome">
-        <div class="wordmark gradient-text">ECHO</div>
+        <div class="wordmark gradient-text">EKHO</div>
         <p>
-          Echo mirrors the audio files and folders inside the folder you choose. Playlists, soundboards, crates and tags are saved next to
+          Ekho mirrors the audio files and folders inside the folder you choose. Playlists, soundboards, crates and tags are saved next to
           them, so your library travels with the folder.
         </p>
         @if (data.loadError(); as error) {

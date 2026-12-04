@@ -5,9 +5,9 @@ import { DialogService } from '../core/dialogs';
 import { SettingsStore } from '../core/settings-store';
 import { AudioDevicesService, InputVolume } from './audio-devices';
 
-/** Settings page: the device This Computer output plays on, and the input devices mixed into everything Echo plays. */
+/** Settings page: the device This Computer output plays on, and the input devices mixed into everything Ekho plays. */
 @Component({
-  selector: 'echo-audio-settings',
+  selector: 'ekho-audio-settings',
   imports: [InputVolume],
   template: `
     <section class="card">
@@ -24,13 +24,13 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
         }
       </select>
       <p class="note">
-        To use Echo as a microphone in other apps (OBS, Zoom, a virtual tabletop's voice chat), pick a virtual audio cable here (VB-Cable or
+        To use Ekho as a microphone in other apps (OBS, Zoom, a virtual tabletop's voice chat), pick a virtual audio cable here (VB-Cable or
         VoiceMeeter on Windows, BlackHole on macOS), then choose that cable as the microphone in the other app.
       </p>
 
       <h3 class="eyebrow inputs-head">Inputs</h3>
       <p class="note first">
-        Mix another app's sound or a microphone into everything Echo plays, Discord included. To bring in an app (Syrinscape, Spotify, a
+        Mix another app's sound or a microphone into everything Ekho plays, Discord included. To bring in an app (Syrinscape, Spotify, a
         game), set its sound output to a virtual audio cable and add the cable here.
       </p>
       @for (i of audio.inputs(); track i.deviceId) {
@@ -66,7 +66,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
             >
               <span aria-hidden="true" class="icon">{{ i.muted ? 'volume_off' : 'volume_up' }}</span>
             </button>
-            <input class="slider vol" [echoInputVolume]="i" />
+            <input class="slider vol" [ekhoInputVolume]="i" />
             <label class="toggle">
               <input type="checkbox" class="switch" [checked]="i.local" #loc (change)="audio.patch(i.deviceId, { local: loc.checked })" />
               Include in This Computer output

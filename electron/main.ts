@@ -12,7 +12,7 @@ import { registerStore } from './store.ts';
 import { registerTabs } from './tabs.ts';
 
 const env = process.env;
-const smoke = env['ECHO_SMOKE'] === '1';
+const smoke = env['EKHO_SMOKE'] === '1';
 
 // Without a handler Electron shows a modal dialog for every uncaught main-process error (e.g. bugs inside
 // dependencies' networking). Log it and toast once instead; test runs fail loudly so it gets noticed.
@@ -20,23 +20,23 @@ let crashToasted = false;
 process.on('uncaughtException', (err) => {
   console.error('[main] uncaught exception:', err);
   if (smoke) {
-    console.log(`ECHO_SMOKE_FAIL uncaught main-process exception: ${err.message}`);
+    console.log(`EKHO_SMOKE_FAIL uncaught main-process exception: ${err.message}`);
     app.exit(1);
   } else if (!crashToasted) {
     crashToasted = true;
-    notify('error', `Something went wrong in the background (${err.message}). Echo keeps running; restart it if something stops working.`);
+    notify('error', `Something went wrong in the background (${err.message}). Ekho keeps running; restart it if something stops working.`);
   }
 });
 
-// Isolated runs (tests, parallel agents) set ECHO_USER_DATA and must not fight over the single-instance lock.
-if (env['ECHO_USER_DATA']) app.setPath('userData', path.resolve(env['ECHO_USER_DATA']));
+// Isolated runs (tests, parallel agents) set EKHO_USER_DATA and must not fight over the single-instance lock.
+if (env['EKHO_USER_DATA']) app.setPath('userData', path.resolve(env['EKHO_USER_DATA']));
 // Test runs never open real microphones or virtual cables: Chromium's fake devices (a beeping input) stand in.
 if (smoke) app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 registerMediaScheme();
 
 let mainWindow: BrowserWindow | null = null;
 
-if (!env['ECHO_USER_DATA'] && !app.requestSingleInstanceLock()) {
+if (!env['EKHO_USER_DATA'] && !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
@@ -88,8 +88,8 @@ function createWindow(): BrowserWindow {
       spellcheck: false,
     },
   });
-  // ECHO_SMOKE_SHOW=1: a visible test window (page visibility/focus timing like a real session; test tabs stay muted).
-  if (!smoke || env['ECHO_SMOKE_SHOW'] === '1') win.once('ready-to-show', () => win.show());
+  // EKHO_SMOKE_SHOW=1: a visible test window (page visibility/focus timing like a real session; test tabs stay muted).
+  if (!smoke || env['EKHO_SMOKE_SHOW'] === '1') win.once('ready-to-show', () => win.show());
 
   const wc = win.webContents;
   wc.on('will-navigate', (e, url) => {
@@ -112,25 +112,25 @@ function createWindow(): BrowserWindow {
     const now = Date.now();
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     if (crashes.length > 3) {
-      dialog.showErrorBox('Echo stopped', `Echo's window keeps crashing (${d.reason}). Restart Echo to try again.`);
+      dialog.showErrorBox('Ekho stopped', `Ekho's window keeps crashing (${d.reason}). Restart Ekho to try again.`);
       app.quit();
       return;
     }
     wc.reload();
   });
 
-  const route = smoke ? env['ECHO_SMOKE_ROUTE']?.replace(/^\/?/, '') : undefined;
+  const route = smoke ? env['EKHO_SMOKE_ROUTE']?.replace(/^\/?/, '') : undefined;
   const hash = route ? `/${route}` : undefined;
-  if (env['ECHO_DEV_URL']) {
-    void win.loadURL(env['ECHO_DEV_URL'] + (hash ? `#${hash}` : ''));
+  if (env['EKHO_DEV_URL']) {
+    void win.loadURL(env['EKHO_DEV_URL'] + (hash ? `#${hash}` : ''));
   } else {
-    const dir = env['ECHO_RENDERER_DIR'] ? path.resolve(env['ECHO_RENDERER_DIR']) : path.join(app.getAppPath(), 'dist', 'echo', 'browser');
+    const dir = env['EKHO_RENDERER_DIR'] ? path.resolve(env['EKHO_RENDERER_DIR']) : path.join(app.getAppPath(), 'dist', 'ekho', 'browser');
     void win.loadFile(path.join(dir, 'index.html'), hash ? { hash } : undefined);
   }
   return win;
 }
 
-/** ECHO_SMOKE: load, wait, optionally screenshot, then exit 0 (ECHO_SMOKE_OK) or 1 (ECHO_SMOKE_FAIL <reason>). */
+/** EKHO_SMOKE: load, wait, optionally screenshot, then exit 0 (EKHO_SMOKE_OK) or 1 (EKHO_SMOKE_FAIL <reason>). */
 function runSmoke(win: BrowserWindow): void {
   const wc = win.webContents;
   const failures: string[] = [];
@@ -144,10 +144,10 @@ function runSmoke(win: BrowserWindow): void {
 
   const finish = () => {
     if (failures.length) {
-      console.log(`ECHO_SMOKE_FAIL ${failures.join(' | ')}`);
+      console.log(`EKHO_SMOKE_FAIL ${failures.join(' | ')}`);
       app.exit(1);
     } else {
-      console.log('ECHO_SMOKE_OK');
+      console.log('EKHO_SMOKE_OK');
       app.exit(0);
     }
   };
@@ -157,25 +157,25 @@ function runSmoke(win: BrowserWindow): void {
       fail('timeout waiting for did-finish-load');
       finish();
     },
-    60_000 + Number(env['ECHO_SMOKE_HOLD'] ?? 3000),
+    60_000 + Number(env['EKHO_SMOKE_HOLD'] ?? 3000),
   ).unref();
 
   wc.once('did-finish-load', async () => {
-    await new Promise((r) => setTimeout(r, Number(env['ECHO_SMOKE_HOLD'] ?? 3000)));
-    const audioFailure = await selfTestAudio(win); // ECHO_SELFTEST_AUDIO=1 only
+    await new Promise((r) => setTimeout(r, Number(env['EKHO_SMOKE_HOLD'] ?? 3000)));
+    const audioFailure = await selfTestAudio(win); // EKHO_SELFTEST_AUDIO=1 only
     if (audioFailure) fail(audioFailure);
-    // ECHO_SMOKE_SCRIPT: a JS file evaluated in the renderer (may return a promise). Its result is logged;
+    // EKHO_SMOKE_SCRIPT: a JS file evaluated in the renderer (may return a promise). Its result is logged;
     // a throw/rejection or any console.error fails the run. Dev builds expose `ng.getComponent(el)`.
-    const script = env['ECHO_SMOKE_SCRIPT'];
+    const script = env['EKHO_SMOKE_SCRIPT'];
     if (script) {
       try {
         const result = await wc.executeJavaScript(fs.readFileSync(path.resolve(script), 'utf8'), true);
-        console.log(`ECHO_SMOKE_SCRIPT_RESULT ${JSON.stringify(result) ?? 'undefined'}`);
+        console.log(`EKHO_SMOKE_SCRIPT_RESULT ${JSON.stringify(result) ?? 'undefined'}`);
       } catch (err) {
         fail(`smoke script failed: ${(err as Error).message}`);
       }
     }
-    const shot = env['ECHO_SMOKE_SCREENSHOT'];
+    const shot = env['EKHO_SMOKE_SCREENSHOT'];
     if (shot) {
       try {
         const img = await wc.capturePage();

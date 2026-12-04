@@ -5,7 +5,7 @@ import { BrowserTabs } from './browser-tabs';
 
 /** Collapsible sidebar section. "+" bookmarks the active browser tab; click opens it in a new tab. */
 @Component({
-  selector: 'echo-bookmarks',
+  selector: 'ekho-bookmarks',
   imports: [KeyClick],
   template: `
     <div class="head">
@@ -56,7 +56,7 @@ import { BrowserTabs } from './browser-tabs';
             />
           </div>
         } @else {
-          <div class="row" role="button" echoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
+          <div class="row" role="button" ekhoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
             <span aria-hidden="true" class="icon">bookmark</span>
             <span class="name">{{ b.name }}</span>
             <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })">

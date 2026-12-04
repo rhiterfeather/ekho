@@ -9,7 +9,7 @@ import { Reorder } from '../core/reorder';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
-  selector: 'echo-soundboards-page',
+  selector: 'ekho-soundboards-page',
   imports: [CollectionTile, PluralPipe, Reorder],
   template: `
     <div class="page">
@@ -33,13 +33,13 @@ import { SoundboardPlayer } from './soundboard-player';
         <div class="tile-grid">
           @for (b of boards(); track b.id; let i = $index) {
             @let n = player.playingOnBoard(b.id);
-            <echo-collection-tile
+            <ekho-collection-tile
               class="board"
               list="soundboards"
               icon="grid_view"
               [item]="b"
               [color]="colors()[i]"
-              [echoReorder]="b.id"
+              [ekhoReorder]="b.id"
               (moved)="store.reorder('soundboards', $event, b.id)"
               [class.live]="n > 0"
             >
@@ -47,7 +47,7 @@ import { SoundboardPlayer } from './soundboard-player';
               @if (n) {
                 <span class="now">· {{ n }} playing</span>
               }
-            </echo-collection-tile>
+            </ekho-collection-tile>
           }
         </div>
       }

@@ -29,7 +29,7 @@ const VIEWS = new Map<string, View>();
 
 /** One crate: pinned tracks, search, filters and its track table (crate-table.ts). */
 @Component({
-  selector: 'echo-crate-page',
+  selector: 'ekho-crate-page',
   imports: [RouterLink, PluralPipe, CrateFilterPanel, CratePins, CrateTable],
   template: `
     @if (crate(); as c) {
@@ -76,7 +76,7 @@ const VIEWS = new Map<string, View>();
             </button>
           </div>
         } @else {
-          <echo-crate-pins [crate]="c" />
+          <ekho-crate-pins [crate]="c" />
 
           <div class="searchbar">
             <span aria-hidden="true" class="icon dim">search</span>
@@ -139,7 +139,7 @@ const VIEWS = new Map<string, View>();
 
           <div class="body">
             @if (view().filterOpen && usedCats().length) {
-              <echo-crate-filter-panel
+              <ekho-crate-filter-panel
                 [facets]="facets()"
                 [filters]="view().filters"
                 (filtersChange)="setView({ filters: $event })"
@@ -153,7 +153,7 @@ const VIEWS = new Map<string, View>();
                 <button class="btn" type="button" (click)="clearAll()">Clear search and filters</button>
               </div>
             } @else {
-              <echo-crate-table
+              <ekho-crate-table
                 [crate]="c"
                 [shown]="shown()"
                 [categories]="categories()"

@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, untracked, viewChild } from '@angular/core';
-import { echo } from '../core/echo';
+import { ekho } from '../core/ekho';
 import { BrowserTabs } from './browser-tabs';
 
 const QUICK_LINKS = [
@@ -12,7 +12,7 @@ const QUICK_LINKS = [
 // Fills the content area while a browser tab is active. The tab's native view sits exactly on the
 // placeholder (native views always render above the page, so nothing here may pop up over it).
 @Component({
-  selector: 'echo-browser-host',
+  selector: 'ekho-browser-host',
   template: `
     @if (tab(); as t) {
       <div class="wrap">
@@ -194,7 +194,7 @@ export class BrowserHost {
       const key = `${id} ${b.x} ${b.y} ${b.width} ${b.height}`;
       if (id === null || key === shown) return;
       shown = key;
-      echo.send('tabs:show', id, b);
+      ekho.send('tabs:show', id, b);
     };
     const observer = new ResizeObserver(sync);
     const destroyRef = inject(DestroyRef);
@@ -210,7 +210,7 @@ export class BrowserHost {
       if (el) observer.observe(el.nativeElement); // fires once on observe: that is the first sync of a new placeholder
       if (this.viewId() === null) {
         shown = '';
-        echo.send('tabs:hide-all');
+        ekho.send('tabs:hide-all');
       }
     });
     // A view appearing for the active tab (created lazily) or the active tab changing: sync again.

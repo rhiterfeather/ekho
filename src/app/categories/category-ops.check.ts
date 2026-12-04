@@ -19,7 +19,7 @@ const base = () =>
       { id: 'c1', name: 'Shows both', tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
       { id: 'c2', name: 'Shows neither', tracks: [], pins: [], columns: [], loopAll: false },
     ],
-  }) as never as import('../../../shared/data').EchoData;
+  }) as never as import('../../../shared/data').EkhoData;
 
 let d = base();
 const usage = optionUsage(d.tracks);

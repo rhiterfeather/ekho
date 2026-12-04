@@ -8,7 +8,7 @@ import { AudioSettings } from '../discord/audio-settings';
 import { DiscordSettings } from '../discord/discord-settings';
 
 @Component({
-  selector: 'echo-settings-page',
+  selector: 'ekho-settings-page',
   imports: [DiscordSettings, AudioSettings, BrowserSettings],
   template: `
     <div class="page">
@@ -29,9 +29,9 @@ import { DiscordSettings } from '../discord/discord-settings';
             <p class="error">{{ error }}</p>
           }
         </section>
-        <echo-discord-settings />
-        <echo-audio-settings />
-        <echo-browser-settings />
+        <ekho-discord-settings />
+        <ekho-audio-settings />
+        <ekho-browser-settings />
       </div>
     </div>
   `,

@@ -37,4 +37,4 @@ function sample(x = 0) {
   return Math.round(Math.max(-1, Math.min(1, x)) * 32767);
 }
 
-registerProcessor('echo-pcm-frames', PcmFrames);
+registerProcessor('ekho-pcm-frames', PcmFrames);

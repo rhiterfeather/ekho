@@ -1,7 +1,7 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { DataStore } from './core/data-store';
-import { ipcErrorMessage } from './core/echo';
+import { ipcErrorMessage } from './core/ekho';
 import { NotifyService } from './core/notify';
 import { LibraryStore } from './library/library-store';
 import { SettingsStore } from './core/settings-store';

@@ -9,8 +9,8 @@ const MARGIN = 32;
 
 /** Frames an image for a collection tile: drag to move, wheel/slider to zoom. Closes with the crop (image px) or null. */
 @Component({
-  selector: 'echo-crop-dialog',
-  host: { class: 'echo-dialog-body crop-dialog' },
+  selector: 'ekho-crop-dialog',
+  host: { class: 'ekho-dialog-body crop-dialog' },
   template: `
     <h2>Position image</h2>
     <div class="stage">

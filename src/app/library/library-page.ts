@@ -19,7 +19,7 @@ import { LibraryTreeView } from './library-tree-view';
  * check what the target should hold, then Save.
  */
 @Component({
-  selector: 'echo-library-page',
+  selector: 'ekho-library-page',
   imports: [RouterLink, CdkContextMenuTrigger, CdkMenu, CdkMenuItem, LibraryTreeView],
   template: `
     <div class="page">
@@ -91,7 +91,7 @@ import { LibraryTreeView } from './library-tree-view';
         @if (!lib.scan()!.files.length) {
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
-            <p>Echo lists the audio files in your library folder.</p>
+            <p>Ekho lists the audio files in your library folder.</p>
             <p>Put some mp3, wav, ogg, flac or m4a files in it (folders are fine), and they show up here.</p>
             <button class="btn" type="button" (click)="lib.open('')">
               <span aria-hidden="true" class="icon">folder_open</span>Open in Explorer
@@ -99,7 +99,7 @@ import { LibraryTreeView } from './library-tree-view';
           </div>
         }
         @if (cwdNode(); as root) {
-          <echo-library-tree
+          <ekho-library-tree
             [root]="root"
             [checked]="addTo() ? checked() : null"
             [(selected)]="selected"
@@ -240,7 +240,7 @@ export class LibraryPage {
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   /**
    * Add mode: the paths the user checked or unchecked, relative to what the target holds. Not a copy of the target:
-   * a track it holds can be re-linked to a new path while picking (moved outside Echo), and must stay checked.
+   * a track it holds can be re-linked to a new path while picking (moved outside Ekho), and must stay checked.
    */
   private readonly toggled = signal<ReadonlySet<string>>(new Set());
   /** Add mode: the tracks the target should hold. */
@@ -415,7 +415,7 @@ export class LibraryPage {
   protected async addDialog(kind: Kind): Promise<void> {
     const paths = this.lib.filesUnder(this.selected());
     if (!paths.length) return void this.notify.info('There are no audio files in the selection');
-    const ref = this.dialog.open<string | undefined>(AddToDialog, { data: { kind, count: paths.length }, panelClass: 'echo-dialog' });
+    const ref = this.dialog.open<string | undefined>(AddToDialog, { data: { kind, count: paths.length }, panelClass: 'ekho-dialog' });
     const id = await firstValueFrom(ref.closed, { defaultValue: undefined });
     const found = id ? ADD_KINDS[kind].list(this.data.data()).find((x) => x.id === id) : undefined;
     if (found) this.addPaths({ kind, id: found.id, name: found.name }, paths);

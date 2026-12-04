@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DialogService } from '../core/dialogs';
-import { echo, ipcErrorMessage } from '../core/echo';
+import { ekho, ipcErrorMessage } from '../core/ekho';
 import { NotifyService } from '../core/notify';
 import { SettingsStore } from '../core/settings-store';
 
 @Component({
-  selector: 'echo-browser-settings',
+  selector: 'ekho-browser-settings',
   template: `
     <section class="card">
       <h2>Browser</h2>
@@ -80,7 +80,7 @@ export class BrowserSettings {
       return;
     this.clearing.set(true);
     try {
-      await echo.invoke('tabs:clear-data');
+      await ekho.invoke('tabs:clear-data');
       this.notify.info('Browsing data cleared');
     } catch (err) {
       this.notify.error(`Could not clear browsing data: ${ipcErrorMessage(err)}`);

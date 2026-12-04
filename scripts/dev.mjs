@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const electronPath = createRequire(import.meta.url)('electron');
-const PORT = '4280'; // not Angular's default 4200, so Echo's dev server can run beside other Angular projects
+const PORT = '4280'; // not Angular's default 4200, so Ekho's dev server can run beside other Angular projects
 const URL_ = `http://localhost:${PORT}`;
 const children = new Set();
 
@@ -49,7 +49,7 @@ let restarting = false;
 let restartTimer = null;
 
 function startElectron() {
-  const env = { ...process.env, ECHO_DEV_URL: URL_ };
+  const env = { ...process.env, EKHO_DEV_URL: URL_ };
   delete env.ELECTRON_RUN_AS_NODE; // set by some terminals (VS Code); would make Electron run as plain Node
   electron = run(electronPath, ['.'], { env });
   const mine = electron;

@@ -10,7 +10,7 @@ import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 
 @Component({
-  selector: 'echo-playlist-page',
+  selector: 'ekho-playlist-page',
   imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars, PluralPipe],
   template: `
     <div class="page">
@@ -78,7 +78,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 <span class="grip" cdkDragHandle><span aria-hidden="true" class="icon">drag_indicator</span></span>
                 <span class="pos mono">
                   @if (current() && player.entryId() === e.id) {
-                    <echo-eq-bars class="eq" [playing]="player.playing()" />
+                    <ekho-eq-bars class="eq" [playing]="player.playing()" />
                   } @else {
                     {{ i + 1 }}
                   }

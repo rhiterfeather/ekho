@@ -14,11 +14,11 @@ function formatTime(s: number): string {
 }
 
 @Component({
-  selector: 'echo-player-bar',
+  selector: 'ekho-player-bar',
   imports: [SoundboardNowPlaying, RouterLink],
   template: `
     <div class="boards">
-      <echo-soundboard-now-playing />
+      <ekho-soundboard-now-playing />
       <div class="vol sounds">
         <button
           class="icon-btn"

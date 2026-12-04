@@ -78,7 +78,7 @@ export function startLibrary(newRoot: string | null): void {
   if (!newRoot) return;
   try {
     const w = fs.watch(newRoot, { recursive: true }, (_event, name) => {
-      // Echo's own data file (.echo/) and other hidden paths never change the listing.
+      // Ekho's own data file (.ekho/) and other hidden paths never change the listing.
       if (name && name.split(/[\\/]/).some(hidden)) return;
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(), DEBOUNCE_MS);
@@ -87,10 +87,10 @@ export function startLibrary(newRoot: string | null): void {
     // Node closes a watcher that errors (e.g. the drive was unplugged): forget it so the next load restarts it.
     w.on('error', (err) => {
       if (watcher === w) watcher = null;
-      warn(`Echo lost track of the library folder: ${err.message}. Choose it again in Settings once it is back.`);
+      warn(`Ekho lost track of the library folder: ${err.message}. Choose it again in Settings once it is back.`);
     });
   } catch (err) {
-    warn(`Echo cannot watch the library folder: ${(err as Error).message}`);
+    warn(`Ekho cannot watch the library folder: ${(err as Error).message}`);
   }
   void refresh();
 }
@@ -103,7 +103,7 @@ export function ensureLibrary(r: string): void {
   if (r !== root || !watcher) startLibrary(r);
 }
 
-/** Absolute path of a library-relative path, refusing anything outside the library or inside `.echo/`. */
+/** Absolute path of a library-relative path, refusing anything outside the library or inside `.ekho/`. */
 function abs(rel: string, allowRoot = false): string {
   if (!root) throw new Error('No library folder is set');
   if (typeof rel !== 'string') throw new Error('Invalid path');
@@ -115,7 +115,7 @@ function abs(rel: string, allowRoot = false): string {
   if (path.isAbsolute(rel) || /[:\\\0]/.test(rel) || parts.some((s) => s === '' || s === '.' || s === '..')) {
     throw new Error(`"${rel}" is not a path inside the library`);
   }
-  if (parts[0].toLowerCase() === '.echo') throw new Error("Echo's data folder cannot be changed from the library");
+  if (parts[0].toLowerCase() === '.ekho') throw new Error("Ekho's data folder cannot be changed from the library");
   return path.join(root, ...parts);
 }
 
@@ -123,7 +123,7 @@ function checkName(name: string): string {
   if (!name || name === '.' || name === '..') throw new Error('Enter a name');
   if (/[<>:"/\\|?*\u0000-\u001f]/.test(name)) throw new Error('A name cannot contain any of < > : " / \\ | ? *');
   if (/[. ]$/.test(name)) throw new Error('A name cannot end with a dot or a space');
-  if (/^[.$]/.test(name)) throw new Error('A name cannot start with "." or "$" (Echo hides those)');
+  if (/^[.$]/.test(name)) throw new Error('A name cannot start with "." or "$" (Ekho hides those)');
   return name;
 }
 

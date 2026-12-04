@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import type { AppSettings } from '../../../shared/settings';
 import { DataStore } from './data-store';
-import { echo, ipcErrorMessage } from './echo';
+import { ekho, ipcErrorMessage } from './ekho';
 import { NotifyService } from './notify';
 
 @Injectable({ providedIn: 'root' })
@@ -12,7 +12,7 @@ export class SettingsStore {
   private seq = 0;
 
   async load(): Promise<void> {
-    this.settings.set(await echo.invoke('settings:get'));
+    this.settings.set(await ekho.invoke('settings:get'));
   }
 
   /**
@@ -25,7 +25,7 @@ export class SettingsStore {
     const mine = ++this.seq;
     this.settings.update((s) => s && { ...s, ...patch });
     try {
-      const saved = await echo.invoke('settings:set', patch);
+      const saved = await ekho.invoke('settings:set', patch);
       if (mine === this.seq) this.settings.set(saved);
       return true;
     } catch (err) {
@@ -37,7 +37,7 @@ export class SettingsStore {
 
   /** Folder picker -> save as library -> load its data. True when a library is now loaded (false: cancelled or failed; see DataStore.loadError). */
   async chooseLibrary(): Promise<boolean> {
-    const folder = await echo.invoke('app:pick-folder');
+    const folder = await ekho.invoke('app:pick-folder');
     if (!folder || !(await this.set({ libraryPath: folder }))) return false;
     try {
       await this.data.load();

@@ -5,14 +5,14 @@ import { SoundboardPlayer } from './soundboard-player';
 
 /** Inside the player bar: a chip per playing soundboard sound, wrapping onto up to 3 rows of 32 px, then scrolling. */
 @Component({
-  selector: 'echo-soundboard-now-playing',
+  selector: 'ekho-soundboard-now-playing',
   imports: [KeyClick],
   template: `
     @for (p of player.playing(); track p.soundId) {
       <div
         class="np"
         role="button"
-        echoKeyClick
+        ekhoKeyClick
         [title]="p.boardName + ' / ' + p.name"
         (click)="reveal.go(['/soundboards', p.boardId], p.soundId)"
       >

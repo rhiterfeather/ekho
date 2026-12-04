@@ -6,7 +6,7 @@ import { BrowserTabs } from './browser-tabs';
 // The 40px row above the content; it is the window's drag region. The 140px right padding keeps tabs
 // clear of the native window buttons (titleBarOverlay).
 @Component({
-  selector: 'echo-tab-bar',
+  selector: 'ekho-tab-bar',
   imports: [KeyClick, Reorder],
   host: { class: 'drag' },
   template: `
@@ -17,15 +17,15 @@ import { BrowserTabs } from './browser-tabs';
       [attr.aria-current]="tabs.activeTab() === null ? 'page' : null"
       (click)="tabs.showHome()"
     >
-      <span aria-hidden="true" class="icon">graphic_eq</span>Echo
+      <span aria-hidden="true" class="icon">graphic_eq</span>Ekho
     </button>
     <div class="strip" #strip (wheel)="strip.scrollLeft = strip.scrollLeft + $event.deltaY">
       @for (t of tabs.tabs(); track t.id) {
         <div
           class="tab no-drag"
           role="button"
-          echoKeyClick
-          [echoReorder]="'' + t.id"
+          ekhoKeyClick
+          [ekhoReorder]="'' + t.id"
           (moved)="tabs.move(+$event, t.id)"
           [class.active]="t.id === tabs.activeTab()"
           [attr.aria-current]="t.id === tabs.activeTab() ? 'page' : null"

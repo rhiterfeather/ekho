@@ -2,7 +2,7 @@
 import { signal, type Signal } from '@angular/core';
 import type { Events, Invokes, Sends } from '../../../shared/ipc';
 
-interface EchoBridge {
+interface EkhoBridge {
   invoke(channel: string, ...args: unknown[]): Promise<unknown>;
   send(channel: string, ...args: unknown[]): void;
   on(channel: string, listener: (...args: unknown[]) => void): () => void;
@@ -10,17 +10,17 @@ interface EchoBridge {
 
 declare global {
   interface Window {
-    echo: EchoBridge;
+    ekho: EkhoBridge;
   }
 }
 
-export const echo = {
+export const ekho = {
   invoke: <C extends keyof Invokes>(channel: C, ...args: Parameters<Invokes[C]>) =>
-    window.echo.invoke(channel, ...args) as Promise<ReturnType<Invokes[C]>>,
-  send: <C extends keyof Sends>(channel: C, ...args: Parameters<Sends[C]>) => window.echo.send(channel, ...args),
+    window.ekho.invoke(channel, ...args) as Promise<ReturnType<Invokes[C]>>,
+  send: <C extends keyof Sends>(channel: C, ...args: Parameters<Sends[C]>) => window.ekho.send(channel, ...args),
   /** Subscribe to a main -> renderer event; returns the unsubscribe function. */
   on: <C extends keyof Events>(channel: C, listener: (payload: Events[C]) => void) =>
-    window.echo.on(channel, listener as (...args: unknown[]) => void),
+    window.ekho.on(channel, listener as (...args: unknown[]) => void),
 };
 
 /** The invoke channels that take no arguments and answer with a `T`. */
@@ -35,11 +35,11 @@ type GetterOf<T> = {
 export function mainState<E extends keyof Events>(event: E, get: GetterOf<Events[E]>, initial: Events[E]): Signal<Events[E]> {
   const state = signal(initial);
   let pushed = false;
-  echo.on(event, (v) => {
+  ekho.on(event, (v) => {
     pushed = true;
     state.set(v);
   });
-  (window.echo.invoke(get) as Promise<Events[E]>).then(
+  (window.ekho.invoke(get) as Promise<Events[E]>).then(
     (v) => {
       if (!pushed) state.set(v);
     },

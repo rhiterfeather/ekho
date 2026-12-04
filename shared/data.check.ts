@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { emptyData, isAudioPath, movePaths, trackName, type EchoData } from './data.ts';
+import { emptyData, isAudioPath, movePaths, trackName, type EkhoData } from './data.ts';
 
 assert.ok(isAudioPath('Ambience/Rain.mp3'));
 assert.ok(isAudioPath('SFX/LOUD.WAV')); // case-insensitive
@@ -12,7 +12,7 @@ assert.equal(trackName('.hidden'), '.hidden');
 
 // movePaths: a.wav -> c.wav, and x.wav -> b.wav (b.wav is already referenced).
 const ct = (id: string, path: string) => ({ id, path, loop: false, favorite: id === 't1' });
-const d: EchoData = {
+const d: EkhoData = {
   ...emptyData(),
   tracks: { 'a.wav': { ino: '1', values: { m: 'moved' } }, 'b.wav': { values: { m: 'old' } }, 'x.wav': { values: { m: 'x' } } },
   playlists: [

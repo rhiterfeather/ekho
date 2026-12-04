@@ -6,7 +6,7 @@ import { Directive, ElementRef, inject } from '@angular/core';
  * Set the element's `role` in the template.
  */
 @Directive({
-  selector: '[echoKeyClick]',
+  selector: '[ekhoKeyClick]',
   host: { tabindex: '0', '(keydown.enter)': 'key($event)', '(keydown.space)': 'key($event)' },
 })
 export class KeyClick {

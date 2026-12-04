@@ -17,8 +17,8 @@ export interface ConfirmOptions {
 }
 
 @Component({
-  selector: 'echo-prompt-dialog',
-  host: { class: 'echo-dialog-body' },
+  selector: 'ekho-prompt-dialog',
+  host: { class: 'ekho-dialog-body' },
   template: `
     <h2>{{ opts.title }}</h2>
     <label>
@@ -65,8 +65,8 @@ export class PromptDialog {
 }
 
 @Component({
-  selector: 'echo-confirm-dialog',
-  host: { class: 'echo-dialog-body' },
+  selector: 'ekho-confirm-dialog',
+  host: { class: 'ekho-dialog-body' },
   template: `
     <h2>{{ opts.title }}</h2>
     <p class="message">{{ opts.message }}</p>
@@ -89,12 +89,12 @@ export class DialogService {
 
   /** Resolves with the trimmed text, or null when cancelled. */
   async prompt(options: PromptOptions): Promise<string | null> {
-    const ref = this.dialog.open<string | null>(PromptDialog, { data: options, panelClass: 'echo-dialog' });
+    const ref = this.dialog.open<string | null>(PromptDialog, { data: options, panelClass: 'ekho-dialog' });
     return (await firstValueFrom(ref.closed, { defaultValue: null })) ?? null;
   }
 
   async confirm(options: ConfirmOptions): Promise<boolean> {
-    const ref = this.dialog.open<boolean>(ConfirmDialog, { data: options, panelClass: 'echo-dialog' });
+    const ref = this.dialog.open<boolean>(ConfirmDialog, { data: options, panelClass: 'ekho-dialog' });
     return (await firstValueFrom(ref.closed, { defaultValue: false })) === true;
   }
 

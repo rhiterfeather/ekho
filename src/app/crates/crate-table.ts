@@ -30,7 +30,7 @@ export interface ShownTrack {
  * columns; the column picker. The page decides which rows are shown and in what order (search, filters, sort).
  */
 @Component({
-  selector: 'echo-crate-table',
+  selector: 'ekho-crate-table',
   imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, KeyClick],
   template: `
     @let c = crate();
@@ -102,7 +102,7 @@ export interface ShownTrack {
       <tbody>
         @for (s of shown(); track s.t.id) {
           <tr
-            echoKeyClick
+            ekhoKeyClick
             [attr.data-reveal]="s.t.id"
             [class.playing]="player.isCurrent(s.t.id)"
             [class.missing]="s.row.missing"
@@ -111,7 +111,7 @@ export interface ShownTrack {
           >
             <td class="state">
               @if (player.isCurrent(s.t.id)) {
-                <echo-eq-bars [playing]="player.playing()" />
+                <ekho-eq-bars [playing]="player.playing()" />
               } @else {
                 <span aria-hidden="true" class="icon filled">{{ s.row.missing ? 'block' : 'play_arrow' }}</span>
               }
@@ -308,7 +308,7 @@ export interface ShownTrack {
       width: 32px;
       padding: 0 4px 0 12px;
       color: var(--text-faint);
-      echo-eq-bars {
+      ekho-eq-bars {
         font-size: 16px; /* whole 4px bars: (16px - 2 gaps of 2px) / 3 */
       }
       .icon {

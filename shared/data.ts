@@ -1,11 +1,11 @@
-// Echo library data model. Persisted by the main process to <library>/.echo/library.json.
+// Ekho library data model. Persisted by the main process to <library>/.ekho/library.json.
 // Shared by electron/ and src/: types and pure helpers only (no electron, node or angular imports).
 //
 // Paths are relative to the library root and always '/'-separated, e.g. "Ambience/Rain.mp3".
 
 export const DATA_VERSION = 1;
 
-export interface EchoData {
+export interface EkhoData {
   version: number;
   categories: Category[];
   /**
@@ -41,7 +41,7 @@ export interface Category {
 }
 
 export interface TrackMeta {
-  /** File id from the latest library scan; lets Echo re-link the track after it is moved or renamed outside Echo. */
+  /** File id from the latest library scan; lets Ekho re-link the track after it is moved or renamed outside Ekho. */
   ino?: string;
   /** categoryId -> value. A missing key means "empty". */
   values: Record<string, CategoryValue>;
@@ -51,7 +51,7 @@ export interface TrackMeta {
 export interface Collection {
   id: string;
   name: string;
-  /** Tile image: a file name in <library>/.echo/art (the part of the picked image the user framed, 640x400). Unset shows a gradient. */
+  /** Tile image: a file name in <library>/.ekho/art (the part of the picked image the user framed, 640x400). Unset shows a gradient. */
   art?: string;
 }
 
@@ -123,13 +123,13 @@ export interface LibraryFile {
   ino: string;
 }
 
-/** A library file that changed path (an Echo move or rename). */
+/** A library file that changed path (an Ekho move or rename). */
 export interface PathMove {
   from: string;
   to: string;
 }
 
-/** What Echo treats as audio (the formats Chromium plays natively): lower-case extension, no dot -> MIME type. */
+/** What Ekho treats as audio (the formats Chromium plays natively): lower-case extension, no dot -> MIME type. */
 export const AUDIO_TYPES: Readonly<Record<string, string>> = {
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
@@ -155,7 +155,7 @@ export function trackName(path: string): string {
   return dot > 0 ? base.slice(0, dot) : base;
 }
 
-export function emptyData(): EchoData {
+export function emptyData(): EkhoData {
   return { version: DATA_VERSION, categories: [], tracks: {}, playlists: [], soundboards: [], crates: [] };
 }
 
@@ -164,7 +164,7 @@ export function emptyData(): EchoData {
  * metadata at the target. Soundboards and crates keep each path once (the first one wins); a crate drops
  * the pins of the tracks that went.
  */
-export function movePaths(d: EchoData, moves: ReadonlyMap<string, string>): EchoData {
+export function movePaths(d: EkhoData, moves: ReadonlyMap<string, string>): EkhoData {
   if (!moves.size) return d;
   const to = (p: string) => moves.get(p) ?? p;
   const tracks: Record<string, TrackMeta> = {};

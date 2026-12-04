@@ -1,7 +1,7 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { Bounds } from '../../../shared/tabs';
-import { echo, ipcErrorMessage } from '../core/echo';
+import { ekho, ipcErrorMessage } from '../core/ekho';
 import { NotifyService } from '../core/notify';
 import { sameList } from '../core/same-list';
 import { SettingsStore } from '../core/settings-store';
@@ -26,7 +26,7 @@ export class BrowserTabs {
   private readonly notify = inject(NotifyService);
 
   readonly tabs = signal<BrowserTab[]>([]);
-  /** Active tab id; null = the Echo home tab. */
+  /** Active tab id; null = the Ekho home tab. */
   readonly activeTab = signal<number | null>(null);
   readonly current = computed(() => this.tabs().find((t) => t.id === this.activeTab()) ?? null);
   private readonly urls = computed(
@@ -43,9 +43,9 @@ export class BrowserTabs {
   private readonly creating = new Set<number>();
 
   constructor() {
-    echo.on('tabs:updated', ({ title, ...u }) => this.patch(u.id, title ? { ...u, title } : u)); // an empty title keeps the old one
-    echo.on('tabs:media', (m) => this.patch(m.id, { playing: m.playing }));
-    echo.on('tabs:open-request', (r) => this.open(r.url));
+    ekho.on('tabs:updated', ({ title, ...u }) => this.patch(u.id, title ? { ...u, title } : u)); // an empty title keeps the old one
+    ekho.on('tabs:media', (m) => this.patch(m.id, { playing: m.playing }));
+    ekho.on('tabs:open-request', (r) => this.open(r.url));
 
     // Restore the saved tabs without views: a view is created when the tab is first selected, so nothing plays by itself.
     const saved = this.settings.settings()?.tabs ?? [];
@@ -79,7 +79,7 @@ export class BrowserTabs {
     const list = this.tabs();
     const i = list.findIndex((t) => t.id === id);
     if (i < 0) return;
-    if (id > 0) echo.send('tabs:close', id);
+    if (id > 0) ekho.send('tabs:close', id);
     const rest = list.filter((t) => t.id !== id);
     this.tabs.set(rest);
     if (this.activeTab() === id) {
@@ -103,7 +103,7 @@ export class BrowserTabs {
     const tab = this.tabs().find((t) => t.id === id);
     if (!tab || id < 0) return;
     this.patch(id, { muted: !tab.muted });
-    echo.send('mixer:set-muted', id, !tab.muted);
+    ekho.send('mixer:set-muted', id, !tab.muted);
   }
 
   /** `input` is a URL, a bare domain or a search term. */
@@ -112,21 +112,21 @@ export class BrowserTabs {
     const url = resolveInput(input);
     const tab = this.tabs().find((t) => t.id === id);
     if (!tab) return;
-    if (id > 0) echo.send('tabs:navigate', id, url);
+    if (id > 0) ekho.send('tabs:navigate', id, url);
     else await this.createView({ ...tab, url });
   }
 
   back(id: number): void {
-    echo.send('tabs:back', id);
+    ekho.send('tabs:back', id);
   }
   forward(id: number): void {
-    echo.send('tabs:forward', id);
+    ekho.send('tabs:forward', id);
   }
   reload(id: number): void {
-    echo.send('tabs:reload', id);
+    ekho.send('tabs:reload', id);
   }
   stop(id: number): void {
-    echo.send('tabs:stop', id);
+    ekho.send('tabs:stop', id);
   }
 
   private blank(url: string): BrowserTab {
@@ -152,9 +152,9 @@ export class BrowserTabs {
     if (this.creating.has(tab.id)) return;
     this.creating.add(tab.id);
     try {
-      const snap = await echo.invoke('tabs:create', tab.url, this.areaBounds);
+      const snap = await ekho.invoke('tabs:create', tab.url, this.areaBounds);
       if (!this.tabs().some((t) => t.id === tab.id)) {
-        echo.send('tabs:close', snap.id); // closed while its view was being created
+        ekho.send('tabs:close', snap.id); // closed while its view was being created
         return;
       }
       if (this.activeTab() === tab.id) this.activeTab.set(snap.id);

@@ -10,7 +10,7 @@ import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 
 @Component({
-  selector: 'echo-playlists-page',
+  selector: 'ekho-playlists-page',
   imports: [CollectionTile, EqBars, PluralPipe, Reorder],
   template: `
     <div class="page">
@@ -26,12 +26,12 @@ import { PlaylistPlayer } from '../player/playlist-player';
           @for (p of store.data().playlists; track p.id; let i = $index) {
             @let here = player.playlistId() === p.id;
             @let live = here && player.playing();
-            <echo-collection-tile
+            <ekho-collection-tile
               list="playlists"
               icon="queue_music"
               [item]="p"
               [color]="colors()[i]"
-              [echoReorder]="p.id"
+              [ekhoReorder]="p.id"
               (moved)="store.reorder('playlists', $event, p.id)"
               [class.current]="here"
               [class.live]="live"
@@ -48,9 +48,9 @@ import { PlaylistPlayer } from '../player/playlist-player';
               </button>
               {{ p.entries.length | plural: 'track' }}
               @if (live) {
-                <span class="now">· <echo-eq-bars />Playing</span>
+                <span class="now">· <ekho-eq-bars />Playing</span>
               }
-            </echo-collection-tile>
+            </ekho-collection-tile>
           }
         </div>
       } @else {

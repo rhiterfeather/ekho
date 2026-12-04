@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import type { NotifyPayload } from '../../../shared/settings';
-import { echo } from './echo';
+import { ekho } from './ekho';
 
 export interface Toast extends NotifyPayload {
   id: number;
@@ -12,7 +12,7 @@ export class NotifyService {
   private nextId = 1;
 
   constructor() {
-    echo.on('app:notify', (p) => this.show(p.kind, p.message));
+    ekho.on('app:notify', (p) => this.show(p.kind, p.message));
   }
 
   info(message: string): void {

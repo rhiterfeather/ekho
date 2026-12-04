@@ -11,7 +11,7 @@ type Led = 'on' | 'joining' | 'error';
 
 /** Sidebar OUTPUT list: This Computer plus the voice channels of the bot's servers. Click = select (main applies the rules). */
 @Component({
-  selector: 'echo-output-list',
+  selector: 'ekho-output-list',
   imports: [RouterLink, Reorder],
   template: `
     <button type="button" class="row" [class.selected]="selected().has(local)" (click)="discord.selectOutput(local)">
@@ -21,7 +21,7 @@ type Led = 'on' | 'joining' | 'error';
     </button>
 
     @for (g of guilds(); track g.id) {
-      <div [echoReorder]="g.id" (moved)="move($event, g.id)">
+      <div [ekhoReorder]="g.id" (moved)="move($event, g.id)">
         <div class="guild" [title]="g.name">
           @if (g.icon && !brokenIcons().has(g.id)) {
             <img class="avatar" [src]="g.icon" alt="" (error)="iconFailed(g.id)" />

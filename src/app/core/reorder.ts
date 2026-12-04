@@ -9,7 +9,7 @@ export function savedOrder<T>(items: readonly T[], order: readonly string[], key
   return [...items].sort((a, b) => rank(a) - rank(b));
 }
 
-/** The item being dragged by an echoReorder element and its list; null for other drags (library files, text). */
+/** The item being dragged by an ekhoReorder element and its list; null for other drags (library files, text). */
 let dragging: { id: string; list: Element | null } | null = null;
 
 /**
@@ -18,7 +18,7 @@ let dragging: { id: string; list: Element | null } | null = null;
  * (`moveItemInArray` semantics). The target gets the `drop-over` class while an item is over it.
  */
 @Directive({
-  selector: '[echoReorder]',
+  selector: '[ekhoReorder]',
   host: {
     draggable: 'true',
     '[class.drop-over]': 'depth() > 0',
@@ -32,7 +32,7 @@ let dragging: { id: string; list: Element | null } | null = null;
   },
 })
 export class Reorder {
-  readonly id = input.required<string>({ alias: 'echoReorder' });
+  readonly id = input.required<string>({ alias: 'ekhoReorder' });
   readonly moved = output<string>();
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);

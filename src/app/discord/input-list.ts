@@ -6,7 +6,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
 
 /** Sidebar INPUTS list: the input devices mixed in, with mute (the icon) and volume; drag to reorder. Set up in Settings > Audio. */
 @Component({
-  selector: 'echo-input-list',
+  selector: 'ekho-input-list',
   imports: [Reorder, InputVolume],
   template: `
     @for (i of audio.inputs(); track i.deviceId) {
@@ -16,7 +16,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
         class="item"
         [class.muted]="i.muted"
         [title]="title(i, state)"
-        [echoReorder]="i.deviceId"
+        [ekhoReorder]="i.deviceId"
         (moved)="audio.move($event, i.deviceId)"
       >
         <span class="led" [class.on]="state === 'ok' && !i.muted" [class.error]="!!state && state !== 'ok'"></span>
@@ -33,7 +33,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
           }}</span>
         </button>
         <span class="name">{{ i.name ?? i.label }}</span>
-        <input class="slider vol" [echoInputVolume]="i" />
+        <input class="slider vol" [ekhoInputVolume]="i" />
       </div>
     }
   `,

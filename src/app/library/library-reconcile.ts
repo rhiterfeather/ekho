@@ -9,7 +9,7 @@ export interface Reconciled {
 
 const usable = (ino: string | undefined): ino is string => !!ino && ino !== '0';
 
-/** Re-links tracks moved/renamed outside Echo by file id, and finds file ids to (re)record. */
+/** Re-links tracks moved/renamed outside Ekho by file id, and finds file ids to (re)record. */
 export function reconcile(tracks: Record<string, TrackMeta>, files: LibraryFile[]): Reconciled {
   const present = new Map(files.map((f) => [f.path, f.ino]));
   const byIno = new Map<string, string[]>();

@@ -8,7 +8,7 @@ import { valuesOf } from './crate-filter';
 
 /** A crate track's details: its category values (global, belong to the file) plus this crate's loop and favorite. */
 @Component({
-  selector: 'echo-crate-track-page',
+  selector: 'ekho-crate-track-page',
   imports: [RouterLink],
   template: `
     @if (track(); as t) {
