@@ -1,19 +1,20 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Crate } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
-import { chipColor } from '../core/media';
+import { tileColors } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { Reorder } from '../core/reorder';
+import { TileArt, TileArtPicker } from '../core/tile-art';
 import { EqBars } from '../player/eq-bars';
 import { CratePlayer } from './crate-player';
 
 @Component({
   selector: 'echo-crates-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick, Reorder],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick, Reorder, TileArt],
   template: `
     <div class="page">
       <div class="page-header">
@@ -37,9 +38,7 @@ import { CratePlayer } from './crate-player';
               [class.live]="player.crateId() === c.id && player.playing()"
               [routerLink]="['/crates', c.id]"
             >
-              <div class="art" [style.--c]="color(i)">
-                <span class="icon">inventory_2</span>
-              </div>
+              <echo-tile-art icon="inventory_2" [art]="c.art" [color]="colors()[i]" />
               <div class="meta">
                 <div class="text">
                   <div class="name" [title]="c.name">{{ c.name }}</div>
@@ -57,6 +56,10 @@ import { CratePlayer } from './crate-player';
               <ng-template #menu>
                 <div class="menu" cdkMenu>
                   <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(c)"><span class="icon">edit</span>Rename</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('crates', c.id)"><span class="icon">image</span>{{ c.art ? 'Change image' : 'Set image' }}</button>
+                  @if (c.art) {
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('crates', c.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                  }
                   <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(c)"><span class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
@@ -79,7 +82,8 @@ export class CratesPage {
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
 
-  protected readonly color = chipColor;
+  protected readonly art = inject(TileArtPicker);
+  protected readonly colors = computed(() => tileColors(this.store.data().crates));
 
   protected async create(): Promise<void> {
     const name = await this.dialogs.promptNew('crate');

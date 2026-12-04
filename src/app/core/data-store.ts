@@ -1,6 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, signal } from '@angular/core';
-import { emptyData, movePaths, type Crate, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
+import { emptyData, movePaths, type Collection, type Crate, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
@@ -171,6 +171,11 @@ export class DataStore {
   /** Re-points references after files moved: old path -> new path (see `movePaths`). */
   applyPathMoves(moves: Map<string, string>): void {
     if (moves.size) this.update((d) => movePaths(d, moves));
+  }
+
+  /** Sets or clears (`undefined`) a collection's tile image. The replaced file is swept from disk on the next load. */
+  setArt(list: 'playlists' | 'soundboards' | 'crates', id: string, art: string | undefined): void {
+    this.update((d) => ({ ...d, [list]: (d[list] as Collection[]).map((c) => (c.id === id ? { ...c, art } : c)) }));
   }
 
   /** Moves a playlist, soundboard or crate to another one's place in its list. */

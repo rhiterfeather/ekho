@@ -38,7 +38,9 @@ Main process (electron/, Node)
   main.ts            window, lifecycle, registers every module below
   settings.ts        machine settings: %APPDATA%/Echo/settings.json (library path, encrypted bot token, outputs, tabs)
   store.ts           <library>/.echo/library.json  (EchoData, see shared/data.ts; atomic write + .bak)
+                     <library>/.echo/art/  tile images (written via IPC, unused ones swept on load)
   media-protocol.ts  echo-media://library/<path>  -> streams library files (Range support), library-root only
+                     echo-media://art/<uuid>.webp -> tile images
   library.ts         scan + recursive watch of the library folder, file ops (mkdir/move/rename/trash/open)
   tabs.ts            browser tabs: one WebContentsView per tab, separate session, ad blocking
   audio/             hidden mixer window + PCM -> Opus encoder
@@ -67,6 +69,7 @@ the mixer. That is what lets one mix go to Discord and/or the local machine.
 | What | Where |
 | --- | --- |
 | Playlists, soundboards, crates (with their favorites and pins), categories, tags | `<library>/.echo/library.json` (travels with the library) |
+| Tile images of playlists, soundboards and crates | `<library>/.echo/art/` (travels with the library) |
 | Library path, bot token (OS-encrypted via `safeStorage`), outputs, audio inputs and This Computer's device, ad-block, open tabs, sidebar order | `%APPDATA%/Echo/settings.json` |
 | A crate's search, filters and sort | memory only, per crate, while the app runs |
 

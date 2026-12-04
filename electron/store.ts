@@ -6,6 +6,36 @@ import { notify } from './notify.ts';
 import { getLibraryRoot } from './settings.ts';
 
 const dataFile = (root: string) => path.join(root, '.echo', 'library.json');
+/** Tile images (Collection.art), served as echo-media://art/<name> by media-protocol.ts. */
+export const artDir = (root: string) => path.join(root, '.echo', 'art');
+export const ART_NAME = /^[0-9a-f-]{36}\.webp$/;
+const MAX_ART_BYTES = 8 * 1024 * 1024; // the renderer sends ~640px webp thumbnails, far below this
+
+/**
+ * Deletes tile images no collection uses (replaced, removed, or their collection deleted). The renderer flushes before
+ * loading, so `data` is the latest. Not run when library.json was unreadable: the broken file may still reference
+ * images the user gets back by repairing it.
+ */
+function sweepArt(root: string, data: EchoData): void {
+  try {
+    const used = new Set([...data.playlists, ...data.soundboards, ...data.crates].map((c) => c.art));
+    for (const name of fs.readdirSync(artDir(root))) {
+      if (ART_NAME.test(name) && !used.has(name)) fs.rmSync(path.join(artDir(root), name), { force: true });
+    }
+  } catch {
+    // no art folder yet, or a file is locked: try again next load
+  }
+}
+
+/** Writes a tile image the renderer already downscaled and encoded; returns its Collection.art name. */
+function saveArt(root: unknown, bytes: unknown): string {
+  if (typeof root !== 'string' || !loadedRoots.has(root)) throw new Error('refusing to write outside a loaded library');
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > MAX_ART_BYTES) throw new Error('invalid image');
+  const name = `${crypto.randomUUID()}.webp`;
+  fs.mkdirSync(artDir(root), { recursive: true });
+  fs.writeFileSync(path.join(artDir(root), name), bytes);
+  return name;
+}
 
 /**
  * Library roots handed to the renderer by 'store:load'; saves go only there. Not just the current root: after a
@@ -28,7 +58,9 @@ function load(): { root: string; data: EchoData | null } {
   const file = dataFile(root);
   if (!fs.existsSync(file)) return { root, data: null };
   try {
-    return { root, data: readData(file) };
+    const data = readData(file);
+    sweepArt(root, data);
+    return { root, data };
   } catch (err) {
     // Never delete user data: keep the broken file aside and fall back to the last backup.
     const aside = path.join(path.dirname(file), `library.corrupt-${Date.now()}.json`);
@@ -63,4 +95,5 @@ function save(root: unknown, data: unknown): void {
 export function registerStore(): void {
   ipcMain.handle('store:load', () => load());
   ipcMain.on('store:save', (_e, root: unknown, data: unknown) => save(root, data));
+  ipcMain.handle('store:art', (_e, root: unknown, bytes: unknown) => saveArt(root, bytes));
 }

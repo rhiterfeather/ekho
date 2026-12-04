@@ -4,14 +4,15 @@ import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
-import { chipColor } from '../core/media';
+import { tileColors } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { Reorder } from '../core/reorder';
+import { TileArt, TileArtPicker } from '../core/tile-art';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'echo-soundboards-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick, Reorder],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick, Reorder, TileArt],
   template: `
     <div class="page">
       <div class="page-header">
@@ -39,9 +40,7 @@ import { SoundboardPlayer } from './soundboard-player';
               (moved)="store.reorder('soundboards', $event, b.id)"
               [routerLink]="['/soundboards', b.id]"
             >
-              <div class="art" [style.--c]="color(i)">
-                <span class="icon">grid_view</span>
-              </div>
+              <echo-tile-art icon="grid_view" [art]="b.art" [color]="colors()[i]" />
               <div class="meta">
                 <div class="text">
                   <div class="name" [title]="b.name">{{ b.name }}</div>
@@ -59,6 +58,10 @@ import { SoundboardPlayer } from './soundboard-player';
               <ng-template #menu>
                 <div class="menu" cdkMenu>
                   <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(b.id, b.name)"><span class="icon">edit</span>Rename</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('soundboards', b.id)"><span class="icon">image</span>{{ b.art ? 'Change image' : 'Set image' }}</button>
+                  @if (b.art) {
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('soundboards', b.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                  }
                   <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(b.id, b.name)"><span class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
@@ -88,7 +91,8 @@ export class SoundboardsPage {
 
   protected readonly boards = computed(() => this.store.data().soundboards);
 
-  protected readonly color = chipColor;
+  protected readonly art = inject(TileArtPicker);
+  protected readonly colors = computed(() => tileColors(this.boards()));
 
   protected async create(): Promise<void> {
     const name = await this.dialogs.promptNew('soundboard');

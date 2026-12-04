@@ -1,9 +1,13 @@
+import type { Collection } from '../../../shared/data';
 export { trackName } from '../../../shared/data';
 
 /** echo-media://library/<path> URL for a library-relative path (served by electron/media-protocol.ts, supports Range). */
 export function mediaUrl(path: string): string {
   return 'echo-media://library/' + path.split('/').map(encodeURIComponent).join('/');
 }
+
+/** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.echo/art). */
+export const artUrl = (art: string): string => 'echo-media://art/' + art;
 
 /** Gruvbox palette for category chips (any CSS color is allowed, these are the defaults to offer). */
 export const CHIP_COLORS: readonly string[] = [
@@ -19,5 +23,8 @@ export const CHIP_COLORS: readonly string[] = [
   '#a8528a', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark)
 ];
 
-/** Art color for the i-th collection tile (crates, playlists, soundboards). */
-export const chipColor = (i: number): string => CHIP_COLORS[i % CHIP_COLORS.length];
+/** Gradient color per collection tile, null for tiles with art: the palette in order as if tiles with art weren't there. */
+export function tileColors(items: readonly Collection[]): (string | null)[] {
+  let n = 0;
+  return items.map((c) => (c.art ? null : CHIP_COLORS[n++ % CHIP_COLORS.length]));
+}

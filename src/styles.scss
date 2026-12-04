@@ -456,6 +456,8 @@ select.input {
     aspect-ratio: 16 / 10;
     border-radius: 8px;
     background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, var(--bg-1)), color-mix(in srgb, var(--c) 12%, var(--bg-1)));
+    background-position: center;
+    background-size: cover; // a user image (TileArt sets background-image inline) is already tile-shaped: scale it to fit
     color: #fbf1c7;
     > .icon {
       font-size: 44px;
@@ -484,7 +486,7 @@ select.input {
       font-size: 12px;
       white-space: nowrap;
     }
-    // Now-playing status sits under the name, never on the art (which may become a user image).
+    // Now-playing status sits under the name, never on the art (which may be a user image).
     .now {
       display: flex;
       align-items: center;

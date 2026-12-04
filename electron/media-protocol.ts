@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { AUDIO_TYPES, isAudioPath } from '../shared/data.ts';
 import { getLibraryRoot } from './settings.ts';
 import { parseRange } from './http-range.ts';
+import { ART_NAME, artDir } from './store.ts';
 
 /** Must run before app ready. */
 export function registerMediaScheme(): void {
@@ -21,11 +22,23 @@ export function registerMediaProtocol(): void {
   protocol.handle('echo-media', async (request) => {
     const root = getLibraryRoot();
     if (!root) return status(404);
+    let url: URL;
     let rel: string;
     try {
-      rel = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '');
+      url = new URL(request.url);
+      rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
     } catch {
       return status(400);
+    }
+    if (url.hostname === 'art') {
+      // Fixed name shape (no separators), so it can't leave the art folder.
+      if (!ART_NAME.test(rel)) return status(403);
+      try {
+        const body = await fs.promises.readFile(path.join(artDir(root), rel));
+        return new Response(body, { status: 200, headers: { ...CORS, 'Content-Type': 'image/webp' } });
+      } catch {
+        return status(404);
+      }
     }
     const abs = path.resolve(root, rel);
     const inside = path.relative(root, abs);

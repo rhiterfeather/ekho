@@ -1,19 +1,20 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
-import { chipColor } from '../core/media';
+import { tileColors } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { Reorder } from '../core/reorder';
+import { TileArt, TileArtPicker } from '../core/tile-art';
 import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 import type { Playlist } from '../../../shared/data';
 
 @Component({
   selector: 'echo-playlists-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick, Reorder],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, PluralPipe, KeyClick, Reorder, TileArt],
   template: `
     <div class="page">
       <div class="page-header">
@@ -38,8 +39,7 @@ import type { Playlist } from '../../../shared/data';
               [class.live]="live"
               [routerLink]="['/playlists', p.id]"
             >
-              <div class="art" [style.--c]="color(i)">
-                <span class="icon">queue_music</span>
+              <echo-tile-art icon="queue_music" [art]="p.art" [color]="colors()[i]">
                 <button
                   class="icon-btn play accent"
                   [disabled]="!p.entries.length"
@@ -48,7 +48,7 @@ import type { Playlist } from '../../../shared/data';
                 >
                   <span class="icon filled">{{ live ? 'pause' : 'play_arrow' }}</span>
                 </button>
-              </div>
+              </echo-tile-art>
               <div class="meta">
                 <div class="text">
                   <div class="name" [title]="p.name">{{ p.name }}</div>
@@ -66,6 +66,10 @@ import type { Playlist } from '../../../shared/data';
               <ng-template #menu>
                 <div class="menu" cdkMenu>
                   <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="rename(p)"><span class="icon">edit</span>Rename</button>
+                  <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="art.pick('playlists', p.id)"><span class="icon">image</span>{{ p.art ? 'Change image' : 'Set image' }}</button>
+                  @if (p.art) {
+                    <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('playlists', p.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                  }
                   <button class="menu-item danger" cdkMenuItem (cdkMenuItemTriggered)="remove(p)"><span class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
@@ -104,7 +108,8 @@ export class PlaylistsPage {
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
 
-  protected readonly color = chipColor;
+  protected readonly art = inject(TileArtPicker);
+  protected readonly colors = computed(() => tileColors(this.store.data().playlists));
 
   protected async create(): Promise<void> {
     const name = await this.dialogs.promptNew('playlist');

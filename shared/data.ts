@@ -47,9 +47,15 @@ export interface TrackMeta {
   values: Record<string, CategoryValue>;
 }
 
-export interface Playlist {
+/** What playlists, soundboards and crates share (their tiles on the list pages). */
+export interface Collection {
   id: string;
   name: string;
+  /** Tile image: a file name in <library>/.echo/art (the part of the picked image the user framed, 640x400). Unset shows a gradient. */
+  art?: string;
+}
+
+export interface Playlist extends Collection {
   /** Play order. The same path may appear more than once. */
   entries: PlaylistEntry[];
   loop: boolean;
@@ -61,9 +67,7 @@ export interface PlaylistEntry {
   path: string;
 }
 
-export interface Soundboard {
-  id: string;
-  name: string;
+export interface Soundboard extends Collection {
   /** Unordered (displayed sorted by name). A path appears at most once per board. */
   sounds: SoundboardSound[];
 }
@@ -77,9 +81,7 @@ export interface SoundboardSound {
 }
 
 /** A table of tracks to search, sort, filter and play one at a time (shares the music deck with playlists). */
-export interface Crate {
-  id: string;
-  name: string;
+export interface Crate extends Collection {
   /** A path appears at most once per crate. */
   tracks: CrateTrack[];
   /** CrateTrack ids, in pin order. */
