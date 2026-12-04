@@ -8,14 +8,14 @@ export function mediaUrl(path: string): string {
 /** Gruvbox palette for category chips (any CSS color is allowed, these are the defaults to offer). */
 export const CHIP_COLORS: readonly string[] = [
   '#fabd2f', // yellow
-  '#d3869b', // purple
-  '#b8bb26', // green
-  '#fe9514', // amber
-  '#fb4934', // red
   '#83a598', // blue
+  '#fb4934', // red
+  '#d3869b', // purple
   '#8ec07c', // aqua
-  '#b3470e', // rust (gruvbox's faded orange #af3a03, slightly lightened)
+  '#fe9514', // amber
   '#458588', // dark blue
+  '#b3470e', // rust (gruvbox's faded orange #af3a03, slightly lightened)
+  '#b8bb26', // green
   '#a8528a', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark)
 ];
 
