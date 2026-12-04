@@ -14,10 +14,10 @@ import { SettingsStore } from '../core/settings-store';
           and tags are saved next to them, so your library travels with the folder.
         </p>
         @if (data.loadError(); as error) {
-          <p class="error"><span class="icon">error</span>{{ error }}</p>
+          <p class="error"><span aria-hidden="true" class="icon">error</span>{{ error }}</p>
         }
         <button class="btn primary" type="button" (click)="choose()">
-          <span class="icon">folder_open</span>Choose library folder…
+          <span aria-hidden="true" class="icon">folder_open</span>Choose library folder…
         </button>
       </div>
     </div>

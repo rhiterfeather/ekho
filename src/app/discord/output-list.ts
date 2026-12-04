@@ -16,7 +16,7 @@ type Led = 'on' | 'joining' | 'error';
   template: `
     <button type="button" class="row" [class.selected]="selected().has(local)" (click)="discord.selectOutput(local)">
       <span class="led" [class.on]="selected().has(local)"></span>
-      <span class="icon">desktop_windows</span>
+      <span aria-hidden="true" class="icon">desktop_windows</span>
       <span class="name">This Computer</span>
     </button>
 
@@ -40,7 +40,7 @@ type Led = 'on' | 'joining' | 'error';
             (click)="discord.selectOutput(c.id)"
           >
             <span class="led" [class.on]="led === 'on'" [class.joining]="led === 'joining'" [class.error]="led === 'error'"></span>
-            <span class="icon">volume_up</span>
+            <span aria-hidden="true" class="icon">volume_up</span>
             <span class="name">{{ c.name }}</span>
           </button>
         } @empty {

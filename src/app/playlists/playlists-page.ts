@@ -20,7 +20,7 @@ import type { Playlist } from '../../../shared/data';
       <div class="page-header">
         <h1>Playlists</h1>
         <div class="actions">
-          <button class="btn primary" (click)="create()"><span class="icon">add</span>New playlist</button>
+          <button class="btn primary" (click)="create()"><span aria-hidden="true" class="icon">add</span>New playlist</button>
         </div>
       </div>
 
@@ -46,7 +46,7 @@ import type { Playlist } from '../../../shared/data';
                   [title]="!here ? 'Play from the start' : live ? 'Pause' : 'Resume'"
                   (click)="$event.stopPropagation(); here ? player.toggle() : player.play(p.id)"
                 >
-                  <span class="icon filled">{{ live ? 'pause' : 'play_arrow' }}</span>
+                  <span aria-hidden="true" class="icon filled">{{ live ? 'pause' : 'play_arrow' }}</span>
                 </button>
               </echo-tile-art>
               <div class="meta">
@@ -60,17 +60,17 @@ import type { Playlist } from '../../../shared/data';
                   </div>
                 </div>
                 <button class="icon-btn" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                  <span class="icon">more_vert</span>
+                  <span aria-hidden="true" class="icon">more_vert</span>
                 </button>
               </div>
               <ng-template #menu>
                 <div class="menu" cdkMenu>
-                  <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="rename(p)"><span class="icon">edit</span>Rename</button>
-                  <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="art.pick('playlists', p.id)"><span class="icon">image</span>{{ p.art ? 'Change image' : 'Set image' }}</button>
+                  <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="rename(p)"><span aria-hidden="true" class="icon">edit</span>Rename</button>
+                  <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="art.pick('playlists', p.id)"><span aria-hidden="true" class="icon">image</span>{{ p.art ? 'Change image' : 'Set image' }}</button>
                   @if (p.art) {
-                    <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('playlists', p.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                    <button class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('playlists', p.id, undefined)"><span aria-hidden="true" class="icon">hide_image</span>Remove image</button>
                   }
-                  <button class="menu-item danger" cdkMenuItem (cdkMenuItemTriggered)="remove(p)"><span class="icon">delete</span>Delete</button>
+                  <button class="menu-item danger" cdkMenuItem (cdkMenuItemTriggered)="remove(p)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
             </div>
@@ -78,9 +78,9 @@ import type { Playlist } from '../../../shared/data';
         </div>
       } @else {
         <div class="empty-state">
-          <span class="icon">queue_music</span>
+          <span aria-hidden="true" class="icon">queue_music</span>
           No playlists yet
-          <button class="btn primary" (click)="create()"><span class="icon">add</span>New playlist</button>
+          <button class="btn primary" (click)="create()"><span aria-hidden="true" class="icon">add</span>New playlist</button>
         </div>
       }
     </div>

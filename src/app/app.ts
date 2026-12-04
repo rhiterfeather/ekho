@@ -1,5 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
+import { KeyClick } from './core/key-click';
 import { Reorder, savedOrder } from './core/reorder';
 import { SettingsStore } from './core/settings-store';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -15,7 +16,7 @@ import { PlayerBar } from './player/player-bar';
 
 @Component({
   selector: 'echo-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, InputList, OutputList, PlayerBar, Reorder],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, InputList, OutputList, PlayerBar, Reorder, KeyClick],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

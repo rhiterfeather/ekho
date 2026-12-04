@@ -17,17 +17,18 @@ const QUICK_LINKS = [
     @if (tab(); as t) {
      <div class="wrap">
       <div class="bar">
-        <button type="button" class="icon-btn" title="Back" [disabled]="!t.canGoBack" (click)="tabs.back(t.id)"><span class="icon">arrow_back</span></button>
-        <button type="button" class="icon-btn" title="Forward" [disabled]="!t.canGoForward" (click)="tabs.forward(t.id)"><span class="icon">arrow_forward</span></button>
+        <button type="button" class="icon-btn" title="Back" [disabled]="!t.canGoBack" (click)="tabs.back(t.id)"><span aria-hidden="true" class="icon">arrow_back</span></button>
+        <button type="button" class="icon-btn" title="Forward" [disabled]="!t.canGoForward" (click)="tabs.forward(t.id)"><span aria-hidden="true" class="icon">arrow_forward</span></button>
         @if (t.loading) {
-          <button type="button" class="icon-btn" title="Stop" (click)="tabs.stop(t.id)"><span class="icon">close</span></button>
+          <button type="button" class="icon-btn" title="Stop" (click)="tabs.stop(t.id)"><span aria-hidden="true" class="icon">close</span></button>
         } @else {
-          <button type="button" class="icon-btn" title="Reload" [disabled]="t.id < 0" (click)="tabs.reload(t.id)"><span class="icon">refresh</span></button>
+          <button type="button" class="icon-btn" title="Reload" [disabled]="t.id < 0" (click)="tabs.reload(t.id)"><span aria-hidden="true" class="icon">refresh</span></button>
         }
         <input
           class="input url mono"
           spellcheck="false"
           placeholder="Search or type an address"
+          aria-label="Address"
           [value]="draft()"
           #address (input)="draft.set(address.value)"
           (focus)="address.select()"
@@ -41,7 +42,7 @@ const QUICK_LINKS = [
           [disabled]="t.id < 0"
           (click)="tabs.toggleMute(t.id)"
         >
-          <span class="icon">{{ t.muted ? 'volume_off' : 'volume_up' }}</span>
+          <span aria-hidden="true" class="icon">{{ t.muted ? 'volume_off' : 'volume_up' }}</span>
         </button>
       </div>
       <div class="area" #area>
@@ -52,12 +53,13 @@ const QUICK_LINKS = [
               class="input search"
               spellcheck="false"
               placeholder="Search the web or type an address"
+              aria-label="Search the web or type an address"
               #where (keydown.enter)="go(t.id, where.value)"
             />
             <div class="links">
               @for (l of links; track l.name) {
                 <button type="button" class="link card" [style.--c]="l.color" (click)="go(t.id, l.url)">
-                  <span class="icon">{{ l.icon }}</span>
+                  <span aria-hidden="true" class="icon">{{ l.icon }}</span>
                   {{ l.name }}
                 </button>
               }

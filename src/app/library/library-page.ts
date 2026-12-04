@@ -19,7 +19,7 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
     <div class="page">
       @if (target(); as t) {
         <div class="banner">
-          <span class="icon">{{ t.icon }}</span>
+          <span aria-hidden="true" class="icon">{{ t.icon }}</span>
           <span class="what">Adding to {{ t.kind }} <b>{{ t.name }}</b></span>
           <span class="count">+{{ diff().add.length }} −{{ diff().remove.length }}</span>
           <button class="btn" type="button" (click)="leave()">Cancel</button>
@@ -27,7 +27,7 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
         </div>
       } @else if (addTo()) {
         <div class="empty-state">
-          <span class="icon">help</span>
+          <span aria-hidden="true" class="icon">help</span>
           That playlist, soundboard or crate no longer exists.
           <a class="btn" routerLink="/library">Back to the library</a>
         </div>
@@ -35,7 +35,7 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
 
       <div class="page-header">
         @if (cwd()) {
-          <button class="icon-btn" type="button" title="Back" (click)="go(dirOf(cwd()))"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back" (click)="go(dirOf(cwd()))"><span aria-hidden="true" class="icon">arrow_back</span></button>
         }
         <h1>{{ cwd() ? lib.tree().nodes.get(cwd())?.name : 'Library' }}</h1>
         @if (!cwd() && lib.scan(); as scan) {
@@ -43,8 +43,8 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
         }
         @if (!addTo()) {
           <div class="actions">
-            <button class="btn" type="button" (click)="newFolder(headerParent())"><span class="icon">create_new_folder</span>New folder</button>
-            <button class="btn" type="button" (click)="lib.open(cwd())"><span class="icon">folder_open</span>Open in Explorer</button>
+            <button class="btn" type="button" (click)="newFolder(headerParent())"><span aria-hidden="true" class="icon">create_new_folder</span>New folder</button>
+            <button class="btn" type="button" (click)="lib.open(cwd())"><span aria-hidden="true" class="icon">folder_open</span>Open in Explorer</button>
           </div>
         }
       </div>
@@ -63,21 +63,21 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
                 (dragleave)="crumbDrop.set(null)"
                 (drop)="onCrumbDrop($event, c.path)"
               >{{ c.name }}</button>
-              <span class="icon sep">chevron_right</span>
+              <span aria-hidden="true" class="icon sep">chevron_right</span>
             }
           }
         </nav>
       }
 
       @if (!lib.scan()) {
-        <div class="empty-state"><span class="icon">hourglass_top</span>Scanning the library…</div>
+        <div class="empty-state"><span aria-hidden="true" class="icon">hourglass_top</span>Scanning the library…</div>
       } @else {
         @if (!lib.scan()!.files.length) {
           <div class="empty-state">
-            <span class="icon">library_music</span>
+            <span aria-hidden="true" class="icon">library_music</span>
             <p>Echo lists the audio files in your library folder.</p>
             <p>Put some mp3, wav, ogg, flac or m4a files in it (folders are fine), and they show up here.</p>
-            <button class="btn" type="button" (click)="lib.open('')"><span class="icon">folder_open</span>Open in Explorer</button>
+            <button class="btn" type="button" (click)="lib.open('')"><span aria-hidden="true" class="icon">folder_open</span>Open in Explorer</button>
           </div>
         }
         <div
@@ -106,14 +106,14 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
               [attr.draggable]="addTo() ? null : 'true'"
             >
               @if (n.isFolder) {
-                <span class="icon chev">{{ lib.expanded().has(n.path) ? 'expand_more' : 'chevron_right' }}</span>
+                <span aria-hidden="true" class="icon chev">{{ lib.expanded().has(n.path) ? 'expand_more' : 'chevron_right' }}</span>
               } @else {
                 <span class="chev-gap"></span>
               }
               @if (target()) {
-                <span class="icon check" [class.on]="boxIcon(n) !== 'check_box_outline_blank'">{{ boxIcon(n) }}</span>
+                <span aria-hidden="true" class="icon check" [class.on]="boxIcon(n) !== 'check_box_outline_blank'">{{ boxIcon(n) }}</span>
               }
-              <span class="icon kind" [class.filled]="n.isFolder">{{ n.isFolder ? 'folder' : 'music_note' }}</span>
+              <span aria-hidden="true" class="icon kind" [class.filled]="n.isFolder">{{ n.isFolder ? 'folder' : 'music_note' }}</span>
               <span class="name">{{ n.name }}</span>
               @if (n.isFolder) {
                 <span class="badge">{{ n.leaves.length }}</span>
@@ -123,13 +123,13 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
               @if (!n.isFolder && lib.membership().get(n.path); as m) {
                 <span class="member">
                   @if (m.playlists.length) {
-                    <span [title]="m.playlists.join('\n')"><span class="icon">queue_music</span>{{ m.playlists.length }}</span>
+                    <span [title]="m.playlists.join('\n')"><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span>
                   }
                   @if (m.boards.length) {
-                    <span [title]="m.boards.join('\n')"><span class="icon">grid_view</span>{{ m.boards.length }}</span>
+                    <span [title]="m.boards.join('\n')"><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span>
                   }
                   @if (m.crates.length) {
-                    <span [title]="m.crates.join('\n')"><span class="icon">inventory_2</span>{{ m.crates.length }}</span>
+                    <span [title]="m.crates.join('\n')"><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span>
                   }
                 </span>
               }
@@ -146,32 +146,32 @@ import { dirOf, visibleRows, type TreeNode } from './library-tree';
       <div class="menu" cdkMenu>
         @if (selected().size) {
           <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="addDialog('playlist')">
-            <span class="icon">queue_music</span>Add to playlist…
+            <span aria-hidden="true" class="icon">queue_music</span>Add to playlist…
           </button>
           <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="addDialog('soundboard')">
-            <span class="icon">grid_view</span>Add to soundboard…
+            <span aria-hidden="true" class="icon">grid_view</span>Add to soundboard…
           </button>
           <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="addDialog('crate')">
-            <span class="icon">inventory_2</span>Add to crate…
+            <span aria-hidden="true" class="icon">inventory_2</span>Add to crate…
           </button>
         }
         <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="newFolder(contextParent())">
-          <span class="icon">create_new_folder</span>New folder
+          <span aria-hidden="true" class="icon">create_new_folder</span>New folder
         </button>
         @if (selected().size === 1) {
-          <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="rename()"><span class="icon">edit</span>Rename</button>
+          <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="rename()"><span aria-hidden="true" class="icon">edit</span>Rename</button>
         }
         <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="reveal()">
-          <span class="icon">folder_open</span>Show in Explorer
+          <span aria-hidden="true" class="icon">folder_open</span>Show in Explorer
         </button>
         @if (singleFile(); as f) {
           <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="lib.open(f.path)">
-            <span class="icon">open_in_new</span>Open in default player
+            <span aria-hidden="true" class="icon">open_in_new</span>Open in default player
           </button>
         }
         @if (selected().size) {
           <button class="menu-item danger" cdkMenuItem type="button" (cdkMenuItemTriggered)="trash()">
-            <span class="icon">delete</span>Delete to Recycle Bin
+            <span aria-hidden="true" class="icon">delete</span>Delete to Recycle Bin
           </button>
         }
       </div>

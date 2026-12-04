@@ -3,7 +3,7 @@
     <div class="side-top drag">
       <span class="wordmark gradient-text">ECHO</span>
       <button class="icon-btn no-drag" type="button" title="Settings" [class.active]="onSettings()" (click)="toggleSettings()">
-        <span class="icon">settings</span>
+        <span aria-hidden="true" class="icon">settings</span>
       </button>
     </div>
     <echo-bookmarks />
@@ -11,7 +11,7 @@
       @for (n of nav(); track n.path) {
         <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()"
            [echoReorder]="n.path" (moved)="move($event, n.path)">
-          <span class="icon">{{ n.icon }}</span>
+          <span aria-hidden="true" class="icon">{{ n.icon }}</span>
           {{ n.label }}
         </a>
       }
@@ -36,10 +36,11 @@
 
   <echo-player-bar class="player" />
 
-  <div class="toasts">
+  <!-- Live region: screen readers announce each new toast. -->
+  <div class="toasts" aria-live="polite">
     @for (t of notify.toasts(); track t.id) {
-      <div class="toast" [class.error]="t.kind === 'error'" (click)="notify.dismiss(t.id)">
-        <span class="icon">{{ t.kind === 'error' ? 'error' : 'info' }}</span>
+      <div class="toast" role="button" echoKeyClick aria-description="Dismiss" [class.error]="t.kind === 'error'" (click)="notify.dismiss(t.id)">
+        <span aria-hidden="true" class="icon">{{ t.kind === 'error' ? 'error' : 'info' }}</span>
         <span class="msg">{{ t.message }}</span>
       </div>
     }

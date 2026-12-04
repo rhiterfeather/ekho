@@ -14,7 +14,7 @@ import { valuesOf } from './crate-filter';
     @if (track(); as t) {
       <div class="page">
         <div class="page-header">
-          <button class="icon-btn" type="button" title="Back to the crate" (click)="back()"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back to the crate" (click)="back()"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>{{ name() }}</h1>
         </div>
         <div class="column">
@@ -25,13 +25,13 @@ import { valuesOf } from './crate-filter';
             <h2 class="eyebrow">In this crate</h2>
             <div class="row">
               <span class="lbl">Loop</span>
-              <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span class="icon">repeat</span></button>
+              <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span aria-hidden="true" class="icon">repeat</span></button>
               <span class="faint">{{ loop() ? 'Repeats until stopped' : 'Plays once' }}</span>
             </div>
             <div class="row">
               <span class="lbl">Favorite</span>
               <button class="icon-btn fav" type="button" [class.active]="favorite()" [attr.aria-pressed]="favorite()" title="Favorite" (click)="favorite.set(!favorite())">
-                <span class="icon" [class.filled]="favorite()">star</span>
+                <span aria-hidden="true" class="icon" [class.filled]="favorite()">star</span>
               </button>
             </div>
           </div>
@@ -56,7 +56,7 @@ import { valuesOf } from './crate-filter';
                     @if (c.type === 'tags') {
                       <div class="add">
                         <input class="input tag" #nt [id]="'f-' + c.id" placeholder="Add a tag" spellcheck="false" (keydown.enter)="addTag(c, nt)" />
-                        <button class="btn" type="button" (click)="addTag(c, nt)"><span class="icon">add</span>Add</button>
+                        <button class="btn" type="button" (click)="addTag(c, nt)"><span aria-hidden="true" class="icon">add</span>Add</button>
                       </div>
                     }
                   }
@@ -65,19 +65,19 @@ import { valuesOf } from './crate-filter';
             } @empty {
               <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your tracks.</p>
             }
-            <p class="note"><span class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
+            <p class="note"><span aria-hidden="true" class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
           </div>
 
           <div class="footer">
             <button class="btn" type="button" (click)="back()">Cancel</button>
-            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span class="icon">check</span>Save</button>
+            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span aria-hidden="true" class="icon">check</span>Save</button>
           </div>
         </div>
       </div>
     } @else {
       <div class="page">
         <div class="empty-state">
-          <span class="icon">search_off</span>
+          <span aria-hidden="true" class="icon">search_off</span>
           <p>Track not found.</p>
           <a class="btn" [routerLink]="['/crates', id()]">Back to the crate</a>
         </div>

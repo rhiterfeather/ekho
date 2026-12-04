@@ -16,7 +16,7 @@ import { AudioDevicesService } from './audio-devices';
         <span class="led" [class.on]="state === 'ok' && !i.muted" [class.error]="!!state && state !== 'ok'"></span>
         <button type="button" class="mute" [attr.aria-pressed]="i.muted" [title]="i.muted ? 'Unmute' : 'Mute'" (click)="audio.patch(i.deviceId, { muted: !i.muted })">
           <!-- Muted: the same icon, crossed out (Material has mic_off; the cable gets a drawn slash). -->
-          <span class="icon" [class.slashed]="i.muted && cable">{{ cable ? 'cable' : i.muted ? 'mic_off' : 'mic' }}</span>
+          <span aria-hidden="true" class="icon" [class.slashed]="i.muted && cable">{{ cable ? 'cable' : i.muted ? 'mic_off' : 'mic' }}</span>
         </button>
         <span class="name">{{ i.name ?? i.label }}</span>
         <input

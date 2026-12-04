@@ -22,7 +22,7 @@ import { DiscordService } from './discord';
       </div>
       <p class="lead">Stream everything Echo plays (playlists, soundboards, crates and browser tabs) into a voice channel through your own bot.</p>
       @if (state().status === 'error' && state().error) {
-        <p class="error"><span class="icon">error</span>{{ state().error }}</p>
+        <p class="error"><span aria-hidden="true" class="icon">error</span>{{ state().error }}</p>
       }
 
       <form class="token" (submit)="save($event)">
@@ -40,14 +40,14 @@ import { DiscordService } from './discord';
         <button class="btn primary" type="submit" [disabled]="!token().trim() || saving()">Save</button>
       </form>
       @if (tokenError(); as message) {
-        <p class="error"><span class="icon">error</span>{{ message }}</p>
+        <p class="error"><span aria-hidden="true" class="icon">error</span>{{ message }}</p>
       }
 
       <div class="actions">
         @if (state().status === 'connected' || state().status === 'connecting') {
-          <button class="btn" type="button" (click)="discord.disconnect()"><span class="icon">link_off</span>Disconnect</button>
+          <button class="btn" type="button" (click)="discord.disconnect()"><span aria-hidden="true" class="icon">link_off</span>Disconnect</button>
         } @else {
-          <button class="btn" type="button" [disabled]="!state().hasToken" (click)="discord.connect()"><span class="icon">link</span>Connect</button>
+          <button class="btn" type="button" [disabled]="!state().hasToken" (click)="discord.connect()"><span aria-hidden="true" class="icon">link</span>Connect</button>
         }
         @if (state().hasToken) {
           <button class="btn danger" type="button" (click)="removeToken()">Remove token</button>
@@ -80,10 +80,10 @@ import { DiscordService } from './discord';
           Your bot needs an avatar. Use the Echo icon or your own: upload it under <b>App Icon</b> on the Developer Portal's
           <b>General Information</b> page.
         </p>
-        <button class="btn" type="button" (click)="downloadIcon()"><span class="icon">download</span>Download icon</button>
+        <button class="btn" type="button" (click)="downloadIcon()"><span aria-hidden="true" class="icon">download</span>Download icon</button>
       </div>
       @if (iconError(); as message) {
-        <p class="error"><span class="icon">error</span>{{ message }}</p>
+        <p class="error"><span aria-hidden="true" class="icon">error</span>{{ message }}</p>
       }
 
       <label class="toggle">

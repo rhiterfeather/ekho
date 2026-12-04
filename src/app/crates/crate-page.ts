@@ -45,56 +45,56 @@ const VIEWS = new Map<string, View>();
     @if (crate(); as c) {
       <div class="page">
         <div class="head">
-          <button class="icon-btn" type="button" title="All crates" routerLink="/crates"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="All crates" routerLink="/crates"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>
             {{ c.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span aria-hidden="true" class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ c.tracks.length | plural: 'track' }}</span>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
+          <button class="btn" type="button" (click)="manageCategories()"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
         </div>
         <div class="toolbar">
-          <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()"><span class="icon">stop</span>Stop</button>
+          <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()"><span aria-hidden="true" class="icon">stop</span>Stop</button>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
-          <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
+          <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
+          <button class="btn danger" type="button" (click)="remove()"><span aria-hidden="true" class="icon">delete</span>Delete</button>
         </div>
 
         @if (c.tracks.length === 0) {
           <div class="empty-state">
-            <span class="icon">library_music</span>
+            <span aria-hidden="true" class="icon">library_music</span>
             <p>This crate is empty. Add tracks from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()"><span class="icon">add</span>Add tracks</button>
+            <button class="btn primary" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
           </div>
         } @else {
           @if (pinChips().length) {
             <div class="pins" aria-label="Pinned tracks">
-              <span class="icon pin-ic filled" title="Pinned">push_pin</span>
+              <span aria-hidden="true" class="icon pin-ic filled" title="Pinned">push_pin</span>
               @for (p of pinChips(); track p.id) {
                 <div class="pin" role="button" echoKeyClick [class.playing]="player.isCurrent(p.id)" [class.missing]="p.missing" [title]="p.path" (click)="player.toggleTrack(c.id, p.id)">
                   @if (player.isCurrent(p.id)) {
                     <echo-eq-bars [playing]="player.playing()" />
                   }
                   <span class="name">{{ p.name }}</span>
-                  <button class="x" type="button" title="Unpin" (click)="$event.stopPropagation(); togglePin(p.id)"><span class="icon">close</span></button>
+                  <button class="x" type="button" title="Unpin" (click)="$event.stopPropagation(); togglePin(p.id)"><span aria-hidden="true" class="icon">close</span></button>
                 </div>
               }
             </div>
           }
 
           <div class="searchbar">
-            <span class="icon dim">search</span>
+            <span aria-hidden="true" class="icon dim">search</span>
             <input class="input search" type="search" placeholder="Search tracks" [value]="view().search" #searchBox (input)="setView({ search: searchBox.value })" />
             <button class="btn" type="button" [class.on]="view().favOnly" [attr.aria-pressed]="view().favOnly" (click)="setView({ favOnly: !view().favOnly })">
-              <span class="icon" [class.filled]="view().favOnly">star</span>Favorites only<span class="badge">{{ favCount() }}</span>
+              <span aria-hidden="true" class="icon" [class.filled]="view().favOnly">star</span>Favorites only<span class="badge">{{ favCount() }}</span>
             </button>
             <button class="btn" type="button" [class.on]="view().pinOnly" [attr.aria-pressed]="view().pinOnly" (click)="setView({ pinOnly: !view().pinOnly })">
-              <span class="icon" [class.filled]="view().pinOnly">push_pin</span>Pinned only<span class="badge">{{ c.pins.length }}</span>
+              <span aria-hidden="true" class="icon" [class.filled]="view().pinOnly">push_pin</span>Pinned only<span class="badge">{{ c.pins.length }}</span>
             </button>
             @if (usedCats().length) {
               <button class="btn" type="button" [class.on]="view().filterOpen" (click)="setView({ filterOpen: !view().filterOpen })">
-                <span class="icon">filter_list</span>Filters
+                <span aria-hidden="true" class="icon">filter_list</span>Filters
                 @if (activeChips().length) {
                   <span class="badge">{{ activeChips().length }}</span>
                 }
@@ -105,7 +105,7 @@ const VIEWS = new Map<string, View>();
             <div class="active-filters">
               @for (a of activeChips(); track a.key) {
                 <button class="chip removable" type="button" [style.--c]="a.color" (click)="removeActive(a.catId, a.value)">
-                  {{ a.label }}<span class="icon">close</span>
+                  {{ a.label }}<span aria-hidden="true" class="icon">close</span>
                 </button>
               }
               <button class="btn small" type="button" (click)="setView({ filters: {} })">Clear all</button>
@@ -118,7 +118,7 @@ const VIEWS = new Map<string, View>();
             }
             @if (shown().length === 0) {
               <div class="empty-state grow">
-                <span class="icon">search_off</span>
+                <span aria-hidden="true" class="icon">search_off</span>
                 <p>No tracks match.</p>
                 <button class="btn" type="button" (click)="clearAll()">Clear search and filters</button>
               </div>
@@ -128,36 +128,36 @@ const VIEWS = new Map<string, View>();
                   <thead>
                     <tr>
                       <th class="narrow"></th>
-                      <th class="narrow" title="Favorite"><span class="icon">star</span></th>
-                      <th class="narrow" title="Pinned"><span class="icon">push_pin</span></th>
-                      <th class="sortable" [attr.aria-sort]="ariaSort(null)" (click)="sortBy(null)">
-                        <span class="th">Title<span class="icon caret" [class.on]="view().sort.by === null">{{ caret(null) }}</span></span>
+                      <th class="narrow" title="Favorite"><span aria-hidden="true" class="icon">star</span></th>
+                      <th class="narrow" title="Pinned"><span aria-hidden="true" class="icon">push_pin</span></th>
+                      <th class="sortable" [attr.aria-sort]="ariaSort(null)">
+                        <button class="th" type="button" (click)="sortBy(null)">Title<span aria-hidden="true" class="icon caret" [class.on]="view().sort.by === null">{{ caret(null) }}</span></button>
                       </th>
                       @for (cat of categories(); track cat.id) {
-                        <th class="sortable" [attr.aria-sort]="ariaSort(cat.id)" (click)="sortBy(cat.id)">
-                          <span class="th"><span class="dot" [style.background]="cat.color"></span>{{ cat.name }}<span class="icon caret" [class.on]="view().sort.by === cat.id">{{ caret(cat.id) }}</span></span>
+                        <th class="sortable" [attr.aria-sort]="ariaSort(cat.id)">
+                          <button class="th" type="button" (click)="sortBy(cat.id)"><span class="dot" [style.background]="cat.color"></span>{{ cat.name }}<span aria-hidden="true" class="icon caret" [class.on]="view().sort.by === cat.id">{{ caret(cat.id) }}</span></button>
                         </th>
                       }
                       <th class="narrow">
                         <button class="icon-btn" type="button" [class.active]="allLoop()" [attr.aria-pressed]="allLoop()" [title]="allLoop() ? 'Loop all is on: every track loops, and new tracks will too. Click to turn off.' : 'Loop all is off: click to loop every track, including tracks added later.'" (click)="toggleLoopAll()">
-                          <span class="icon">repeat</span>
+                          <span aria-hidden="true" class="icon">repeat</span>
                         </button>
                       </th>
                       <th class="narrow">
-                        <button class="icon-btn" type="button" title="Choose columns" [cdkMenuTriggerFor]="columnsMenu"><span class="icon">view_column</span></button>
+                        <button class="icon-btn" type="button" title="Choose columns" [cdkMenuTriggerFor]="columnsMenu"><span aria-hidden="true" class="icon">view_column</span></button>
                         <ng-template #columnsMenu>
                           <!-- Plain buttons, not cdkMenuItem, so the menu stays open while several are toggled. -->
                           <div class="menu" cdkMenu aria-label="Columns">
                             <div class="menu-title">Show categories</div>
                             @for (cat of allCategories(); track cat.id) {
                               <button class="menu-item" type="button" role="menuitemcheckbox" [attr.aria-checked]="isColumn(cat.id)" (click)="toggleColumn(cat.id)">
-                                <span class="icon">{{ isColumn(cat.id) ? 'check_box' : 'check_box_outline_blank' }}</span>
+                                <span aria-hidden="true" class="icon">{{ isColumn(cat.id) ? 'check_box' : 'check_box_outline_blank' }}</span>
                                 <span class="dot" [style.background]="cat.color"></span>{{ cat.name }}
                               </button>
                             } @empty {
                               <div class="menu-title faint">No categories yet</div>
                             }
-                            <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()"><span class="icon">sell</span>Manage categories</button>
+                            <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
                           </div>
                         </ng-template>
                       </th>
@@ -170,17 +170,17 @@ const VIEWS = new Map<string, View>();
                           @if (player.isCurrent(s.t.id)) {
                             <echo-eq-bars [playing]="player.playing()" />
                           } @else {
-                            <span class="icon filled">{{ s.row.missing ? 'block' : 'play_arrow' }}</span>
+                            <span aria-hidden="true" class="icon filled">{{ s.row.missing ? 'block' : 'play_arrow' }}</span>
                           }
                         </td>
                         <td (click)="$event.stopPropagation()">
                           <button class="icon-btn fav" type="button" [class.active]="s.t.favorite" [attr.aria-pressed]="s.t.favorite" [title]="s.t.favorite ? 'Unfavorite' : 'Favorite'" (click)="patch(s.t.id, { favorite: !s.t.favorite })">
-                            <span class="icon" [class.filled]="s.t.favorite">star</span>
+                            <span aria-hidden="true" class="icon" [class.filled]="s.t.favorite">star</span>
                           </button>
                         </td>
                         <td (click)="$event.stopPropagation()">
                           <button class="icon-btn" type="button" [class.active]="s.pinned" [attr.aria-pressed]="s.pinned" [title]="s.pinned ? 'Unpin' : 'Pin'" (click)="togglePin(s.t.id)">
-                            <span class="icon" [class.filled]="s.pinned">push_pin</span>
+                            <span aria-hidden="true" class="icon" [class.filled]="s.pinned">push_pin</span>
                           </button>
                         </td>
                         <td class="title" [title]="s.row.path">{{ s.row.name }}</td>
@@ -195,15 +195,15 @@ const VIEWS = new Map<string, View>();
                         }
                         <td (click)="$event.stopPropagation()">
                           <button class="icon-btn" type="button" [class.active]="s.t.loop" [attr.aria-pressed]="s.t.loop" [title]="s.t.loop ? 'Loop: on' : 'Loop: off (plays once)'" (click)="patch(s.t.id, { loop: !s.t.loop })">
-                            <span class="icon">repeat</span>
+                            <span aria-hidden="true" class="icon">repeat</span>
                           </button>
                         </td>
                         <td (click)="$event.stopPropagation()">
-                          <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span class="icon">more_vert</span></button>
+                          <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span aria-hidden="true" class="icon">more_vert</span></button>
                           <ng-template #menu>
                             <div class="menu" cdkMenu>
-                              <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(s.t.id)"><span class="icon">edit</span>Edit details</button>
-                              <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeTrack(s.t.id)"><span class="icon">playlist_remove</span>Remove from crate</button>
+                              <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(s.t.id)"><span aria-hidden="true" class="icon">edit</span>Edit details</button>
+                              <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeTrack(s.t.id)"><span aria-hidden="true" class="icon">playlist_remove</span>Remove from crate</button>
                             </div>
                           </ng-template>
                         </td>
@@ -219,7 +219,7 @@ const VIEWS = new Map<string, View>();
     } @else {
       <div class="page">
         <div class="empty-state">
-          <span class="icon">search_off</span>
+          <span aria-hidden="true" class="icon">search_off</span>
           <p>Crate not found.</p>
           <a class="btn" routerLink="/crates">Back to crates</a>
         </div>
@@ -413,17 +413,24 @@ const VIEWS = new Map<string, View>();
           vertical-align: middle;
         }
       }
-      &.sortable {
-        cursor: pointer;
-        &:hover {
-          color: var(--text);
-        }
+      &.sortable:hover {
+        color: var(--text);
       }
     }
+    /* The sort control: a real button (keyboard), looking like the plain header text it replaced. */
     .th {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
     }
     .dot {
       flex: none;

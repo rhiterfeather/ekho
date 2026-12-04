@@ -30,7 +30,7 @@ export interface AddToDialogData {
     <div class="list">
       @for (t of targets(); track t.id) {
         <button class="item" type="button" (click)="ref.close(t.id)">
-          <span class="icon">{{ icon }}</span>
+          <span aria-hidden="true" class="icon">{{ icon }}</span>
           <span class="name">{{ t.name }}</span>
           <span class="badge">{{ t.paths.length }}</span>
         </button>
@@ -39,7 +39,7 @@ export interface AddToDialogData {
       }
     </div>
     <div class="buttons">
-      <button class="btn" type="button" (click)="create()"><span class="icon">add</span>New {{ opts.kind }}…</button>
+      <button class="btn" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New {{ opts.kind }}…</button>
       <span class="grow"></span>
       <button class="btn" type="button" (click)="ref.close()">Cancel</button>
     </div>

@@ -20,8 +20,8 @@ import { CratePlayer } from './crate-player';
       <div class="page-header">
         <h1>Crates</h1>
         <div class="actions">
-          <button class="btn" type="button" routerLink="/categories"><span class="icon">sell</span>Manage categories</button>
-          <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>New crate</button>
+          <button class="btn" type="button" routerLink="/categories"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
+          <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New crate</button>
         </div>
       </div>
 
@@ -50,17 +50,17 @@ import { CratePlayer } from './crate-player';
                   </div>
                 </div>
                 <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                  <span class="icon">more_vert</span>
+                  <span aria-hidden="true" class="icon">more_vert</span>
                 </button>
               </div>
               <ng-template #menu>
                 <div class="menu" cdkMenu>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(c)"><span class="icon">edit</span>Rename</button>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('crates', c.id)"><span class="icon">image</span>{{ c.art ? 'Change image' : 'Set image' }}</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(c)"><span aria-hidden="true" class="icon">edit</span>Rename</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('crates', c.id)"><span aria-hidden="true" class="icon">image</span>{{ c.art ? 'Change image' : 'Set image' }}</button>
                   @if (c.art) {
-                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('crates', c.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('crates', c.id, undefined)"><span aria-hidden="true" class="icon">hide_image</span>Remove image</button>
                   }
-                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(c)"><span class="icon">delete</span>Delete</button>
+                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(c)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
             </div>
@@ -68,9 +68,9 @@ import { CratePlayer } from './crate-player';
         </div>
       } @else {
         <div class="empty-state">
-          <span class="icon">inventory_2</span>
+          <span aria-hidden="true" class="icon">inventory_2</span>
           <p>No crates yet. A crate is a table of tracks you can search, sort, filter, pin and play one at a time.</p>
-          <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>New crate</button>
+          <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New crate</button>
         </div>
       }
     </div>

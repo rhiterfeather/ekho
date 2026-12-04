@@ -18,14 +18,14 @@ import { SoundboardPlayer } from './soundboard-player';
       <div class="page-header">
         <h1>Soundboards</h1>
         <div class="actions">
-          <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>New soundboard</button>
+          <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New soundboard</button>
         </div>
       </div>
       @if (boards().length === 0) {
         <div class="empty-state">
-          <span class="icon">grid_view</span>
+          <span aria-hidden="true" class="icon">grid_view</span>
           <p>No soundboards yet. A soundboard is a grid of sounds you can fire off together.</p>
-          <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>Create a soundboard</button>
+          <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>Create a soundboard</button>
         </div>
       } @else {
         <div class="tile-grid">
@@ -52,17 +52,17 @@ import { SoundboardPlayer } from './soundboard-player';
                   </div>
                 </div>
                 <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                  <span class="icon">more_vert</span>
+                  <span aria-hidden="true" class="icon">more_vert</span>
                 </button>
               </div>
               <ng-template #menu>
                 <div class="menu" cdkMenu>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(b.id, b.name)"><span class="icon">edit</span>Rename</button>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('soundboards', b.id)"><span class="icon">image</span>{{ b.art ? 'Change image' : 'Set image' }}</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(b.id, b.name)"><span aria-hidden="true" class="icon">edit</span>Rename</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('soundboards', b.id)"><span aria-hidden="true" class="icon">image</span>{{ b.art ? 'Change image' : 'Set image' }}</button>
                   @if (b.art) {
-                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('soundboards', b.id, undefined)"><span class="icon">hide_image</span>Remove image</button>
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('soundboards', b.id, undefined)"><span aria-hidden="true" class="icon">hide_image</span>Remove image</button>
                   }
-                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(b.id, b.name)"><span class="icon">delete</span>Delete</button>
+                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(b.id, b.name)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
                 </div>
               </ng-template>
             </div>

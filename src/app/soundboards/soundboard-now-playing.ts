@@ -13,10 +13,10 @@ import { SoundboardPlayer } from './soundboard-player';
       <div class="np" role="button" echoKeyClick [title]="p.boardName + ' / ' + p.name" (click)="open(p.boardId)">
         <span class="name">{{ p.name }}</span>
         @if (p.loop) {
-          <span class="icon loop">repeat</span>
+          <span aria-hidden="true" class="icon loop">repeat</span>
         }
         <button type="button" class="stop" title="Stop" (click)="$event.stopPropagation(); player.stop(p.soundId)">
-          <span class="icon">close</span>
+          <span aria-hidden="true" class="icon">close</span>
         </button>
         <span class="bar" [style.width.%]="p.progress * 100"></span>
       </div>

@@ -13,7 +13,7 @@ import { DiscordSettings } from '../discord/discord-settings';
   template: `
     <div class="page">
       <div class="page-header">
-        <button class="icon-btn" type="button" title="Back" (click)="back()"><span class="icon">arrow_back</span></button>
+        <button class="icon-btn" type="button" title="Back" (click)="back()"><span aria-hidden="true" class="icon">arrow_back</span></button>
         <h1>Settings</h1>
       </div>
       <div class="sections">

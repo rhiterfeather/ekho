@@ -30,13 +30,13 @@ const MARGIN = 32;
     </div>
     @let z = log(view().zoom);
     <div class="zoom">
-      <span class="icon">zoom_out</span>
+      <span aria-hidden="true" class="icon">zoom_out</span>
       <input class="slider" type="range" min="0" [max]="maxLog" step="0.001" aria-label="Zoom" [value]="z" [style.--p]="(z / maxLog) * 100 + '%'"
         #zoomInput (input)="zoomTo(exp(+zoomInput.value))" />
-      <span class="icon">zoom_in</span>
+      <span aria-hidden="true" class="icon">zoom_in</span>
     </div>
     <div class="buttons">
-      <button class="btn reset" type="button" (click)="view.set(initial)"><span class="icon">restart_alt</span>Reset</button>
+      <button class="btn reset" type="button" (click)="view.set(initial)"><span aria-hidden="true" class="icon">restart_alt</span>Reset</button>
       <button class="btn" type="button" (click)="ref.close(null)">Cancel</button>
       <button class="btn primary" type="button" (click)="ref.close(crop())">Save</button>
     </div>

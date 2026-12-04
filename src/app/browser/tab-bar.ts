@@ -11,7 +11,7 @@ import { BrowserTabs } from './browser-tabs';
   host: { class: 'drag' },
   template: `
     <button type="button" class="tab home no-drag" [class.active]="tabs.activeTab() === null" (click)="tabs.showHome()">
-      <span class="icon">graphic_eq</span>Echo
+      <span aria-hidden="true" class="icon">graphic_eq</span>Echo
     </button>
     <div class="strip">
       @for (t of tabs.tabs(); track t.id) {
@@ -31,7 +31,7 @@ import { BrowserTabs } from './browser-tabs';
           } @else if (t.favicon) {
             <img class="fav" [src]="t.favicon" alt="" />
           } @else {
-            <span class="icon fav">public</span>
+            <span aria-hidden="true" class="icon fav">public</span>
           }
           <span class="title">{{ t.title }}</span>
           @if (t.playing || t.muted) {
@@ -42,16 +42,16 @@ import { BrowserTabs } from './browser-tabs';
               [title]="t.muted ? 'Unmute tab' : 'Mute tab'"
               (click)="$event.stopPropagation(); tabs.toggleMute(t.id)"
             >
-              <span class="icon">{{ t.muted ? 'volume_off' : 'volume_up' }}</span>
+              <span aria-hidden="true" class="icon">{{ t.muted ? 'volume_off' : 'volume_up' }}</span>
             </button>
           }
           <button type="button" class="mini" title="Close tab" (click)="$event.stopPropagation(); tabs.close(t.id)">
-            <span class="icon">close</span>
+            <span aria-hidden="true" class="icon">close</span>
           </button>
         </div>
       }
     </div>
-    <button type="button" class="add no-drag" title="New tab" (click)="tabs.open()"><span class="icon">add</span></button>
+    <button type="button" class="add no-drag" title="New tab" (click)="tabs.open()"><span aria-hidden="true" class="icon">add</span></button>
   `,
   styles: `
     :host {

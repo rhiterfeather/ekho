@@ -18,27 +18,27 @@ import { SoundboardPlayer } from './soundboard-player';
     @if (board(); as b) {
       <div class="page">
         <div class="head">
-          <button class="icon-btn" type="button" title="All soundboards" routerLink="/soundboards"><span class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="All soundboards" routerLink="/soundboards"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>
             {{ b.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span aria-hidden="true" class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
         </div>
         <div class="toolbar">
-          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span class="icon">tune</span>Reset sound volumes</button>
-          <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span class="icon">repeat</span>Loop all</button>
-          <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span class="icon">stop</span>Stop all</button>
+          <button class="btn" type="button" [disabled]="!b.sounds.length" (click)="resetVolumes()"><span aria-hidden="true" class="icon">tune</span>Reset sound volumes</button>
+          <button class="btn" type="button" [class.on]="allLoop()" [disabled]="!b.sounds.length" [title]="allLoop() ? 'Turn loop off for every sound' : 'Turn loop on for every sound'" (click)="toggleLoopAll()"><span aria-hidden="true" class="icon">repeat</span>Loop all</button>
+          <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span aria-hidden="true" class="icon">stop</span>Stop all</button>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="addTracks()"><span class="icon">add</span>Add sounds</button>
-          <button class="btn danger" type="button" (click)="remove()"><span class="icon">delete</span>Delete</button>
+          <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add sounds</button>
+          <button class="btn danger" type="button" (click)="remove()"><span aria-hidden="true" class="icon">delete</span>Delete</button>
         </div>
 
         @if (b.sounds.length === 0) {
           <div class="empty-state">
-            <span class="icon">library_music</span>
+            <span aria-hidden="true" class="icon">library_music</span>
             <p>This board is empty. Add sounds from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()"><span class="icon">add</span>Add sounds</button>
+            <button class="btn primary" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add sounds</button>
           </div>
         } @else {
           <div class="grid">
@@ -46,22 +46,22 @@ import { SoundboardPlayer } from './soundboard-player';
               <div class="card sound" role="button" echoKeyClick [class.playing]="player.isPlaying(r.sound.id)" [class.missing]="r.missing"
                 (click)="player.toggle(b.id, r.sound.id)">
                 <div class="top">
-                  <span class="icon state filled">{{ player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle' }}</span>
+                  <span aria-hidden="true" class="icon state filled">{{ player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle' }}</span>
                   <span class="title" [title]="r.sound.path">{{ r.name }}</span>
                   @if (r.missing) {
                     <span class="badge miss">missing</span>
                   }
                 </div>
                 <div class="controls" (click)="$event.stopPropagation()">
-                  <button class="icon-btn" type="button" title="Loop" [class.active]="r.sound.loop" (click)="patch(r.sound.id, { loop: !r.sound.loop })">
-                    <span class="icon">repeat</span>
+                  <button class="icon-btn" type="button" title="Loop" [class.active]="r.sound.loop" [attr.aria-pressed]="r.sound.loop" (click)="patch(r.sound.id, { loop: !r.sound.loop })">
+                    <span aria-hidden="true" class="icon">repeat</span>
                   </button>
                   <input class="slider" type="range" min="0" max="1" step="0.01" title="Sound volume" [value]="r.sound.volume" [style.--p.%]="r.sound.volume * 100"
                     #soundVol (input)="patch(r.sound.id, { volume: +soundVol.value })" />
-                  <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span class="icon">more_vert</span></button>
+                  <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span aria-hidden="true" class="icon">more_vert</span></button>
                   <ng-template #menu>
                     <div class="menu" cdkMenu>
-                      <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)"><span class="icon">playlist_remove</span>Remove from board</button>
+                      <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)"><span aria-hidden="true" class="icon">playlist_remove</span>Remove from board</button>
                     </div>
                   </ng-template>
                 </div>
@@ -76,7 +76,7 @@ import { SoundboardPlayer } from './soundboard-player';
     } @else {
       <div class="page">
         <div class="empty-state">
-          <span class="icon">search_off</span>
+          <span aria-hidden="true" class="icon">search_off</span>
           <p>Soundboard not found.</p>
           <a class="btn" routerLink="/soundboards">Back to soundboards</a>
         </div>

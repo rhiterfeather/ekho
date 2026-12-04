@@ -42,17 +42,17 @@ import { AudioDevicesService } from './audio-devices';
                 <span class="sys">{{ i.label }}</span>
               }
             </span>
-            <button class="icon-btn" type="button" title="Rename input" (click)="rename(i)"><span class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename input" (click)="rename(i)"><span aria-hidden="true" class="icon">edit</span></button>
             @if (state === 'missing') {
               <span class="status">Not connected</span>
             } @else if (state && state !== 'ok') {
               <span class="status" [title]="state">Error</span>
             }
-            <button class="icon-btn" type="button" title="Remove input" (click)="audio.remove(i.deviceId)"><span class="icon">close</span></button>
+            <button class="icon-btn" type="button" title="Remove input" (click)="audio.remove(i.deviceId)"><span aria-hidden="true" class="icon">close</span></button>
           </div>
           <div class="controls">
             <button class="icon-btn" type="button" [class.active]="i.muted" [attr.aria-pressed]="i.muted" [title]="i.muted ? 'Unmute' : 'Mute'" (click)="audio.patch(i.deviceId, { muted: !i.muted })">
-              <span class="icon">{{ i.muted ? 'volume_off' : 'volume_up' }}</span>
+              <span aria-hidden="true" class="icon">{{ i.muted ? 'volume_off' : 'volume_up' }}</span>
             </button>
             <input class="slider vol" type="range" min="0" max="1" step="0.01" [attr.aria-label]="(i.name ?? i.label) + ' volume'" [value]="i.volume" [style.--p]="i.volume * 100 + '%'"
               #vol (input)="vol.style.setProperty('--p', +vol.value * 100 + '%'); audio.previewVolume(i.deviceId, +vol.value)" (change)="audio.patch(i.deviceId, { volume: +vol.value })" />
@@ -67,7 +67,7 @@ import { AudioDevicesService } from './audio-devices';
         </div>
       }
       @if (loopRisk()) {
-        <p class="warn"><span class="icon">warning</span>If an input is the same cable This Computer output plays on, turn off its "Include in This Computer output", or the sound loops back on itself.</p>
+        <p class="warn"><span aria-hidden="true" class="icon">warning</span>If an input is the same cable This Computer output plays on, turn off its "Include in This Computer output", or the sound loops back on itself.</p>
       }
       <select class="input wide" aria-label="Add an input" #add (change)="addInput(add)" [disabled]="!addable().length">
         <option value="" selected disabled hidden>{{ addable().length ? 'Add an input…' : audio.devices().inputs.length ? 'Every input device is added' : 'No input devices found' }}</option>

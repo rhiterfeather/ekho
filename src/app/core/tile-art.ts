@@ -13,7 +13,7 @@ import { NotifyService } from './notify';
   selector: 'echo-tile-art',
   template: `
     @if (!art()) {
-      <span class="icon">{{ icon() }}</span>
+      <span aria-hidden="true" class="icon">{{ icon() }}</span>
     }
     <ng-content />
   `,
