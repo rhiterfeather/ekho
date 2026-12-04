@@ -18,3 +18,6 @@ export const CHIP_COLORS: readonly string[] = [
   '#458588', // dark blue
   '#a8528a', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark)
 ];
+
+/** Art color for the i-th collection tile (crates, playlists, soundboards). */
+export const chipColor = (i: number): string => CHIP_COLORS[i % CHIP_COLORS.length];

@@ -329,10 +329,10 @@ const VIEWS = new Map<string, View>();
         border-color: var(--text-faint);
       }
       &.playing {
-        border-color: var(--green);
-        background: color-mix(in srgb, var(--green) 12%, var(--bg-2));
-        color: var(--green);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--green) 30%, transparent);
+        border-color: var(--yellow);
+        background: color-mix(in srgb, var(--yellow) 12%, var(--bg-2));
+        color: var(--yellow);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--yellow) 30%, transparent);
       }
       &.missing {
         opacity: 0.5;
@@ -468,11 +468,11 @@ const VIEWS = new Map<string, View>();
         background: var(--bg-2);
       }
       &.playing td {
-        background: color-mix(in srgb, var(--green) 9%, var(--bg-1));
+        background: color-mix(in srgb, var(--yellow) 9%, var(--bg-1));
       }
       &.playing .title,
       &.playing .state {
-        color: var(--green);
+        color: var(--yellow);
       }
       &.missing {
         cursor: not-allowed;

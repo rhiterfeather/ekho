@@ -116,7 +116,7 @@ Feature-specific payload types live in `shared/<feature>.ts`.
   selector prefix `echo-`.
 - Styling: use the tokens and primitives in `src/styles.scss` (`--bg-*`, `--text*`, `--yellow`, `--green`,
   `--red`, `--select`, `.btn`,
-  `.icon-btn`, `.card`, `.chip`, `.slider`, `.input`...). Icons: Material Symbols Rounded via `<span class="icon">play_arrow</span>`.
+  `.icon-btn`, `.card`, `.tile`, `.chip`, `.slider`, `.input`...). Icons: Material Symbols Rounded via `<span class="icon">play_arrow</span>`.
 - Shared helpers: `DataStore` (library data + common mutations), `SettingsStore`, `DialogService`
   (prompt/confirm), `NotifyService` (toasts), `mediaUrl(path)`, `trackName(path)`, `echoReorder`
   (drag-to-reorder within a list).

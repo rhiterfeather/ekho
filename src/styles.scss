@@ -51,7 +51,7 @@
 
   --yellow: #fabd2f; // primary accent
   --orange: #fe8019;
-  --green: #b8bb26; // playing / connected
+  --green: #b8bb26; // sounds (sound tray, soundboards) / connected; music playback is yellow
   --gold: #d79921;
   --red: #fb4934; // danger / missing
   --select: #8ec07c; // selected items (aqua)
@@ -424,6 +424,83 @@ select.input {
   background: var(--bg-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+// Collection tiles (crates, playlists, soundboards). Pages add their own art contents and live states.
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  &:hover {
+    border-color: var(--text-faint);
+  }
+  &.current {
+    border-color: var(--yellow);
+    &.live {
+      box-shadow: var(--glow);
+    }
+  }
+  > .art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, var(--bg-1)), color-mix(in srgb, var(--c) 12%, var(--bg-1)));
+    color: #fbf1c7;
+    > .icon {
+      font-size: 44px;
+      opacity: 0.8;
+    }
+  }
+  > .meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    > .text {
+      flex: 1;
+      min-width: 0;
+    }
+    .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .count {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-dim);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    // Now-playing status sits under the name, never on the art (which may become a user image).
+    .now {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      color: var(--yellow);
+      echo-eq-bars {
+        flex: none;
+        font-size: 13px; /* whole 3px bars: (13px - 2 gaps of 2px) / 3 */
+      }
+      .t {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
 }
 
 .chip {

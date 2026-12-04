@@ -1,16 +1,17 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
+import { chipColor } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { Reorder } from '../core/reorder';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'echo-soundboards-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick, Reorder],
+  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick, Reorder],
   template: `
     <div class="page">
       <div class="page-header">
@@ -26,30 +27,35 @@ import { SoundboardPlayer } from './soundboard-player';
           <button class="btn primary" type="button" (click)="create()"><span class="icon">add</span>Create a soundboard</button>
         </div>
       } @else {
-        <div class="grid">
-          @for (b of boards(); track b.id) {
+        <div class="tile-grid">
+          @for (b of boards(); track b.id; let i = $index) {
+            @let n = player.playingOnBoard(b.id);
             <div
-              class="card board"
-              [class.live]="player.playingOnBoard(b.id) > 0"
+              class="card tile board"
+              [class.live]="n > 0"
               role="link"
               echoKeyClick
               [echoReorder]="b.id"
               (moved)="store.reorder('soundboards', $event, b.id)"
-              (click)="open(b.id)"
+              [routerLink]="['/soundboards', b.id]"
             >
-              <span class="icon big">grid_view</span>
-              <div class="info">
-                <div class="name">{{ b.name }}</div>
-                <div class="meta">
-                  {{ b.sounds.length | plural: 'sound' }}
-                  @if (player.playingOnBoard(b.id); as n) {
-                    <span class="now"><span class="led on"></span>{{ n }} playing</span>
-                  }
-                </div>
+              <div class="art" [style.--c]="color(i)">
+                <span class="icon">grid_view</span>
               </div>
-              <button class="icon-btn menu-btn" type="button" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                <span class="icon">more_vert</span>
-              </button>
+              <div class="meta">
+                <div class="text">
+                  <div class="name" [title]="b.name">{{ b.name }}</div>
+                  <div class="count">
+                    {{ b.sounds.length | plural: 'sound' }}
+                    @if (n) {
+                      <span class="now">· {{ n }} playing</span>
+                    }
+                  </div>
+                </div>
+                <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                  <span class="icon">more_vert</span>
+                </button>
+              </div>
               <ng-template #menu>
                 <div class="menu" cdkMenu>
                   <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(b.id, b.name)"><span class="icon">edit</span>Rename</button>
@@ -63,51 +69,13 @@ import { SoundboardPlayer } from './soundboard-player';
     </div>
   `,
   styles: `
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
+    /* Sounds are green app-wide (pads, sound tray); several can play at once, so a live board glows green
+       instead of taking the yellow "current" state crates and playlists use. */
+    .board.live {
+      border-color: var(--green);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--green) 45%, transparent);
     }
-    .board {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-      transition: border-color 0.12s;
-      &:hover {
-        border-color: var(--yellow);
-      }
-      &.live {
-        border-color: color-mix(in srgb, var(--green) 60%, var(--border));
-      }
-    }
-    .big {
-      font-size: 32px;
-      color: var(--yellow);
-    }
-    .info {
-      flex: 1;
-      min-width: 0;
-    }
-    .name {
-      overflow: hidden;
-      font-size: 16px;
-      font-weight: 600;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-dim);
-      font-size: 12px;
-    }
-    .now {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .board .now {
       color: var(--green);
     }
   `,
@@ -120,13 +88,11 @@ export class SoundboardsPage {
 
   protected readonly boards = computed(() => this.store.data().soundboards);
 
-  protected open(id: string): void {
-    void this.router.navigate(['/soundboards', id]);
-  }
+  protected readonly color = chipColor;
 
   protected async create(): Promise<void> {
     const name = await this.dialogs.promptNew('soundboard');
-    if (name) this.open(this.store.createSoundboard(name));
+    if (name) void this.router.navigate(['/soundboards', this.store.createSoundboard(name)]);
   }
 
   protected async rename(id: string, current: string): Promise<void> {
