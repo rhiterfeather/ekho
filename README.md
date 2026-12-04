@@ -16,6 +16,17 @@ bottom player bar shows whichever is playing. Soundboard sounds layer on top of 
 
 Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) (GPL-3.0). Kenku is a behavior/UX reference only: no Kenku code is copied or translated into Echo. Echo is released under the same license as a nod to the project that inspired it.
 
+## Install
+
+Download `Echo Setup <version>.exe` from [Releases](https://github.com/rhiterfeather/echo/releases) (Windows).
+The installer is not code-signed yet, so Windows SmartScreen will warn about it: click **More info → Run anyway**.
+
+## Streaming responsibly
+
+Echo streams through **your own** Discord bot, so you are responsible for what it plays. Streaming music you
+don't have the rights to (including audio from sites like YouTube) into Discord may break those sites' terms of
+service, Discord's terms, or copyright law.
+
 ## Running
 
 ```bash
@@ -131,4 +142,8 @@ Feature-specific payload types live in `shared/<feature>.ts`.
 
 ## License
 
-[GPL-3.0-or-later](LICENSE).
+Copyright (C) 2026 rhiterfeather
+
+Echo is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the license for details.
