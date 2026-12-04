@@ -1,53 +1,27 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, signal, untracked } from '@angular/core';
 import type { Playlist } from '../../../shared/data';
-import { DataStore } from '../core/data-store';
-import { mediaUrl, trackName } from '../core/media';
-import { NotifyService } from '../core/notify';
-import { LibraryStore } from '../library/library-store';
-import { claimDeck } from './music-deck';
+import { trackName } from '../core/media';
+import { DeckPlayer } from './music-deck';
 import { EMPTY_QUEUE, advance, rebuild, retreat, start, track, type QueueCtx, type QueueState } from './playlist-queue';
-import { Volumes } from './volumes';
 
-/** The one playlist player: a single HTMLAudioElement; the play order comes from playlist-queue.ts. */
+/** The one playlist player, on the music deck; the play order comes from playlist-queue.ts. */
 @Injectable({ providedIn: 'root' })
-export class PlaylistPlayer {
-  private readonly store = inject(DataStore);
-  private readonly library = inject(LibraryStore);
-  private readonly notify = inject(NotifyService);
-  private readonly volumes = inject(Volumes);
-  private readonly audio = new Audio();
-
+export class PlaylistPlayer extends DeckPlayer {
   readonly playlistId = signal<string | null>(null);
   readonly entryId = signal<string | null>(null);
-  readonly playing = signal(false);
-  readonly currentTime = signal(0);
-  readonly duration = signal(0);
 
   readonly playlist = computed(() => this.store.data().playlists.find((p) => p.id === this.playlistId()) ?? null);
-  readonly currentPath = computed(() => this.playlist()?.entries.find((e) => e.id === this.entryId())?.path ?? null);
   readonly title = computed(() => {
-    const p = this.currentPath();
-    return p ? trackName(p) : null;
+    const path = this.playlist()?.entries.find((e) => e.id === this.entryId())?.path;
+    return path ? trackName(path) : null;
   });
 
   private queue: QueueState = EMPTY_QUEUE;
   private failed = new Set<string>();
   private dir: 1 | -1 = 1;
-  private readonly release = () => this.stop();
 
   constructor() {
-    const a = this.audio;
-    a.addEventListener('timeupdate', () => this.currentTime.set(a.currentTime));
-    a.addEventListener('durationchange', () => this.duration.set(Number.isFinite(a.duration) ? a.duration : 0));
-    a.addEventListener('play', () => this.playing.set(true));
-    a.addEventListener('pause', () => this.playing.set(false));
-    a.addEventListener('ended', () => this.next());
-    a.addEventListener('error', () => this.onError());
-
-    effect(() => {
-      a.volume = this.volumes.music();
-      a.muted = this.volumes.musicMuted();
-    });
+    super();
     // Edits while playing: remember where the current entry sits; deleting the playlist stops playback.
     effect(() => {
       const p = this.playlist();
@@ -55,11 +29,6 @@ export class PlaylistPlayer {
         if (this.playlistId() && !p) this.stop();
         else if (p) this.queue = track(this.queue, p.entries.map((e) => e.id));
       });
-    });
-    // Library switch
-    effect(() => {
-      this.store.root();
-      untracked(() => this.stop());
     });
   }
 
@@ -76,12 +45,6 @@ export class PlaylistPlayer {
       return;
     }
     this.apply(q);
-  }
-
-  toggle(): void {
-    if (!this.entryId()) return;
-    if (this.audio.paused) void this.audio.play().catch(() => {});
-    else this.audio.pause();
   }
 
   /** Skip forward (button, track end, or load error); stops when there is nothing left. */
@@ -108,11 +71,6 @@ export class PlaylistPlayer {
     else this.apply(r.state);
   }
 
-  seek(seconds: number): void {
-    this.audio.currentTime = seconds;
-    this.currentTime.set(seconds);
-  }
-
   toggleLoop(id = this.playlistId()): void {
     const p = this.byId(id);
     if (p) this.patch(id, { loop: !p.loop });
@@ -125,17 +83,29 @@ export class PlaylistPlayer {
     if (id === this.playlistId()) this.queue = rebuild(this.queue, this.ctx(this.byId(id)!)); // the current track keeps playing
   }
 
-  stop(): void {
-    if (!this.playlistId() && !this.entryId()) return;
+  protected loaded(): boolean {
+    return this.playlistId() !== null || this.entryId() !== null;
+  }
+
+  protected unload(): void {
     this.playlistId.set(null);
     this.entryId.set(null);
     this.queue = EMPTY_QUEUE;
-    this.audio.pause();
-    this.audio.removeAttribute('src');
-    this.audio.load();
-    this.currentTime.set(0);
-    this.duration.set(0);
-    this.playing.set(false);
+  }
+
+  protected onEnded(): void {
+    this.next();
+  }
+
+  protected onError(): void {
+    const id = this.entryId();
+    const p = this.playlist();
+    if (!id || !p) return;
+    this.failed.add(id);
+    if (this.dir === 1) return this.next();
+    const r = retreat(this.queue, this.ctx(p), 0);
+    if (r.restart) this.next();
+    else this.apply(r.state);
   }
 
   private byId(id: string | null): Playlist | null {
@@ -157,26 +127,11 @@ export class PlaylistPlayer {
     };
   }
 
-  private onError(): void {
-    const id = this.entryId();
-    const p = this.playlist();
-    if (!id || !p) return;
-    this.failed.add(id);
-    if (this.dir === 1) return this.next();
-    const r = retreat(this.queue, this.ctx(p), 0);
-    if (r.restart) this.next();
-    else this.apply(r.state);
-  }
-
   private apply(q: QueueState): void {
-    const p = this.playlist();
-    const path = p?.entries.find((e) => e.id === q.cur)?.path;
+    const path = this.playlist()?.entries.find((e) => e.id === q.cur)?.path;
     if (!path) return this.stop();
-    claimDeck(this.release); // a crate track stops
     this.queue = q;
     this.entryId.set(q.cur);
-    this.currentTime.set(0);
-    this.audio.src = mediaUrl(path);
-    void this.audio.play().catch(() => {}); // AbortError when a newer track replaced this one
+    this.load(path); // a crate track stops
   }
 }

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
 import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
+import type { DeckPlayer } from './music-deck';
 import { PlaylistPlayer } from './playlist-player';
 import { Volumes } from './volumes';
 
@@ -196,8 +197,8 @@ export class PlayerBar {
   protected readonly fmt = formatTime;
   /** The crate holds the music deck (otherwise the playlist player, playing or idle). */
   protected readonly crate = computed(() => this.cr.crate() !== null);
-  /** Transport and scrubber act on whichever player holds the deck; both have the same members. Volume is app-wide (Volumes). */
-  protected readonly deck = computed<PlaylistPlayer | CratePlayer>(() => (this.crate() ? this.cr : this.pl));
+  /** Transport and scrubber act on whichever player holds the deck. Volume is app-wide (Volumes). */
+  protected readonly deck = computed<DeckPlayer>(() => (this.crate() ? this.cr : this.pl));
   protected readonly active = computed(() => this.crate() || this.pl.playlist() !== null);
   protected readonly loop = computed(() => (this.crate() ? !!this.cr.track()?.loop : !!this.pl.playlist()?.loop));
   protected readonly seekPct = computed(() => (this.deck().duration() ? (this.deck().currentTime() / this.deck().duration()) * 100 : 0));

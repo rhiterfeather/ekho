@@ -1,26 +1,12 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DataStore } from '../core/data-store';
-import { mediaUrl, trackName } from '../core/media';
-import { NotifyService } from '../core/notify';
-import { LibraryStore } from '../library/library-store';
-import { claimDeck } from '../player/music-deck';
-import { Volumes } from '../player/volumes';
+import { Injectable, computed, effect, signal, untracked } from '@angular/core';
+import { trackName } from '../core/media';
+import { DeckPlayer } from '../player/music-deck';
 
 /** Plays one crate track at a time on the music deck it shares with the playlist player. */
 @Injectable({ providedIn: 'root' })
-export class CratePlayer {
-  private readonly store = inject(DataStore);
-  private readonly library = inject(LibraryStore);
-  private readonly notify = inject(NotifyService);
-  private readonly volumes = inject(Volumes);
-  private readonly audio = new Audio();
-  private readonly release = () => this.stop();
-
+export class CratePlayer extends DeckPlayer {
   readonly crateId = signal<string | null>(null);
   readonly trackId = signal<string | null>(null);
-  readonly playing = signal(false);
-  readonly currentTime = signal(0);
-  readonly duration = signal(0);
 
   readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.crateId()) ?? null);
   /** The loaded track; null when nothing from a crate is on the deck. */
@@ -31,32 +17,12 @@ export class CratePlayer {
   });
 
   constructor() {
-    const a = this.audio;
-    a.addEventListener('timeupdate', () => this.currentTime.set(a.currentTime));
-    a.addEventListener('durationchange', () => this.duration.set(Number.isFinite(a.duration) ? a.duration : 0));
-    a.addEventListener('play', () => this.playing.set(true));
-    a.addEventListener('pause', () => this.playing.set(false));
-    a.addEventListener('ended', () => this.stop()); // only without loop: a looping element never ends
-    a.addEventListener('error', () => {
-      if (!this.trackId()) return; // stop() clearing the src fires an error too
-      this.notify.error(`Could not play "${this.title()}".`);
-      this.stop();
-    });
-
+    super();
     // Loop applies live; the track or crate going away stops playback.
     effect(() => {
       const t = this.track();
-      a.loop = t?.loop ?? false;
+      this.audio.loop = t?.loop ?? false;
       if (!t) untracked(() => this.stop());
-    });
-    effect(() => {
-      a.volume = this.volumes.music();
-      a.muted = this.volumes.musicMuted();
-    });
-    // Library switch
-    effect(() => {
-      this.store.root();
-      untracked(() => this.stop());
     });
   }
 
@@ -71,12 +37,9 @@ export class CratePlayer {
       this.notify.error(`"${trackName(t.path)}" is missing from the library.`);
       return;
     }
-    claimDeck(this.release); // a playing playlist stops
     this.crateId.set(crateId);
     this.trackId.set(trackId);
-    this.currentTime.set(0);
-    this.audio.src = mediaUrl(t.path);
-    void this.audio.play().catch(() => {}); // AbortError when a newer track replaced this one; real failures fire 'error'
+    this.load(t.path); // a playing playlist stops
   }
 
   /** Row/pin click: the current track stops, any other track replaces it. */
@@ -85,33 +48,27 @@ export class CratePlayer {
     else this.play(crateId, trackId);
   }
 
-  /** Pause/resume. */
-  toggle(): void {
-    if (!this.trackId()) return;
-    if (this.audio.paused) void this.audio.play().catch(() => {});
-    else this.audio.pause();
-  }
-
-  /** Loop of the current track (the player bar's repeat button). */
+  /** Loop of the current track. */
   toggleLoop(): void {
     const id = this.trackId(), crateId = this.crateId();
     if (id && crateId) this.store.updateCrate(crateId, (c) => ({ ...c, tracks: c.tracks.map((t) => (t.id === id ? { ...t, loop: !t.loop } : t)) }));
   }
 
-  seek(seconds: number): void {
-    this.audio.currentTime = seconds;
-    this.currentTime.set(seconds);
+  protected loaded(): boolean {
+    return this.trackId() !== null;
   }
 
-  stop(): void {
-    if (!this.crateId() && !this.trackId()) return;
+  protected unload(): void {
     this.crateId.set(null);
     this.trackId.set(null);
-    this.audio.pause();
-    this.audio.removeAttribute('src');
-    this.audio.load();
-    this.currentTime.set(0);
-    this.duration.set(0);
-    this.playing.set(false);
+  }
+
+  protected onEnded(): void {
+    this.stop();
+  }
+
+  protected onError(): void {
+    this.notify.error(`Could not play "${this.title()}".`);
+    this.stop();
   }
 }
