@@ -11,7 +11,7 @@ import { PluralPipe } from '../core/plural';
 import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
 import { EqBars } from '../player/eq-bars';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, nextSort, sortItems, toggleValue, valuesOf, type Filters, type Sort } from './crate-filter';
+import { EMPTY, countValues, filterItems, isUsed, nextSort, sortItems, toggleValue, valuesOf, type Filters, type Sort } from './crate-filter';
 import { CrateFilterPanel } from './crate-filter-panel';
 import { CratePlayer } from './crate-player';
 
@@ -95,8 +95,8 @@ const VIEWS = new Map<string, View>();
             @if (usedCats().length) {
               <button class="btn" type="button" [class.on]="view().filterOpen" (click)="setView({ filterOpen: !view().filterOpen })">
                 <span class="icon">filter_list</span>Filters
-                @if (activeCount()) {
-                  <span class="badge">{{ activeCount() }}</span>
+                @if (activeChips().length) {
+                  <span class="badge">{{ activeChips().length }}</span>
                 }
               </button>
             }
@@ -581,7 +581,7 @@ export class CratePage {
       return t ? [{ id, path: t.path, name: trackName(t.path), missing: this.library.isMissing(t.path) }] : [];
     });
   });
-  protected readonly activeCount = computed(() => activeFilterCount(this.view().filters));
+  /** Only filters of the shown categories: a deleted or unused category's leftover filter neither filters nor counts. */
   protected readonly activeChips = computed(() =>
     this.usedCats().flatMap((c) => {
       const f = this.view().filters[c.id];

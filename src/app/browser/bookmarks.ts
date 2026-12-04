@@ -1,10 +1,12 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { KeyClick } from '../core/key-click';
 import { SettingsStore } from '../core/settings-store';
 import { BrowserTabs } from './browser-tabs';
 
 /** Collapsible sidebar section. "+" bookmarks the active browser tab; click opens it in a new tab. */
 @Component({
   selector: 'echo-bookmarks',
+  imports: [KeyClick],
   template: `
     <div class="head">
       <button type="button" class="toggle" (click)="open.set(!open())">
@@ -30,7 +32,7 @@ import { BrowserTabs } from './browser-tabs';
             <input #field class="edit" [value]="b.name" spellcheck="false" (keydown.enter)="commit(field.value)" (keydown.escape)="draft.set(null)" (blur)="draft.set(null)" />
           </div>
         } @else {
-          <div class="row" role="button" tabindex="0" [title]="b.url" (click)="tabs.open(b.url)" (keydown.enter)="tabs.open(b.url)">
+          <div class="row" role="button" echoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
             <span class="icon">bookmark</span>
             <span class="name">{{ b.name }}</span>
             <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })"><span class="icon">edit</span></button>

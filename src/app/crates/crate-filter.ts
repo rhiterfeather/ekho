@@ -89,7 +89,3 @@ export function toggleValue(filters: Filters, catId: string, value: string): Fil
   const cur = Array.isArray(filters[catId]) ? filters[catId] : [];
   return { ...filters, [catId]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] };
 }
-
-export function activeFilterCount(filters: Filters): number {
-  return Object.values(filters).reduce<number>((n, f) => n + (Array.isArray(f) ? f.length : f.trim() ? 1 : 0), 0);
-}

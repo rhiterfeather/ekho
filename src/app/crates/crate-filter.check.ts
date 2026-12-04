@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Category } from '../../../shared/data.ts';
-import { EMPTY, activeFilterCount, countValues, filterItems, isUsed, matchesSearch, nextSort, sortItems, toggleValue, valuesOf, type Item } from './crate-filter.ts';
+import { EMPTY, countValues, filterItems, isUsed, matchesSearch, nextSort, sortItems, toggleValue, valuesOf, type Item } from './crate-filter.ts';
 
 const cats: Category[] = [
   { id: 'mood', name: 'Mood', type: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
@@ -44,7 +44,6 @@ assert.deepEqual(c.values, [{ value: 'Calm', count: 1 }, { value: 'Tense', count
 assert.equal(c.empty, 2);
 assert.deepEqual(countValues([{ name: 'x', values: { type: 'Zed' } }], cats[1]).values, [{ value: 'Zed', count: 1 }]);
 assert.ok(isUsed(items, cats[2]) && !isUsed([items[3]], cats[0]));
-assert.equal(activeFilterCount({ mood: ['a', 'b'], note: ' ', type: [] }), 2);
 assert.deepEqual(toggleValue({ mood: ['a'] }, 'mood', 'b'), { mood: ['a', 'b'] });
 assert.deepEqual(toggleValue({ mood: ['a', 'b'] }, 'mood', 'a'), { mood: ['b'] });
 assert.deepEqual(toggleValue({ note: 'x' }, 'type', EMPTY), { note: 'x', type: [EMPTY] });

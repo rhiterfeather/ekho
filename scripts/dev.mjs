@@ -62,7 +62,8 @@ function restartElectron() {
 }
 
 const watcher = run(process.execPath, ['scripts/build-electron.mjs', '--watch']);
-watcher.stdout.on('data', (d) => { if (electron && /rebuilt/.test(String(d))) restartElectron(); });
+// Not after a failed build (`rebuilt with N error(s)`): the old bundle would just restart.
+watcher.stdout.on('data', (d) => { const s = String(d); if (electron && /rebuilt/.test(s) && !/rebuilt with/.test(s)) restartElectron(); });
 run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', PORT]);
 
 const deadline = Date.now() + 180_000;

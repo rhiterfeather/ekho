@@ -580,10 +580,8 @@ export class LibraryPage {
   protected async trash(): Promise<void> {
     const paths = [...this.selected()];
     if (!paths.length) return;
-    const d = this.data.data();
-    const used = new Set(Object.values(ADD_KINDS).flatMap((k) => k.list(d).flatMap((x) => x.paths)));
     const files = this.lib.filesUnder(paths);
-    const inUse = files.filter((f) => used.has(f)).length;
+    const inUse = files.filter((f) => this.lib.membership().has(f)).length;
     const what = paths.length === 1 ? `"${this.lib.tree().nodes.get(paths[0])?.name ?? paths[0]}"` : `${paths.length} items`;
     const ok = await this.dialogs.confirm({
       title: 'Delete to Recycle Bin',

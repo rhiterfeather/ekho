@@ -17,5 +17,4 @@ contextBridge.exposeInMainWorld('echo', {
     ipcRenderer.on(channel, wrapped);
     return () => ipcRenderer.removeListener(channel, wrapped);
   },
-  platform: process.platform,
 });

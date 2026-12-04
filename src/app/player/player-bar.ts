@@ -40,7 +40,7 @@ function formatTime(s: number): string {
 
       <div class="center">
         <div class="btns">
-          <button class="icon-btn" [class.active]="!crate() && pl.playlist()?.shuffle" [disabled]="!pl.playlist()" title="Shuffle" (click)="pl.toggleShuffle()">
+          <button class="icon-btn" [class.active]="pl.playlist()?.shuffle" [disabled]="!pl.playlist()" title="Shuffle" (click)="pl.toggleShuffle()">
             <span class="icon">shuffle</span>
           </button>
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Previous" (click)="pl.previous()">

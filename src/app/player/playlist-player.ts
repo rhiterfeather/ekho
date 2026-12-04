@@ -41,7 +41,7 @@ export class PlaylistPlayer {
     a.addEventListener('durationchange', () => this.duration.set(Number.isFinite(a.duration) ? a.duration : 0));
     a.addEventListener('play', () => this.playing.set(true));
     a.addEventListener('pause', () => this.playing.set(false));
-    a.addEventListener('ended', () => this.go(1));
+    a.addEventListener('ended', () => this.next());
     a.addEventListener('error', () => this.onError());
 
     effect(() => {
@@ -84,8 +84,19 @@ export class PlaylistPlayer {
     else this.audio.pause();
   }
 
+  /** Skip forward (button, track end, or load error); stops when there is nothing left. */
   next(): void {
-    this.go(1);
+    const p = this.playlist();
+    if (!p || !this.queue.cur) return;
+    this.dir = 1;
+    const ctx = this.ctx(p);
+    const q = advance(this.queue, ctx);
+    if (q) this.apply(q);
+    else {
+      const allBad = ctx.ids.length > 0 && !ctx.ids.some(ctx.ok);
+      this.stop();
+      if (allBad) this.notify.error('None of the tracks in this playlist can be played.');
+    }
   }
 
   previous(): void {
@@ -146,29 +157,14 @@ export class PlaylistPlayer {
     };
   }
 
-  /** Skip forward (button, track end, or load error); stops when there is nothing left. */
-  private go(dir: 1 | -1): void {
-    const p = this.playlist();
-    if (!p || !this.queue.cur) return;
-    this.dir = dir;
-    const ctx = this.ctx(p);
-    const q = advance(this.queue, ctx);
-    if (q) this.apply(q);
-    else {
-      const allBad = ctx.ids.length > 0 && !ctx.ids.some(ctx.ok);
-      this.stop();
-      if (allBad) this.notify.error('None of the tracks in this playlist can be played.');
-    }
-  }
-
   private onError(): void {
     const id = this.entryId();
     const p = this.playlist();
     if (!id || !p) return;
     this.failed.add(id);
-    if (this.dir === 1) return this.go(1);
+    if (this.dir === 1) return this.next();
     const r = retreat(this.queue, this.ctx(p), 0);
-    if (r.restart) this.go(1);
+    if (r.restart) this.next();
     else this.apply(r.state);
   }
 

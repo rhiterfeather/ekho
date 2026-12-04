@@ -122,7 +122,11 @@ const dirOf = (rel: string) => rel.slice(0, Math.max(rel.lastIndexOf('/'), 0));
 const baseOf = (rel: string) => rel.slice(rel.lastIndexOf('/') + 1);
 const join = (dir: string, name: string) => (dir ? `${dir}/${name}` : name);
 /** Items that are not inside another listed item. */
-const topLevel = (rels: string[]) => [...new Set(rels)].filter((p) => !rels.some((q) => q !== p && p.startsWith(q + '/')));
+function topLevel(rels: unknown): string[] {
+  // A bare string would otherwise be spread into single characters (and those trashed or moved).
+  if (!Array.isArray(rels) || !rels.every((r) => typeof r === 'string')) throw new Error('Invalid paths');
+  return [...new Set(rels)].filter((p) => !rels.some((q) => q !== p && p.startsWith(q + '/')));
+}
 
 /** Audio files that changed path when `from` (a file or folder) became `to`. */
 function movedFiles(files: LibraryFile[], from: string, to: string): Move[] {
@@ -175,7 +179,10 @@ export function registerLibrary(window: BrowserWindow): void {
     for (const from of topLevel(rels)) {
       abs(from);
       const name = baseOf(from);
-      if (dest === from || dest.startsWith(from + '/')) throw new Error(`Cannot move "${name}" into itself`);
+      // Windows paths are case-insensitive: "Music" into "music/Sub" is into itself too.
+      const f = from.toLowerCase();
+      const d = dest.toLowerCase();
+      if (d === f || d.startsWith(f + '/')) throw new Error(`Cannot move "${name}" into itself`);
       const to = join(dest, name);
       if (to === from) continue;
       if (exists(abs(to)) || taken.has(to.toLowerCase())) throw new Error(`"${name}" already exists in ${dest ? `"${dest}"` : 'the library root'}`);
@@ -219,7 +226,11 @@ export function registerLibrary(window: BrowserWindow): void {
   handle(
     'library:open',
     async (rel: string) => {
-      const err = await shell.openPath(abs(rel, true));
+      // Folders and audio only: openPath would also launch an .exe/.bat/.lnk sitting in the library.
+      const target = abs(rel, true);
+      const isDir = (await fs.promises.stat(target).catch(() => null))?.isDirectory();
+      if (!isDir && !isAudioPath(rel)) throw new Error('Only folders and audio files can be opened');
+      const err = await shell.openPath(target);
       if (err) throw new Error(err);
     },
     false,

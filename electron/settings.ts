@@ -110,5 +110,4 @@ export function registerSettings(): void {
     await fs.promises.copyFile(botIconPath(), r.filePath);
     return true;
   });
-  ipcMain.handle('app:path-exists', (_e, p: unknown) => typeof p === 'string' && fs.existsSync(p));
 }

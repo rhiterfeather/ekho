@@ -8,6 +8,7 @@ import { DialogService } from '../core/dialogs';
 import { CHIP_COLORS } from '../core/media';
 import { plural } from '../core/plural';
 import { sameList } from '../core/same-list';
+import { valuesOf } from '../crates/crate-filter';
 import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops';
 import { DeleteValueDialog, type DeleteValueOptions } from './delete-value-dialog';
 
@@ -260,7 +261,7 @@ export class CategoriesPage {
 
   protected async remove(c: Category): Promise<void> {
     const d = this.store.data();
-    const n = Object.values(d.tracks).filter((t) => t.values[c.id] !== undefined).length;
+    const n = Object.values(d.tracks).filter((t) => valuesOf(t.values[c.id]).length).length;
     const ok = await this.dialogs.confirm({
       title: 'Delete category',
       message: `Delete "${c.name}"? Its values are removed from ${plural(n, 'track')}.`,

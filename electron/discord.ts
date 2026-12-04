@@ -308,6 +308,7 @@ function startAudio(): void {
   stopPcm ??= onPcm((pcm) => feed?.write(pcm));
   const p = getPlayer();
   if (feed && p.state.status !== voice.AudioPlayerStatus.Idle) return;
+  feed?.stream.destroy(); // the idle player no longer reads it; frees the native encoder
   feed = createOpusFeed();
   p.play(voice.createAudioResource(feed.stream, { inputType: voice.StreamType.Opus }));
 }
@@ -315,8 +316,9 @@ function startAudio(): void {
 function stopAudio(): void {
   stopPcm?.();
   stopPcm = null;
-  feed = null;
   player?.stop(true);
+  feed?.stream.destroy();
+  feed = null;
 }
 
 // --- IPC ---------------------------------------------------------------------------------------------------

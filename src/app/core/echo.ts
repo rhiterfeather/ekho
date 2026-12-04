@@ -3,7 +3,6 @@ interface EchoBridge {
   invoke(channel: string, ...args: unknown[]): Promise<unknown>;
   send(channel: string, ...args: unknown[]): void;
   on(channel: string, listener: (...args: unknown[]) => void): () => void;
-  platform: string;
 }
 
 declare global {
@@ -17,7 +16,6 @@ export const echo = {
   send: (channel: string, ...args: unknown[]) => window.echo.send(channel, ...args),
   /** Subscribe to a main -> renderer event; returns the unsubscribe function. */
   on: <T = void>(channel: string, listener: (payload: T) => void) => window.echo.on(channel, listener as (...args: unknown[]) => void),
-  platform: window.echo?.platform ?? 'unknown',
 };
 
 /** Message of an error thrown by an `invoke` (strips Electron's "Error invoking remote method" wrapper). */

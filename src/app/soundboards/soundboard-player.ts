@@ -1,11 +1,11 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DataStore } from '../core/data-store';
 import { mediaUrl, trackName } from '../core/media';
 import { NotifyService } from '../core/notify';
 import { LibraryStore } from '../library/library-store';
 import { Volumes } from '../player/volumes';
 
-export interface PlayingSound {
+interface PlayingSound {
   soundId: string;
   boardId: string;
   path: string;
@@ -66,7 +66,7 @@ export class SoundboardPlayer {
     let root = this.store.root();
     effect(() => {
       const next = this.store.root();
-      if (next !== root) this.stopAll();
+      if (next !== root) untracked(() => this.stopAll()); // stopAll reads `active`: not a dependency
       root = next;
     });
   }
@@ -100,6 +100,7 @@ export class SoundboardPlayer {
     el.muted = this.volumes.soundsMuted();
     el.addEventListener('ended', () => this.stop(soundId));
     el.addEventListener('error', () => {
+      if (this.els.get(soundId) !== el) return; // stop() clearing the src, not a real failure
       this.notify.error(`Could not play "${name}".`);
       this.stop(soundId);
     });

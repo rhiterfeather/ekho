@@ -9,6 +9,7 @@ export class SettingsStore {
   private readonly data = inject(DataStore);
   private readonly notify = inject(NotifyService);
   readonly settings = signal<AppSettings | null>(null);
+  private seq = 0;
 
   async load(): Promise<void> {
     this.settings.set(await echo.invoke<AppSettings>('settings:get'));
@@ -17,13 +18,19 @@ export class SettingsStore {
   /**
    * Merges `patch` into the settings (main validates and persists) and updates the signal.
    * Never rejects: a failure is shown as a toast and returns false, so callers may fire and forget.
+   * The signal updates right away, so a second change made before main answers builds on the first one
+   * instead of overwriting it; only the latest answer is applied.
    */
   async set(patch: Partial<AppSettings>): Promise<boolean> {
+    const mine = ++this.seq;
+    this.settings.update((s) => s && { ...s, ...patch });
     try {
-      this.settings.set(await echo.invoke<AppSettings>('settings:set', patch));
+      const saved = await echo.invoke<AppSettings>('settings:set', patch);
+      if (mine === this.seq) this.settings.set(saved);
       return true;
     } catch (err) {
       this.notify.error(`Could not save the settings: ${ipcErrorMessage(err)}`);
+      if (mine === this.seq) await this.load().catch(() => undefined); // drop the optimistic change
       return false;
     }
   }

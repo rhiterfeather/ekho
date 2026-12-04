@@ -35,6 +35,7 @@ const muted = new Set<number>();
 const pending = new Map<number, number>();
 let requests = 0;
 let streaming = false;
+let pcm: AudioWorkletNode | null = null;
 
 /** Input devices by their saved device id, and the settings they should follow. */
 const inputs = new Map<string, OpenInput>();
@@ -52,7 +53,7 @@ async function start(): Promise<void> {
   if (process.argv.includes('--echo-silent')) local.volume = 0; // test runs: never audible
   document.body.append(local);
   await ctx.audioWorklet.addModule('mixer.worklet.js');
-  const pcm = new AudioWorkletNode(ctx, 'echo-pcm-frames', {
+  pcm = new AudioWorkletNode(ctx, 'echo-pcm-frames', {
     numberOfInputs: 1,
     numberOfOutputs: 0,
     channelCount: 2,
@@ -60,8 +61,9 @@ async function start(): Promise<void> {
     channelInterpretation: 'speakers',
   });
   pcm.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
-    if (streaming) ipcRenderer.send('mixer:pcm', e.data);
+    if (streaming) ipcRenderer.send('mixer:pcm', e.data); // drops frames already in flight when streaming stopped
   };
+  pcm.port.postMessage(streaming);
   toDiscord.connect(pcm);
   await ctx.resume();
   await local.play();
@@ -130,6 +132,7 @@ ipcRenderer.on('mixer:local', (_e, on: boolean) => {
 
 ipcRenderer.on('mixer:stream', (_e, on: boolean) => {
   streaming = on;
+  pcm?.port.postMessage(on);
 });
 
 // --- Input devices and the This Computer device ----------------------------------------------------------
