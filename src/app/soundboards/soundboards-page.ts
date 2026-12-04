@@ -1,18 +1,16 @@
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { CollectionTile } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
-import { KeyClick } from '../core/key-click';
 import { tileColors } from '../core/media';
 import { PluralPipe } from '../core/plural';
 import { Reorder } from '../core/reorder';
-import { TileArt, TileArtPicker } from '../core/tile-art';
 import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'echo-soundboards-page',
-  imports: [RouterLink, CdkMenu, CdkMenuItem, CdkMenuTrigger, PluralPipe, KeyClick, Reorder, TileArt],
+  imports: [CollectionTile, PluralPipe, Reorder],
   template: `
     <div class="page">
       <div class="page-header">
@@ -31,41 +29,21 @@ import { SoundboardPlayer } from './soundboard-player';
         <div class="tile-grid">
           @for (b of boards(); track b.id; let i = $index) {
             @let n = player.playingOnBoard(b.id);
-            <div
-              class="card tile board"
-              [class.live]="n > 0"
-              role="link"
-              echoKeyClick
+            <echo-collection-tile
+              class="board"
+              list="soundboards"
+              icon="grid_view"
+              [item]="b"
+              [color]="colors()[i]"
               [echoReorder]="b.id"
               (moved)="store.reorder('soundboards', $event, b.id)"
-              [routerLink]="['/soundboards', b.id]"
+              [class.live]="n > 0"
             >
-              <echo-tile-art icon="grid_view" [art]="b.art" [color]="colors()[i]" />
-              <div class="meta">
-                <div class="text">
-                  <div class="name" [title]="b.name">{{ b.name }}</div>
-                  <div class="count">
-                    {{ b.sounds.length | plural: 'sound' }}
-                    @if (n) {
-                      <span class="now">· {{ n }} playing</span>
-                    }
-                  </div>
-                </div>
-                <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                  <span aria-hidden="true" class="icon">more_vert</span>
-                </button>
-              </div>
-              <ng-template #menu>
-                <div class="menu" cdkMenu>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="rename(b.id, b.name)"><span aria-hidden="true" class="icon">edit</span>Rename</button>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick('soundboards', b.id)"><span aria-hidden="true" class="icon">image</span>{{ b.art ? 'Change image' : 'Set image' }}</button>
-                  @if (b.art) {
-                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt('soundboards', b.id, undefined)"><span aria-hidden="true" class="icon">hide_image</span>Remove image</button>
-                  }
-                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(b.id, b.name)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
-                </div>
-              </ng-template>
-            </div>
+              {{ b.sounds.length | plural: 'sound' }}
+              @if (n) {
+                <span class="now">· {{ n }} playing</span>
+              }
+            </echo-collection-tile>
           }
         </div>
       }
@@ -90,21 +68,10 @@ export class SoundboardsPage {
   private readonly router = inject(Router);
 
   protected readonly boards = computed(() => this.store.data().soundboards);
-
-  protected readonly art = inject(TileArtPicker);
   protected readonly colors = computed(() => tileColors(this.boards()));
 
   protected async create(): Promise<void> {
     const name = await this.dialogs.promptNew('soundboard');
     if (name) void this.router.navigate(['/soundboards', this.store.createSoundboard(name)]);
-  }
-
-  protected async rename(id: string, current: string): Promise<void> {
-    const name = await this.dialogs.promptRename('soundboard', current);
-    if (name) this.store.updateSoundboard(id, (b) => ({ ...b, name }));
-  }
-
-  protected async remove(id: string, name: string): Promise<void> {
-    if (await this.dialogs.confirmDelete('soundboard', name)) this.store.deleteSoundboard(id);
   }
 }

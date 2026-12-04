@@ -3,8 +3,8 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Router, RouterLink } from '@angular/router';
 import type { CategoryValue, Crate, CrateTrack } from '../../../shared/data';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
-import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
@@ -48,7 +48,7 @@ const VIEWS = new Map<string, View>();
           <button class="icon-btn" type="button" title="All crates" routerLink="/crates"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>
             {{ c.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span aria-hidden="true" class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('crates', c)"><span aria-hidden="true" class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ c.tracks.length | plural: 'track' }}</span>
           <span class="spacer"></span>
@@ -58,7 +58,7 @@ const VIEWS = new Map<string, View>();
           <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()"><span aria-hidden="true" class="icon">stop</span>Stop</button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
-          <button class="btn danger" type="button" (click)="remove()"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+          <button class="btn danger" type="button" (click)="actions.remove('crates', c, true)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
         </div>
 
         @if (c.tracks.length === 0) {
@@ -533,7 +533,7 @@ export class CratePage {
   protected readonly store = inject(DataStore);
   protected readonly player = inject(CratePlayer);
   private readonly library = inject(LibraryStore);
-  private readonly dialogs = inject(DialogService);
+  protected readonly actions = inject(CollectionActions);
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
 
@@ -654,18 +654,6 @@ export class CratePage {
   }
   protected removeTrack(trackId: string): void {
     this.updateCrate((c) => ({ ...c, tracks: c.tracks.filter((t) => t.id !== trackId), pins: c.pins.filter((p) => p !== trackId) }));
-  }
-
-  protected async rename(): Promise<void> {
-    const name = await this.dialogs.promptRename('crate', this.crate()?.name);
-    if (name) this.updateCrate((c) => ({ ...c, name }));
-  }
-
-  protected async remove(): Promise<void> {
-    const c = this.crate();
-    if (!c || !(await this.dialogs.confirmDelete('crate', c.name))) return;
-    void this.router.navigate(['/crates']);
-    this.store.deleteCrate(c.id);
   }
 
   // --- navigation

@@ -3,6 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Soundboard, SoundboardSound } from '../../../shared/data';
 import { BrowserTabs } from '../browser/browser-tabs';
+import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { KeyClick } from '../core/key-click';
@@ -21,7 +22,7 @@ import { SoundboardPlayer } from './soundboard-player';
           <button class="icon-btn" type="button" title="All soundboards" routerLink="/soundboards"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>
             {{ b.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="rename()"><span aria-hidden="true" class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('soundboards', b)"><span aria-hidden="true" class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ b.sounds.length | plural: 'sound' }}</span>
         </div>
@@ -31,7 +32,7 @@ import { SoundboardPlayer } from './soundboard-player';
           <button class="btn" type="button" [disabled]="!player.playingOnBoard(b.id)" (click)="player.stopBoard(b.id)"><span aria-hidden="true" class="icon">stop</span>Stop all</button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add sounds</button>
-          <button class="btn danger" type="button" (click)="remove()"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+          <button class="btn danger" type="button" (click)="actions.remove('soundboards', b, true)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
         </div>
 
         @if (b.sounds.length === 0) {
@@ -196,6 +197,7 @@ export class SoundboardPage {
   protected readonly player = inject(SoundboardPlayer);
   private readonly library = inject(LibraryStore);
   private readonly dialogs = inject(DialogService);
+  protected readonly actions = inject(CollectionActions);
   private readonly router = inject(Router);
   private readonly tabs = inject(BrowserTabs);
 
@@ -226,11 +228,6 @@ export class SoundboardPage {
     this.store.updateSoundboard(this.id(), fn);
   }
 
-  protected async rename(): Promise<void> {
-    const name = await this.dialogs.promptRename('soundboard', this.board()?.name);
-    if (name) this.updateBoard((b) => ({ ...b, name }));
-  }
-
   protected async resetVolumes(): Promise<void> {
     const ok = await this.dialogs.confirm({
       title: 'Reset sound volumes',
@@ -238,13 +235,6 @@ export class SoundboardPage {
       okText: 'Reset',
     });
     if (ok) this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => ({ ...s, volume: 1 })) }));
-  }
-
-  protected async remove(): Promise<void> {
-    const b = this.board();
-    if (!b || !(await this.dialogs.confirmDelete('soundboard', b.name))) return;
-    this.store.deleteSoundboard(b.id);
-    void this.router.navigate(['/soundboards']);
   }
 
   protected removeSound(soundId: string): void {

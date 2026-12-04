@@ -1,8 +1,8 @@
 import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
-import { DialogService } from '../core/dialogs';
 import { LibraryStore } from '../library/library-store';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
@@ -19,7 +19,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
           <button class="icon-btn" type="button" title="All playlists" routerLink="/playlists"><span aria-hidden="true" class="icon">arrow_back</span></button>
           <h1>
             {{ p.name }}
-            <button class="icon-btn" title="Rename" (click)="rename()"><span aria-hidden="true" class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('playlists', p)"><span aria-hidden="true" class="icon">edit</span></button>
           </h1>
           <span class="sub">{{ p.entries.length | plural: 'track' }}</span>
         </div>
@@ -36,7 +36,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
           </button>
           <span class="spacer"></span>
           <a class="btn" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"><span aria-hidden="true" class="icon">add</span>Add tracks</a>
-          <button class="btn danger" (click)="remove()"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+          <button class="btn danger" type="button" (click)="actions.remove('playlists', p, true)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
         </div>
 
         @if (p.entries.length) {
@@ -185,8 +185,7 @@ export class PlaylistPage {
   protected readonly store = inject(DataStore);
   protected readonly player = inject(PlaylistPlayer);
   protected readonly library = inject(LibraryStore);
-  private readonly dialogs = inject(DialogService);
-  private readonly router = inject(Router);
+  protected readonly actions = inject(CollectionActions);
 
   protected readonly playlist = computed(() => this.store.data().playlists.find((p) => p.id === this.id()) ?? null);
   /** This playlist is the one loaded in the player. */
@@ -211,19 +210,5 @@ export class PlaylistPage {
 
   protected removeEntry(entryId: string): void {
     this.store.updatePlaylist(this.id(), (p) => ({ ...p, entries: p.entries.filter((e) => e.id !== entryId) }));
-  }
-
-  protected async rename(): Promise<void> {
-    const p = this.playlist();
-    if (!p) return;
-    const name = await this.dialogs.promptRename('playlist', p.name);
-    if (name) this.store.updatePlaylist(p.id, (x) => ({ ...x, name }));
-  }
-
-  protected async remove(): Promise<void> {
-    const p = this.playlist();
-    if (!p || !(await this.dialogs.confirmDelete('playlist', p.name))) return;
-    void this.router.navigate(['/playlists']);
-    this.store.deletePlaylist(p.id);
   }
 }

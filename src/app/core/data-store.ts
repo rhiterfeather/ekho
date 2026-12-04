@@ -5,6 +5,9 @@ import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
 
+/** The EchoData lists of playlists, soundboards and crates (also their route paths: /playlists/:id). */
+export type CollectionList = 'playlists' | 'soundboards' | 'crates';
+
 /** Single source of truth for the library data (playlists, soundboards, crates, categories, track metadata). */
 @Injectable({ providedIn: 'root' })
 export class DataStore {
@@ -86,18 +89,8 @@ export class DataStore {
     this.update((d) => ({ ...d, playlists: d.playlists.map((p) => (p.id === id ? fn(p) : p)) }));
   }
 
-  /** The audio files stay in the library; only the playlist goes. */
-  deletePlaylist(id: string): void {
-    this.update((d) => ({ ...d, playlists: d.playlists.filter((p) => p.id !== id) }));
-  }
-
   updateSoundboard(id: string, fn: (b: Soundboard) => Soundboard): void {
     this.update((d) => ({ ...d, soundboards: d.soundboards.map((b) => (b.id === id ? fn(b) : b)) }));
-  }
-
-  /** The audio files stay in the library; only the soundboard goes. */
-  deleteSoundboard(id: string): void {
-    this.update((d) => ({ ...d, soundboards: d.soundboards.filter((b) => b.id !== id) }));
   }
 
   /** Appends the paths in the given order (duplicates allowed). */
@@ -138,11 +131,6 @@ export class DataStore {
     this.update((d) => ({ ...d, crates: d.crates.map((c) => (c.id === id ? fn(c) : c)) }));
   }
 
-  /** The audio files stay in the library; only the crate goes. */
-  deleteCrate(id: string): void {
-    this.update((d) => ({ ...d, crates: d.crates.filter((c) => c.id !== id) }));
-  }
-
   /** Adds the paths that are not in the crate yet; returns how many were added. */
   addToCrate(id: string, paths: string[]): number {
     let count = 0;
@@ -174,12 +162,25 @@ export class DataStore {
   }
 
   /** Sets or clears (`undefined`) a collection's tile image. The replaced file is swept from disk on the next load. */
-  setArt(list: 'playlists' | 'soundboards' | 'crates', id: string, art: string | undefined): void {
-    this.update((d) => ({ ...d, [list]: (d[list] as Collection[]).map((c) => (c.id === id ? { ...c, art } : c)) }));
+  setArt(list: CollectionList, id: string, art: string | undefined): void {
+    this.patchCollection(list, id, { art });
+  }
+
+  rename(list: CollectionList, id: string, name: string): void {
+    this.patchCollection(list, id, { name });
+  }
+
+  /** The audio files stay in the library; only the playlist, soundboard or crate goes. */
+  deleteCollection(list: CollectionList, id: string): void {
+    this.update((d) => ({ ...d, [list]: (d[list] as Collection[]).filter((c) => c.id !== id) }));
+  }
+
+  private patchCollection(list: CollectionList, id: string, patch: Partial<Collection>): void {
+    this.update((d) => ({ ...d, [list]: (d[list] as Collection[]).map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
   }
 
   /** Moves a playlist, soundboard or crate to another one's place in its list. */
-  reorder(list: 'playlists' | 'soundboards' | 'crates', id: string, toId: string): void {
+  reorder(list: CollectionList, id: string, toId: string): void {
     this.update((d) => {
       const items: { id: string }[] = [...d[list]];
       const from = items.findIndex((x) => x.id === id);

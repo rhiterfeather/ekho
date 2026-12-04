@@ -3,7 +3,7 @@ import { Component, computed, inject, Injectable, input } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Rect } from './crop';
 import { CropDialog } from './crop-dialog';
-import { DataStore } from './data-store';
+import { DataStore, type CollectionList } from './data-store';
 import { echo, ipcErrorMessage } from './echo';
 import { artUrl } from './media';
 import { NotifyService } from './notify';
@@ -38,7 +38,7 @@ export class TileArtPicker {
   private readonly notify = inject(NotifyService);
   private readonly dialog = inject(Dialog);
 
-  async pick(list: 'playlists' | 'soundboards' | 'crates', id: string): Promise<void> {
+  async pick(list: CollectionList, id: string): Promise<void> {
     const file = await pickImage();
     const root = this.store.root();
     if (!file || !root) return;
