@@ -34,7 +34,15 @@ function shutdown(code) {
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
-const up = () => new Promise((resolve) => http.get(URL_, (r) => { r.resume(); resolve(r.statusCode === 200); }).on('error', () => resolve(false)));
+const up = () =>
+  new Promise((resolve) =>
+    http
+      .get(URL_, (r) => {
+        r.resume();
+        resolve(r.statusCode === 200);
+      })
+      .on('error', () => resolve(false)),
+  );
 
 let electron = null;
 let restarting = false;
@@ -57,18 +65,27 @@ function restartElectron() {
     restarting = true;
     const old = electron;
     kill(old);
-    old.once('exit', () => { restarting = false; startElectron(); });
+    old.once('exit', () => {
+      restarting = false;
+      startElectron();
+    });
   }, 300);
 }
 
 const watcher = run(process.execPath, ['scripts/build-electron.mjs', '--watch']);
 // Not after a failed build (`rebuilt with N error(s)`): the old bundle would just restart.
-watcher.stdout.on('data', (d) => { const s = String(d); if (electron && /rebuilt/.test(s) && !/rebuilt with/.test(s)) restartElectron(); });
+watcher.stdout.on('data', (d) => {
+  const s = String(d);
+  if (electron && /rebuilt/.test(s) && !/rebuilt with/.test(s)) restartElectron();
+});
 run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'serve', '--port', PORT]);
 
 const deadline = Date.now() + 180_000;
 while (!(await up())) {
-  if (Date.now() > deadline) { console.error('ng serve did not come up'); shutdown(1); }
+  if (Date.now() > deadline) {
+    console.error('ng serve did not come up');
+    shutdown(1);
+  }
   await new Promise((r) => setTimeout(r, 500));
 }
 startElectron();

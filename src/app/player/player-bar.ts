@@ -19,18 +19,37 @@ function formatTime(s: number): string {
     <div class="boards">
       <echo-soundboard-now-playing />
       <div class="vol sounds">
-        <button class="icon-btn" [class.active]="v.soundsMuted()" [title]="v.soundsMuted() ? 'Unmute sounds' : 'Mute sounds'" (click)="v.soundsMuted.set(!v.soundsMuted())">
+        <button
+          class="icon-btn"
+          [class.active]="v.soundsMuted()"
+          [title]="v.soundsMuted() ? 'Unmute sounds' : 'Mute sounds'"
+          (click)="v.soundsMuted.set(!v.soundsMuted())"
+        >
           <span aria-hidden="true" class="icon">{{ volIcon(v.soundsMuted(), v.sounds()) }}</span>
         </button>
-        <input class="slider" type="range" min="0" max="1" step="0.01" aria-label="Sounds volume" title="Sounds volume"
-          [value]="v.sounds()" [style.--p]="v.sounds() * 100 + '%'" #soundsBar (input)="v.sounds.set(+soundsBar.value)" (change)="v.save()" />
+        <input
+          class="slider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          aria-label="Sounds volume"
+          title="Sounds volume"
+          [value]="v.sounds()"
+          [style.--p]="v.sounds() * 100 + '%'"
+          #soundsBar
+          (input)="v.sounds.set(+soundsBar.value)"
+          (change)="v.save()"
+        />
       </div>
     </div>
     <div class="row">
       <div class="info">
         @if (cr.crate(); as c) {
           <span class="title" [title]="cr.title() ?? ''">{{ cr.title() }}</span>
-          <a class="list" [routerLink]="['/crates', c.id]" (click)="tabs.showHome()"><span aria-hidden="true" class="icon">inventory_2</span>{{ c.name }}</a>
+          <a class="list" [routerLink]="['/crates', c.id]" (click)="tabs.showHome()"
+            ><span aria-hidden="true" class="icon">inventory_2</span>{{ c.name }}</a
+          >
         } @else if (pl.playlist(); as p) {
           <span class="title" [title]="pl.title() ?? ''">{{ pl.title() }}</span>
           <a class="list" [routerLink]="['/playlists', p.id]" (click)="tabs.showHome()">{{ p.name }}</a>
@@ -41,7 +60,14 @@ function formatTime(s: number): string {
 
       <div class="center">
         <div class="btns">
-          <button class="icon-btn" [class.active]="pl.playlist()?.shuffle" [attr.aria-pressed]="!!pl.playlist()?.shuffle" [disabled]="!pl.playlist()" title="Shuffle" (click)="pl.toggleShuffle()">
+          <button
+            class="icon-btn"
+            [class.active]="pl.playlist()?.shuffle"
+            [attr.aria-pressed]="!!pl.playlist()?.shuffle"
+            [disabled]="!pl.playlist()"
+            title="Shuffle"
+            (click)="pl.toggleShuffle()"
+          >
             <span aria-hidden="true" class="icon">shuffle</span>
           </button>
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Previous" (click)="pl.previous()">
@@ -53,7 +79,14 @@ function formatTime(s: number): string {
           <button class="icon-btn" [disabled]="!pl.playlist()" title="Next" (click)="pl.next()">
             <span aria-hidden="true" class="icon filled">skip_next</span>
           </button>
-          <button class="icon-btn" [class.active]="loop()" [attr.aria-pressed]="loop()" [disabled]="!active()" [title]="crate() ? 'Loop this track' : 'Loop'" (click)="deck().toggleLoop()">
+          <button
+            class="icon-btn"
+            [class.active]="loop()"
+            [attr.aria-pressed]="loop()"
+            [disabled]="!active()"
+            [title]="crate() ? 'Loop this track' : 'Loop'"
+            (click)="deck().toggleLoop()"
+          >
             <span aria-hidden="true" class="icon">repeat</span>
           </button>
         </div>
@@ -69,18 +102,36 @@ function formatTime(s: number): string {
             [value]="deck().currentTime()"
             [disabled]="!active() || !deck().duration()"
             [style.--p]="seekPct() + '%'"
-            #seekBar (input)="deck().seek(+seekBar.value)"
+            #seekBar
+            (input)="deck().seek(+seekBar.value)"
           />
           <span class="mono time">{{ fmt(deck().duration()) }}</span>
         </div>
       </div>
 
       <div class="vol">
-        <button class="icon-btn" [class.active]="v.musicMuted()" [title]="v.musicMuted() ? 'Unmute music' : 'Mute music'" (click)="v.musicMuted.set(!v.musicMuted())">
+        <button
+          class="icon-btn"
+          [class.active]="v.musicMuted()"
+          [title]="v.musicMuted() ? 'Unmute music' : 'Mute music'"
+          (click)="v.musicMuted.set(!v.musicMuted())"
+        >
           <span aria-hidden="true" class="icon">{{ volIcon(v.musicMuted(), v.music()) }}</span>
         </button>
-        <input class="slider" type="range" min="0" max="1" step="0.01" aria-label="Music volume" title="Music volume"
-          [value]="v.music()" [style.--p]="v.music() * 100 + '%'" #musicBar (input)="v.music.set(+musicBar.value)" (change)="v.save()" />
+        <input
+          class="slider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          aria-label="Music volume"
+          title="Music volume"
+          [value]="v.music()"
+          [style.--p]="v.music() * 100 + '%'"
+          #musicBar
+          (input)="v.music.set(+musicBar.value)"
+          (change)="v.save()"
+        />
       </div>
     </div>
   `,

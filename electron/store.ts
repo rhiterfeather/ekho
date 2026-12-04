@@ -64,13 +64,23 @@ function load(): { root: string; data: EchoData | null } {
   } catch (err) {
     // Never delete user data: keep the broken file aside and fall back to the last backup.
     const aside = path.join(path.dirname(file), `library.corrupt-${Date.now()}.json`);
-    try { fs.renameSync(file, aside); } catch { /* still try the backup */ }
+    try {
+      fs.renameSync(file, aside);
+    } catch {
+      /* still try the backup */
+    }
     try {
       const data = readData(file + '.bak');
-      notify('error', `library.json was unreadable (${(err as Error).message}); restored the last backup. The broken file was kept as ${path.basename(aside)}.`);
+      notify(
+        'error',
+        `library.json was unreadable (${(err as Error).message}); restored the last backup. The broken file was kept as ${path.basename(aside)}.`,
+      );
       return { root, data };
     } catch {
-      notify('error', `library.json was unreadable (${(err as Error).message}) and there is no usable backup. The broken file was kept as ${path.basename(aside)}.`);
+      notify(
+        'error',
+        `library.json was unreadable (${(err as Error).message}) and there is no usable backup. The broken file was kept as ${path.basename(aside)}.`,
+      );
       return { root, data: null };
     }
   }

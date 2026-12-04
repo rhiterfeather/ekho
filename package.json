@@ -7,7 +7,8 @@
     "build": "ng build && node scripts/build-electron.mjs",
     "app": "electron .",
     "typecheck": "tsc --noEmit -p electron/tsconfig.json && ngc -p tsconfig.app.json --noEmit",
-    "check": "npm run typecheck && node --no-warnings --test \"**/*.check.ts\"",
+    "check": "npm run typecheck && prettier --check src electron shared scripts && node --no-warnings --test \"**/*.check.ts\"",
+    "format": "prettier --write src electron shared scripts",
     "dist": "npm run build && electron-builder"
   },
   "private": true,

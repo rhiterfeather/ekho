@@ -1,24 +1,25 @@
 import assert from 'node:assert/strict';
 import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops.ts';
 
-const base = () => ({
-  version: 1,
-  categories: [
-    { id: 'm', name: 'Mood', type: 'multi', options: ['Calm', 'Tense'], color: '#fff' },
-    { id: 't', name: 'Type', type: 'select', options: ['Loop', 'Shot'], color: '#fff' },
-  ],
-  tracks: {
-    a: { values: { m: ['Calm', 'Tense'], t: 'Loop' } },
-    b: { values: { m: ['Calm'] } },
-    c: { values: {} },
-  },
-  playlists: [],
-  soundboards: [],
-  crates: [
-    { id: 'c1', name: 'Shows both', tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
-    { id: 'c2', name: 'Shows neither', tracks: [], pins: [], columns: [], loopAll: false },
-  ],
-}) as never as import('../../../shared/data').EchoData;
+const base = () =>
+  ({
+    version: 1,
+    categories: [
+      { id: 'm', name: 'Mood', type: 'multi', options: ['Calm', 'Tense'], color: '#fff' },
+      { id: 't', name: 'Type', type: 'select', options: ['Loop', 'Shot'], color: '#fff' },
+    ],
+    tracks: {
+      a: { values: { m: ['Calm', 'Tense'], t: 'Loop' } },
+      b: { values: { m: ['Calm'] } },
+      c: { values: {} },
+    },
+    playlists: [],
+    soundboards: [],
+    crates: [
+      { id: 'c1', name: 'Shows both', tracks: [], pins: [], columns: ['m', 't'], loopAll: false },
+      { id: 'c2', name: 'Shows neither', tracks: [], pins: [], columns: [], loopAll: false },
+    ],
+  }) as never as import('../../../shared/data').EchoData;
 
 let d = base();
 const usage = optionUsage(d.tracks);
@@ -54,7 +55,10 @@ assert.equal(addOption(base(), 'm', '  ').categories[0].options.length, 2);
 assert.deepEqual(addOption(base(), 'm', ' Epic ').categories[0].options, ['Calm', 'Tense', 'Epic']);
 
 d = deleteCategory(base(), 'm');
-assert.deepEqual(d.categories.map((c) => c.id), ['t']);
+assert.deepEqual(
+  d.categories.map((c) => c.id),
+  ['t'],
+);
 assert.deepEqual(d.tracks['a'].values, { t: 'Loop' });
 assert.deepEqual(d.tracks['b'].values, {});
 assert.deepEqual(d.crates[0].columns, ['t']); // its column goes from every crate

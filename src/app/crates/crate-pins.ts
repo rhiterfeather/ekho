@@ -15,12 +15,22 @@ import { CratePlayer } from './crate-player';
   template: `
     <span aria-hidden="true" class="icon pin-ic filled">push_pin</span>
     @for (p of chips(); track p.id) {
-      <div class="pin" role="button" echoKeyClick [class.playing]="player.isCurrent(p.id)" [class.missing]="p.missing" [title]="p.path" (click)="player.toggleTrack(crate().id, p.id)">
+      <div
+        class="pin"
+        role="button"
+        echoKeyClick
+        [class.playing]="player.isCurrent(p.id)"
+        [class.missing]="p.missing"
+        [title]="p.path"
+        (click)="player.toggleTrack(crate().id, p.id)"
+      >
         @if (player.isCurrent(p.id)) {
           <echo-eq-bars [playing]="player.playing()" />
         }
         <span class="name">{{ p.name }}</span>
-        <button class="x" type="button" title="Unpin" (click)="$event.stopPropagation(); store.toggleCratePin(crate().id, p.id)"><span aria-hidden="true" class="icon">close</span></button>
+        <button class="x" type="button" title="Unpin" (click)="$event.stopPropagation(); store.toggleCratePin(crate().id, p.id)">
+          <span aria-hidden="true" class="icon">close</span>
+        </button>
       </div>
     }
   `,

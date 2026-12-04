@@ -53,12 +53,20 @@ export class CollectionActions {
     </div>
     <ng-template #menu>
       <div class="menu" cdkMenu>
-        <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="actions.rename(list(), item())"><span aria-hidden="true" class="icon">edit</span>Rename</button>
-        <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick(list(), item().id)"><span aria-hidden="true" class="icon">image</span>{{ item().art ? 'Change image' : 'Set image' }}</button>
+        <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="actions.rename(list(), item())">
+          <span aria-hidden="true" class="icon">edit</span>Rename
+        </button>
+        <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="art.pick(list(), item().id)">
+          <span aria-hidden="true" class="icon">image</span>{{ item().art ? 'Change image' : 'Set image' }}
+        </button>
         @if (item().art) {
-          <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt(list(), item().id, undefined)"><span aria-hidden="true" class="icon">hide_image</span>Remove image</button>
+          <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="store.setArt(list(), item().id, undefined)">
+            <span aria-hidden="true" class="icon">hide_image</span>Remove image
+          </button>
         }
-        <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="actions.remove(list(), item())"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+        <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="actions.remove(list(), item())">
+          <span aria-hidden="true" class="icon">delete</span>Delete
+        </button>
       </div>
     </ng-template>
   `,

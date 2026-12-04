@@ -17,18 +17,28 @@ const COLLAPSED = new Set<string>();
   template: `
     <div class="top">
       <span class="eyebrow">Filters</span>
-      <button class="icon-btn" type="button" title="Close filters" (click)="closed.emit()"><span aria-hidden="true" class="icon">close</span></button>
+      <button class="icon-btn" type="button" title="Close filters" (click)="closed.emit()">
+        <span aria-hidden="true" class="icon">close</span>
+      </button>
     </div>
     @for (f of facets(); track f.cat.id) {
       <details [open]="!collapsed.has(f.cat.id)" #sec (toggle)="remember(f.cat.id, sec.open)">
         <summary class="eyebrow">
-          <span aria-hidden="true" class="icon chevron">expand_more</span><span class="dot" [style.background]="f.cat.color"></span>{{ f.cat.name }}
+          <span aria-hidden="true" class="icon chevron">expand_more</span><span class="dot" [style.background]="f.cat.color"></span
+          >{{ f.cat.name }}
           @if (activeIn(f.cat.id); as n) {
             <span class="badge" title="Active filters in this category">{{ n }}</span>
           }
         </summary>
         @if (f.cat.type === 'text') {
-          <input class="input" type="search" placeholder="Contains..." [value]="text(f.cat.id)" #contains (input)="setText(f.cat.id, contains.value)" />
+          <input
+            class="input"
+            type="search"
+            placeholder="Contains..."
+            [value]="text(f.cat.id)"
+            #contains
+            (input)="setText(f.cat.id, contains.value)"
+          />
         } @else {
           @for (v of f.counts.values; track v.value) {
             <label class="opt">

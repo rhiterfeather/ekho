@@ -24,6 +24,8 @@ npm start          # dev: ng serve + Electron (main-process code rebuilt on chan
 npm run build      # production renderer (dist/echo) + main-process bundles (dist-electron)
 npm run app        # run the production build
 npm run dist       # production build + Windows installer in release/
+npm run check      # typecheck (main + renderer), formatting (Prettier) and the *.check.ts tests
+npm run format     # Prettier (.prettierrc: 140 columns) over src, electron, shared, scripts
 node scripts/smoke.mjs <name> [--route /playlists] [--screenshot out.png] [--hold ms] [--script test.js] [--fresh]
                    # build into .build-check/<name>/ and launch headless-ish Electron against a generated
                    # test library; exits 0 when the window loads with no renderer errors.

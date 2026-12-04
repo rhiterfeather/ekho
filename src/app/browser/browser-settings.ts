@@ -15,8 +15,12 @@ import { SettingsStore } from '../core/settings-store';
       </label>
       <p class="note">Limits cross-site tracking and third-party requests. Blocking is best-effort, so some may still get through.</p>
       <div class="clear">
-        <button class="btn" type="button" [disabled]="clearing()" (click)="clear()"><span aria-hidden="true" class="icon">cookie_off</span>Clear browsing data</button>
-        <span class="note">Removes cookies, site data and the cache of the browser tabs (you'll be signed out of sites). Open tabs reload.</span>
+        <button class="btn" type="button" [disabled]="clearing()" (click)="clear()">
+          <span aria-hidden="true" class="icon">cookie_off</span>Clear browsing data
+        </button>
+        <span class="note"
+          >Removes cookies, site data and the cache of the browser tabs (you'll be signed out of sites). Open tabs reload.</span
+        >
       </div>
     </section>
   `,
@@ -66,7 +70,14 @@ export class BrowserSettings {
 
   protected readonly clearing = signal(false);
   protected async clear(): Promise<void> {
-    if (!(await this.dialogs.confirm({ title: 'Clear browsing data', message: 'Remove cookies, site data and cache for the browser tabs? You will be signed out of websites.', okText: 'Clear' }))) return;
+    if (
+      !(await this.dialogs.confirm({
+        title: 'Clear browsing data',
+        message: 'Remove cookies, site data and cache for the browser tabs? You will be signed out of websites.',
+        okText: 'Clear',
+      }))
+    )
+      return;
     this.clearing.set(true);
     try {
       await echo.invoke('tabs:clear-data');

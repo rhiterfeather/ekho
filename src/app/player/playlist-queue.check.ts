@@ -3,9 +3,16 @@ import assert from 'node:assert/strict';
 import { HISTORY_MAX, advance, retreat, rebuild, start, track, type QueueCtx, type QueueState } from './playlist-queue.ts';
 
 let seed = 7;
-const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 const bad = new Set<string>();
-const mkCtx = (ids: string[], o: Partial<QueueCtx> = {}): QueueCtx => ({ ids, ok: (i) => !bad.has(i), loop: false, shuffle: false, rand, ...o });
+const mkCtx = (ids: string[], o: Partial<QueueCtx> = {}): QueueCtx => ({
+  ids,
+  ok: (i) => !bad.has(i),
+  loop: false,
+  shuffle: false,
+  rand,
+  ...o,
+});
 const S = (s: QueueState | null) => s!;
 
 // Ordered, loop off

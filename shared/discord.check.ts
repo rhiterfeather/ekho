@@ -46,6 +46,9 @@ const order = discordOrder([
 ]).map((c) => c.id);
 assert.deepEqual(order, ['1004', '1003', '999', '1000', '1002', '1001']);
 // Same category position: the category with the smaller id first.
-assert.deepEqual(discordOrder([ch('2', 0, cat('20', 5)), ch('1', 0, cat('10', 5))]).map((c) => c.id), ['1', '2']);
+assert.deepEqual(
+  discordOrder([ch('2', 0, cat('20', 5)), ch('1', 0, cat('10', 5))]).map((c) => c.id),
+  ['1', '2'],
+);
 
 console.log('discord outputs ok');

@@ -109,6 +109,11 @@ export class DialogService {
 
   /** For playlists, soundboards and crates: deleting one never touches the audio files. */
   confirmDelete(kind: string, name: string): Promise<boolean> {
-    return this.confirm({ title: `Delete ${kind}`, message: `Delete "${name}"? The audio files stay in your library.`, okText: 'Delete', danger: true });
+    return this.confirm({
+      title: `Delete ${kind}`,
+      message: `Delete "${name}"? The audio files stay in your library.`,
+      okText: 'Delete',
+      danger: true,
+    });
   }
 }

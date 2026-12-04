@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import type { Category } from '../../../shared/data.ts';
-import { EMPTY, countValues, filterItems, isUsed, matchesSearch, nextSort, sortItems, toggleValue, valuesOf, type Item } from './crate-filter.ts';
+import {
+  EMPTY,
+  countValues,
+  filterItems,
+  isUsed,
+  matchesSearch,
+  nextSort,
+  sortItems,
+  toggleValue,
+  valuesOf,
+  type Item,
+} from './crate-filter.ts';
 
 const cats: Category[] = [
   { id: 'mood', name: 'Mood', type: 'multi', options: ['Calm', 'Tense', 'Epic'], color: '#fff' },
@@ -40,7 +51,11 @@ assert.deepEqual(f('', { note: '' }), names(items));
 assert.deepEqual(f('drum', { type: ['Loop'] }), ['Drums']);
 // counts
 const c = countValues(items, cats[0]);
-assert.deepEqual(c.values, [{ value: 'Calm', count: 1 }, { value: 'Tense', count: 1 }, { value: 'Epic', count: 1 }]);
+assert.deepEqual(c.values, [
+  { value: 'Calm', count: 1 },
+  { value: 'Tense', count: 1 },
+  { value: 'Epic', count: 1 },
+]);
 assert.equal(c.empty, 2);
 assert.deepEqual(countValues([{ name: 'x', values: { type: 'Zed' } }], cats[1]).values, [{ value: 'Zed', count: 1 }]);
 assert.ok(isUsed(items, cats[2]) && !isUsed([items[3]], cats[0]));
@@ -52,7 +67,13 @@ assert.deepEqual(toggleValue({ note: 'x' }, 'type', EMPTY), { note: 'x', type: [
 const s = (by: string | null, desc = false, list = items) => names(sortItems(list, { by, desc }));
 assert.deepEqual(s(null), ['Bare', 'Door Creak', 'Drums', 'Rain']);
 assert.deepEqual(s(null, true), ['Rain', 'Drums', 'Door Creak', 'Bare']);
-assert.deepEqual(s(null, false, [{ name: 'track 10', values: {} }, { name: 'Track 9', values: {} }]), ['Track 9', 'track 10']);
+assert.deepEqual(
+  s(null, false, [
+    { name: 'track 10', values: {} },
+    { name: 'Track 9', values: {} },
+  ]),
+  ['Track 9', 'track 10'],
+);
 // a category: empties last in both directions, ties by title ascending
 assert.deepEqual(s('type'), ['Drums', 'Rain', 'Door Creak', 'Bare']);
 assert.deepEqual(s('type', true), ['Door Creak', 'Drums', 'Rain', 'Bare']);

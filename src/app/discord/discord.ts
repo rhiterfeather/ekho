@@ -3,7 +3,14 @@ import type { DiscordState } from '../../../shared/discord';
 import { echo, mainState } from '../core/echo';
 
 const INITIAL: DiscordState = {
-  status: 'disconnected', hasToken: false, guilds: [], joined: [], joining: [], failed: {}, outputs: [], multipleOutputs: false,
+  status: 'disconnected',
+  hasToken: false,
+  guilds: [],
+  joined: [],
+  joining: [],
+  failed: {},
+  outputs: [],
+  multipleOutputs: false,
 };
 
 /** The Discord bot and the selected outputs, as the main process reports them (`discord:state`). */

@@ -9,8 +9,14 @@
     <echo-bookmarks />
     <nav class="nav" [class.browsing]="tabs.activeTab() !== null">
       @for (n of nav(); track n.path) {
-        <a class="nav-item" [routerLink]="n.path" routerLinkActive="active" (click)="tabs.showHome()"
-           [echoReorder]="n.path" (moved)="move($event, n.path)">
+        <a
+          class="nav-item"
+          [routerLink]="n.path"
+          routerLinkActive="active"
+          (click)="tabs.showHome()"
+          [echoReorder]="n.path"
+          (moved)="move($event, n.path)"
+        >
           <span aria-hidden="true" class="icon">{{ n.icon }}</span>
           {{ n.label }}
         </a>
@@ -39,7 +45,14 @@
   <!-- Live region: screen readers announce each new toast. -->
   <div class="toasts" aria-live="polite">
     @for (t of notify.toasts(); track t.id) {
-      <div class="toast" role="button" echoKeyClick aria-description="Dismiss" [class.error]="t.kind === 'error'" (click)="notify.dismiss(t.id)">
+      <div
+        class="toast"
+        role="button"
+        echoKeyClick
+        aria-description="Dismiss"
+        [class.error]="t.kind === 'error'"
+        (click)="notify.dismiss(t.id)"
+      >
         <span aria-hidden="true" class="icon">{{ t.kind === 'error' ? 'error' : 'info' }}</span>
         <span class="msg">{{ t.message }}</span>
       </div>

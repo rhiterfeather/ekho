@@ -48,7 +48,12 @@ export const LOCAL_OUTPUT = 'local';
  * Multiple mode: clicking toggles; selecting a channel replaces the selected channel of the same guild
  * (a bot is in at most one voice channel per guild). `guildOf` maps a voice channel id to its guild id.
  */
-export function selectOutput(outputs: readonly string[], id: string, multiple: boolean, guildOf: (id: string) => string | undefined): string[] {
+export function selectOutput(
+  outputs: readonly string[],
+  id: string,
+  multiple: boolean,
+  guildOf: (id: string) => string | undefined,
+): string[] {
   if (!multiple) return [id];
   if (outputs.includes(id)) return outputs.filter((o) => o !== id);
   const guild = guildOf(id);

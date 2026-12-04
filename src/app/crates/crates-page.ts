@@ -17,7 +17,9 @@ import { CratePlayer } from './crate-player';
       <div class="page-header">
         <h1>Crates</h1>
         <div class="actions">
-          <button class="btn" type="button" routerLink="/categories"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
+          <button class="btn" type="button" routerLink="/categories">
+            <span aria-hidden="true" class="icon">sell</span>Manage categories
+          </button>
           <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New crate</button>
         </div>
       </div>
@@ -38,7 +40,9 @@ import { CratePlayer } from './crate-player';
             >
               {{ c.tracks.length | plural: 'track' }}
               @if (here) {
-                <span class="now" [title]="player.title()">· <echo-eq-bars [playing]="player.playing()" /><span class="t">{{ player.title() }}</span></span>
+                <span class="now" [title]="player.title()"
+                  >· <echo-eq-bars [playing]="player.playing()" /><span class="t">{{ player.title() }}</span></span
+                >
               }
             </echo-collection-tile>
           }

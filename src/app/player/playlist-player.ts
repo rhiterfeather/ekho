@@ -27,7 +27,11 @@ export class PlaylistPlayer extends DeckPlayer {
       const p = this.playlist();
       untracked(() => {
         if (this.playlistId() && !p) this.stop();
-        else if (p) this.queue = track(this.queue, p.entries.map((e) => e.id));
+        else if (p)
+          this.queue = track(
+            this.queue,
+            p.entries.map((e) => e.id),
+          );
       });
     });
   }

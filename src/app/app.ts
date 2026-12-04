@@ -16,7 +16,19 @@ import { PlayerBar } from './player/player-bar';
 
 @Component({
   selector: 'echo-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TabBar, BrowserHost, Bookmarks, InputList, OutputList, PlayerBar, Reorder, KeyClick],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TabBar,
+    BrowserHost,
+    Bookmarks,
+    InputList,
+    OutputList,
+    PlayerBar,
+    Reorder,
+    KeyClick,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -25,9 +37,7 @@ export class App {
   protected readonly notify = inject(NotifyService);
   private readonly settings = inject(SettingsStore);
   private readonly router = inject(Router);
-  protected readonly onSettings = computed(
-    () => !!this.router.lastSuccessfulNavigation()?.finalUrl?.toString().startsWith('/settings'),
-  );
+  protected readonly onSettings = computed(() => !!this.router.lastSuccessfulNavigation()?.finalUrl?.toString().startsWith('/settings'));
 
   private static readonly NAV = [
     { path: '/library', label: 'Library', icon: 'library_music' },

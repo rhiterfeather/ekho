@@ -34,42 +34,84 @@ const VIEWS = new Map<string, View>();
     @if (crate(); as c) {
       <div class="page">
         <div class="head">
-          <button class="icon-btn" type="button" title="All crates" routerLink="/crates"><span aria-hidden="true" class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="All crates" routerLink="/crates">
+            <span aria-hidden="true" class="icon">arrow_back</span>
+          </button>
           <h1>
             {{ c.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('crates', c)"><span aria-hidden="true" class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('crates', c)">
+              <span aria-hidden="true" class="icon">edit</span>
+            </button>
           </h1>
           <span class="sub">{{ c.tracks.length | plural: 'track' }}</span>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="manageCategories()"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
+          <button class="btn" type="button" (click)="manageCategories()">
+            <span aria-hidden="true" class="icon">sell</span>Manage categories
+          </button>
         </div>
         <div class="toolbar">
-          <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()"><span aria-hidden="true" class="icon">stop</span>Stop</button>
+          <button class="btn" type="button" [disabled]="player.crateId() !== c.id" (click)="player.stop()">
+            <span aria-hidden="true" class="icon">stop</span>Stop
+          </button>
           <span class="spacer"></span>
           <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
-          <button class="btn danger" type="button" (click)="actions.remove('crates', c, true)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+          <button class="btn danger" type="button" (click)="actions.remove('crates', c, true)">
+            <span aria-hidden="true" class="icon">delete</span>Delete
+          </button>
         </div>
 
         @if (c.tracks.length === 0) {
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
             <p>This crate is empty. Add tracks from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
+            <button class="btn primary" type="button" (click)="addTracks()">
+              <span aria-hidden="true" class="icon">add</span>Add tracks
+            </button>
           </div>
         } @else {
           <echo-crate-pins [crate]="c" />
 
           <div class="searchbar">
             <span aria-hidden="true" class="icon dim">search</span>
-            <input class="input search" type="search" placeholder="Search tracks" aria-label="Search tracks" [value]="view().search" #searchBox (input)="setView({ search: searchBox.value })" />
-            <button class="btn" type="button" [class.on]="view().favOnly" [attr.aria-pressed]="view().favOnly" (click)="setView({ favOnly: !view().favOnly })">
-              <span aria-hidden="true" class="icon" [class.filled]="view().favOnly">star</span>Favorites only<span class="badge">{{ favCount() }}</span>
+            <input
+              class="input search"
+              type="search"
+              placeholder="Search tracks"
+              aria-label="Search tracks"
+              [value]="view().search"
+              #searchBox
+              (input)="setView({ search: searchBox.value })"
+            />
+            <button
+              class="btn"
+              type="button"
+              [class.on]="view().favOnly"
+              [attr.aria-pressed]="view().favOnly"
+              (click)="setView({ favOnly: !view().favOnly })"
+            >
+              <span aria-hidden="true" class="icon" [class.filled]="view().favOnly">star</span>Favorites only<span class="badge">{{
+                favCount()
+              }}</span>
             </button>
-            <button class="btn" type="button" [class.on]="view().pinOnly" [attr.aria-pressed]="view().pinOnly" (click)="setView({ pinOnly: !view().pinOnly })">
-              <span aria-hidden="true" class="icon" [class.filled]="view().pinOnly">push_pin</span>Pinned only<span class="badge">{{ c.pins.length }}</span>
+            <button
+              class="btn"
+              type="button"
+              [class.on]="view().pinOnly"
+              [attr.aria-pressed]="view().pinOnly"
+              (click)="setView({ pinOnly: !view().pinOnly })"
+            >
+              <span aria-hidden="true" class="icon" [class.filled]="view().pinOnly">push_pin</span>Pinned only<span class="badge">{{
+                c.pins.length
+              }}</span>
             </button>
             @if (usedCats().length) {
-              <button class="btn" type="button" [class.on]="view().filterOpen" [attr.aria-expanded]="view().filterOpen" (click)="setView({ filterOpen: !view().filterOpen })">
+              <button
+                class="btn"
+                type="button"
+                [class.on]="view().filterOpen"
+                [attr.aria-expanded]="view().filterOpen"
+                (click)="setView({ filterOpen: !view().filterOpen })"
+              >
                 <span aria-hidden="true" class="icon">filter_list</span>Filters
                 @if (activeChips().length) {
                   <span class="badge">{{ activeChips().length }}</span>
@@ -90,7 +132,12 @@ const VIEWS = new Map<string, View>();
 
           <div class="body">
             @if (view().filterOpen && usedCats().length) {
-              <echo-crate-filter-panel [facets]="facets()" [filters]="view().filters" (filtersChange)="setView({ filters: $event })" (closed)="setView({ filterOpen: false })" />
+              <echo-crate-filter-panel
+                [facets]="facets()"
+                [filters]="view().filters"
+                (filtersChange)="setView({ filters: $event })"
+                (closed)="setView({ filterOpen: false })"
+              />
             }
             @if (shown().length === 0) {
               <div class="empty-state grow">
@@ -236,13 +283,21 @@ export class CratePage {
     const categories = this.categories();
     return this.paths().map((path) => {
       const values = tracks[path]?.values ?? {};
-      return { path, name: trackName(path), values, cells: categories.map((c) => valuesOf(values[c.id])), missing: this.library.isMissing(path) };
+      return {
+        path,
+        name: trackName(path),
+        values,
+        cells: categories.map((c) => valuesOf(values[c.id])),
+        missing: this.library.isMissing(path),
+      };
     });
   });
 
   protected readonly usedCats = computed(() => this.categories().filter((c) => isUsed(this.rows(), c)));
   protected readonly facets = computed(() => this.usedCats().map((cat) => ({ cat, counts: countValues(this.rows(), cat) })));
-  private readonly sorted = computed(() => sortItems(filterItems(this.rows(), this.usedCats(), this.view().search, this.view().filters), this.view().sort));
+  private readonly sorted = computed(() =>
+    sortItems(filterItems(this.rows(), this.usedCats(), this.view().search, this.view().filters), this.view().sort),
+  );
   private readonly pinned = computed(() => new Set(this.crate()?.pins));
   /** The matching rows joined with their crate tracks (a crate holds each path once), then the favorite/pinned toggles. */
   protected readonly shown = computed(() => {
@@ -259,7 +314,13 @@ export class CratePage {
     this.usedCats().flatMap((c) => {
       const f = this.view().filters[c.id];
       const vals = Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
-      return vals.map((value) => ({ key: c.id + '|' + value, catId: c.id, value, color: c.color, label: `${c.name}: ${value === EMPTY ? '(empty)' : value}` }));
+      return vals.map((value) => ({
+        key: c.id + '|' + value,
+        catId: c.id,
+        value,
+        color: c.color,
+        label: `${c.name}: ${value === EMPTY ? '(empty)' : value}`,
+      }));
     }),
   );
 

@@ -2,7 +2,10 @@ import { Directive, ElementRef, inject, input, output, signal } from '@angular/c
 
 /** Items in the saved order; anything unsaved keeps its default position after. */
 export function savedOrder<T>(items: readonly T[], order: readonly string[], key: (item: T) => string): T[] {
-  const rank = (item: T) => { const i = order.indexOf(key(item)); return i < 0 ? order.length : i; };
+  const rank = (item: T) => {
+    const i = order.indexOf(key(item));
+    return i < 0 ? order.length : i;
+  };
   return [...items].sort((a, b) => rank(a) - rank(b));
 }
 

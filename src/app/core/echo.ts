@@ -24,7 +24,9 @@ export const echo = {
 };
 
 /** The invoke channels that take no arguments and answer with a `T`. */
-type GetterOf<T> = { [C in keyof Invokes]: Parameters<Invokes[C]> extends [] ? (ReturnType<Invokes[C]> extends T ? C : never) : never }[keyof Invokes];
+type GetterOf<T> = {
+  [C in keyof Invokes]: Parameters<Invokes[C]> extends [] ? (ReturnType<Invokes[C]> extends T ? C : never) : never;
+}[keyof Invokes];
 
 /**
  * State the main process owns and pushes on `event` (e.g. the Discord bot's state), starting from the answer to

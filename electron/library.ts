@@ -102,7 +102,7 @@ function abs(rel: string, allowRoot = false): string {
   if (path.isAbsolute(rel) || /[:\\\0]/.test(rel) || parts.some((s) => s === '' || s === '.' || s === '..')) {
     throw new Error(`"${rel}" is not a path inside the library`);
   }
-  if (parts[0].toLowerCase() === '.echo') throw new Error('Echo\'s data folder cannot be changed from the library');
+  if (parts[0].toLowerCase() === '.echo') throw new Error("Echo's data folder cannot be changed from the library");
   return path.join(root, ...parts);
 }
 
@@ -144,7 +144,11 @@ async function rename(from: string, to: string): Promise<void> {
 }
 
 /** A library handler; one that `changes` the folder rescans it once it has answered. */
-function handle<C extends keyof Invokes>(channel: C, fn: (...args: Parameters<Invokes[C]>) => Promise<ReturnType<Invokes[C]>>, changes = true): void {
+function handle<C extends keyof Invokes>(
+  channel: C,
+  fn: (...args: Parameters<Invokes[C]>) => Promise<ReturnType<Invokes[C]>>,
+  changes = true,
+): void {
   ipc.handle(channel, async (_e, ...args) => {
     try {
       return await fn(...args);
@@ -183,7 +187,8 @@ export function registerLibrary(window: BrowserWindow): void {
       if (d === f || d.startsWith(f + '/')) throw new Error(`Cannot move "${name}" into itself`);
       const to = join(dest, name);
       if (to === from) continue;
-      if (exists(abs(to)) || taken.has(to.toLowerCase())) throw new Error(`"${name}" already exists in ${dest ? `"${dest}"` : 'the library root'}`);
+      if (exists(abs(to)) || taken.has(to.toLowerCase()))
+        throw new Error(`"${name}" already exists in ${dest ? `"${dest}"` : 'the library root'}`);
       taken.add(to.toLowerCase());
       plan.push({ from, to });
     }

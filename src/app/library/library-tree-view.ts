@@ -61,13 +61,43 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         @if (!n.isFolder && lib.membership().get(n.path); as m) {
           <span class="member">
             @if (m.playlists.length) {
-              <span role="img" [attr.aria-label]="inList(m.playlists, 'playlist')" [title]="m.playlists.join('\n')"><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span>
+              <span
+                role="img"
+                [attr.aria-label]="inList(m.playlists, 'playlist')"
+                [title]="
+                  m.playlists.join(
+                    '
+'
+                  )
+                "
+                ><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span
+              >
             }
             @if (m.boards.length) {
-              <span role="img" [attr.aria-label]="inList(m.boards, 'soundboard')" [title]="m.boards.join('\n')"><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span>
+              <span
+                role="img"
+                [attr.aria-label]="inList(m.boards, 'soundboard')"
+                [title]="
+                  m.boards.join(
+                    '
+'
+                  )
+                "
+                ><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span
+              >
             }
             @if (m.crates.length) {
-              <span role="img" [attr.aria-label]="inList(m.crates, 'crate')" [title]="m.crates.join('\n')"><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span>
+              <span
+                role="img"
+                [attr.aria-label]="inList(m.crates, 'crate')"
+                [title]="
+                  m.crates.join(
+                    '
+'
+                  )
+                "
+                ><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span
+              >
             }
           </span>
         }
@@ -85,7 +115,11 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
       border-radius: var(--radius);
       // Thin muted separators: a 1px line after every 32px row. Relies on rows being exactly 32px high.
       background-color: var(--bg-1);
-      background-image: repeating-linear-gradient(to bottom, transparent 0 32px, color-mix(in srgb, var(--border) 80%, transparent) 32px 33px);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0 32px,
+        color-mix(in srgb, var(--border) 80%, transparent) 32px 33px
+      );
       background-origin: content-box;
       background-repeat: no-repeat; // the gradient already fills the content box; no stray lines in the padding
       &.drop-root {
@@ -202,7 +236,8 @@ export class LibraryTreeView {
   /** The row keys go to; the tree's one Tab stop. */
   private readonly focused = signal<string | null>(null);
   protected readonly tabStop = computed(() => {
-    const rows = this.rows(), f = this.focused();
+    const rows = this.rows(),
+      f = this.focused();
     return rows.some((r) => r.path === f) ? f : (rows[0]?.path ?? null);
   });
   /** Where Shift-click and Shift-arrows extend from. */
@@ -309,7 +344,8 @@ export class LibraryTreeView {
   /** Selects the rows from the anchor to `path`; false when there is no usable anchor. */
   private extendTo(path: string): boolean {
     const rows = this.rows();
-    const a = rows.findIndex((r) => r.path === this.anchor), b = rows.findIndex((r) => r.path === path);
+    const a = rows.findIndex((r) => r.path === this.anchor),
+      b = rows.findIndex((r) => r.path === path);
     if (a < 0 || b < 0) return false;
     this.select(new Set(rows.slice(Math.min(a, b), Math.max(a, b) + 1).map((r) => r.path)));
     return true;

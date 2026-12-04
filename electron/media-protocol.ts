@@ -16,7 +16,8 @@ export function registerMediaScheme(): void {
 
 // The renderer is file:// (prod) or http://localhost (dev): fetch()/decodeAudioData of these URLs needs CORS.
 const CORS = { 'Access-Control-Allow-Origin': '*' };
-const status = (code: number, headers: Record<string, string> = {}) => new Response(null, { status: code, headers: { ...CORS, ...headers } });
+const status = (code: number, headers: Record<string, string> = {}) =>
+  new Response(null, { status: code, headers: { ...CORS, ...headers } });
 
 export function registerMediaProtocol(): void {
   protocol.handle('echo-media', async (request) => {
@@ -58,7 +59,12 @@ export function registerMediaProtocol(): void {
     const range = parseRange(request.headers.get('range'), size);
     if (range === 'invalid') return status(416, { 'Content-Range': `bytes */${size}` });
     const { start, end } = range ?? { start: 0, end: size - 1 };
-    const headers: Record<string, string> = { ...CORS, 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1) };
+    const headers: Record<string, string> = {
+      ...CORS,
+      'Content-Type': type,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(end - start + 1),
+    };
     if (range) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
     const body = Readable.toWeb(fs.createReadStream(abs, { start, end })) as unknown as ReadableStream;
     return new Response(body, { status: range ? 206 : 200, headers });

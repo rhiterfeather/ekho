@@ -37,7 +37,17 @@ export class SoundboardPlayer {
       const board = boards.find((b) => b.id === boardId);
       const sound = board?.sounds.find((s) => s.id === soundId);
       return board && sound
-        ? [{ soundId, boardId, path: sound.path, name: trackName(sound.path), boardName: board.name, progress: progress[soundId] ?? 0, loop: sound.loop }]
+        ? [
+            {
+              soundId,
+              boardId,
+              path: sound.path,
+              name: trackName(sound.path),
+              boardName: board.name,
+              progress: progress[soundId] ?? 0,
+              loop: sound.loop,
+            },
+          ]
         : [];
     });
   });
@@ -46,7 +56,8 @@ export class SoundboardPlayer {
     // Keep live elements in sync with the data: loop and volume apply immediately; removed sounds/boards stop.
     effect(() => {
       const boards = this.store.data().soundboards;
-      const master = this.volumes.sounds(), muted = this.volumes.soundsMuted();
+      const master = this.volumes.sounds(),
+        muted = this.volumes.soundsMuted();
       for (const { soundId, boardId } of this.active()) {
         const board = boards.find((b) => b.id === boardId);
         const sound = board?.sounds.find((s) => s.id === soundId);

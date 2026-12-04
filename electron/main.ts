@@ -138,7 +138,13 @@ function runSmoke(win: BrowserWindow): void {
     }
   };
   // Hard stop so a hung load can never leave a test run hanging.
-  setTimeout(() => { fail('timeout waiting for did-finish-load'); finish(); }, 60_000 + Number(env['ECHO_SMOKE_HOLD'] ?? 3000)).unref();
+  setTimeout(
+    () => {
+      fail('timeout waiting for did-finish-load');
+      finish();
+    },
+    60_000 + Number(env['ECHO_SMOKE_HOLD'] ?? 3000),
+  ).unref();
 
   wc.once('did-finish-load', async () => {
     await new Promise((r) => setTimeout(r, Number(env['ECHO_SMOKE_HOLD'] ?? 3000)));

@@ -1,6 +1,16 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, signal } from '@angular/core';
-import { emptyData, movePaths, type Collection, type Crate, type CrateTrack, type EchoData, type Playlist, type Soundboard, type TrackMeta } from '../../../shared/data';
+import {
+  emptyData,
+  movePaths,
+  type Collection,
+  type Crate,
+  type CrateTrack,
+  type EchoData,
+  type Playlist,
+  type Soundboard,
+  type TrackMeta,
+} from '../../../shared/data';
 import { echo, ipcErrorMessage } from './echo';
 
 const SAVE_DELAY_MS = 400;
@@ -153,7 +163,10 @@ export class DataStore {
         const have = new Set(c.tracks.map((t) => t.path));
         const added = paths.filter((p) => !have.has(p) && have.add(p));
         count = added.length;
-        return { ...c, tracks: [...c.tracks, ...added.map((path) => ({ id: crypto.randomUUID(), path, loop: c.loopAll, favorite: false }))] };
+        return {
+          ...c,
+          tracks: [...c.tracks, ...added.map((path) => ({ id: crypto.randomUUID(), path, loop: c.loopAll, favorite: false }))],
+        };
       }),
     }));
     return count;
@@ -166,7 +179,10 @@ export class DataStore {
 
   /** Pins a crate track (to the end of the pinned strip) or unpins it. */
   toggleCratePin(crateId: string, trackId: string): void {
-    this.updateCrate(crateId, (c) => ({ ...c, pins: c.pins.includes(trackId) ? c.pins.filter((p) => p !== trackId) : [...c.pins, trackId] }));
+    this.updateCrate(crateId, (c) => ({
+      ...c,
+      pins: c.pins.includes(trackId) ? c.pins.filter((p) => p !== trackId) : [...c.pins, trackId],
+    }));
   }
 
   /** Removes the crate's tracks with these paths (and their pins). */

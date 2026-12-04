@@ -147,7 +147,9 @@ async function listDevices(): Promise<{ inputs: AudioDevice[]; outputs: AudioDev
   const all = await navigator.mediaDevices.enumerateDevices();
   // 'default' and 'communications' are Windows aliases of real devices; "System default" covers them.
   const of = (kind: MediaDeviceKind) =>
-    all.filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications').map((d) => ({ id: d.deviceId, label: d.label || 'Unnamed device' }));
+    all
+      .filter((d) => d.kind === kind && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+      .map((d) => ({ id: d.deviceId, label: d.label || 'Unnamed device' }));
   return { inputs: of('audioinput'), outputs: of('audiooutput') };
 }
 
@@ -163,7 +165,13 @@ function closeInput(key: string): void {
 async function openInput(id: string): Promise<OpenInput> {
   const stream = await navigator.mediaDevices.getUserMedia({
     // Voice processing would treat music as noise to remove.
-    audio: { deviceId: { exact: id }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } },
+    audio: {
+      deviceId: { exact: id },
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      channelCount: { ideal: 2 },
+    },
     video: false,
   });
   const gain = ctx.createGain();

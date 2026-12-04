@@ -10,7 +10,13 @@ import { BrowserTabs } from './browser-tabs';
   imports: [KeyClick, Reorder],
   host: { class: 'drag' },
   template: `
-    <button type="button" class="tab home no-drag" [class.active]="tabs.activeTab() === null" [attr.aria-current]="tabs.activeTab() === null ? 'page' : null" (click)="tabs.showHome()">
+    <button
+      type="button"
+      class="tab home no-drag"
+      [class.active]="tabs.activeTab() === null"
+      [attr.aria-current]="tabs.activeTab() === null ? 'page' : null"
+      (click)="tabs.showHome()"
+    >
       <span aria-hidden="true" class="icon">graphic_eq</span>Echo
     </button>
     <div class="strip">
@@ -52,7 +58,9 @@ import { BrowserTabs } from './browser-tabs';
         </div>
       }
     </div>
-    <button type="button" class="add no-drag" title="New tab" (click)="tabs.open()"><span aria-hidden="true" class="icon">add</span></button>
+    <button type="button" class="add no-drag" title="New tab" (click)="tabs.open()">
+      <span aria-hidden="true" class="icon">add</span>
+    </button>
   `,
   styles: `
     :host {

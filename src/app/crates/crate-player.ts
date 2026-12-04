@@ -31,7 +31,10 @@ export class CratePlayer extends DeckPlayer {
   }
 
   play(crateId: string, trackId: string): void {
-    const t = this.store.data().crates.find((c) => c.id === crateId)?.tracks.find((x) => x.id === trackId);
+    const t = this.store
+      .data()
+      .crates.find((c) => c.id === crateId)
+      ?.tracks.find((x) => x.id === trackId);
     if (!t) return;
     if (this.library.isMissing(t.path)) {
       this.notify.error(`"${trackName(t.path)}" is missing from the library.`);
@@ -50,7 +53,8 @@ export class CratePlayer extends DeckPlayer {
 
   /** Loop of the current track. */
   toggleLoop(): void {
-    const t = this.track(), crateId = this.crateId();
+    const t = this.track(),
+      crateId = this.crateId();
     if (t && crateId) this.store.patchCrateTrack(crateId, t.id, { loop: !t.loop });
   }
 

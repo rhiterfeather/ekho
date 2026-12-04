@@ -14,23 +14,43 @@ import { valuesOf } from './crate-filter';
     @if (track(); as t) {
       <div class="page">
         <div class="page-header">
-          <button class="icon-btn" type="button" title="Back to the crate" (click)="back()"><span aria-hidden="true" class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back to the crate" (click)="back()">
+            <span aria-hidden="true" class="icon">arrow_back</span>
+          </button>
           <h1>{{ name() }}</h1>
         </div>
         <div class="column">
           <p class="path mono">{{ t.path }}</p>
-          <p class="crate">In crate <a [routerLink]="['/crates', id()]">{{ crate()?.name }}</a></p>
+          <p class="crate">
+            In crate <a [routerLink]="['/crates', id()]">{{ crate()?.name }}</a>
+          </p>
 
           <div class="card playback">
             <h2 class="eyebrow">In this crate</h2>
             <div class="row">
               <span class="lbl">Loop</span>
-              <button class="icon-btn" type="button" [class.active]="loop()" [attr.aria-pressed]="loop()" title="Loop" (click)="loop.set(!loop())"><span aria-hidden="true" class="icon">repeat</span></button>
+              <button
+                class="icon-btn"
+                type="button"
+                [class.active]="loop()"
+                [attr.aria-pressed]="loop()"
+                title="Loop"
+                (click)="loop.set(!loop())"
+              >
+                <span aria-hidden="true" class="icon">repeat</span>
+              </button>
               <span class="faint">{{ loop() ? 'Repeats until stopped' : 'Plays once' }}</span>
             </div>
             <div class="row">
               <span class="lbl">Favorite</span>
-              <button class="icon-btn fav" type="button" [class.active]="favorite()" [attr.aria-pressed]="favorite()" title="Favorite" (click)="favorite.set(!favorite())">
+              <button
+                class="icon-btn fav"
+                type="button"
+                [class.active]="favorite()"
+                [attr.aria-pressed]="favorite()"
+                title="Favorite"
+                (click)="favorite.set(!favorite())"
+              >
                 <span aria-hidden="true" class="icon" [class.filled]="favorite()">star</span>
               </button>
             </div>
@@ -47,30 +67,56 @@ import { valuesOf } from './crate-filter';
                   } @else {
                     <div class="chips">
                       @for (o of optionsWith(c); track o) {
-                        <button class="chip toggle" type="button" [class.on]="many(c).includes(o)" [disabled]="c.type === 'select' && !!one(c) && !many(c).includes(o)"
-                          [style.--c]="c.color" (click)="toggle(c, o)">{{ o }}</button>
+                        <button
+                          class="chip toggle"
+                          type="button"
+                          [class.on]="many(c).includes(o)"
+                          [disabled]="c.type === 'select' && !!one(c) && !many(c).includes(o)"
+                          [style.--c]="c.color"
+                          (click)="toggle(c, o)"
+                        >
+                          {{ o }}
+                        </button>
                       } @empty {
-                        <span class="faint">{{ c.type === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.' }}</span>
+                        <span class="faint">{{
+                          c.type === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.'
+                        }}</span>
                       }
                     </div>
                     @if (c.type === 'tags') {
                       <div class="add">
-                        <input class="input tag" #nt [id]="'f-' + c.id" placeholder="Add a tag" spellcheck="false" (keydown.enter)="addTag(c, nt)" />
-                        <button class="btn" type="button" (click)="addTag(c, nt)"><span aria-hidden="true" class="icon">add</span>Add</button>
+                        <input
+                          class="input tag"
+                          #nt
+                          [id]="'f-' + c.id"
+                          placeholder="Add a tag"
+                          spellcheck="false"
+                          (keydown.enter)="addTag(c, nt)"
+                        />
+                        <button class="btn" type="button" (click)="addTag(c, nt)">
+                          <span aria-hidden="true" class="icon">add</span>Add
+                        </button>
                       </div>
                     }
                   }
                 </div>
               </div>
             } @empty {
-              <p class="faint">No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your tracks.</p>
+              <p class="faint">
+                No categories yet. <a class="link" routerLink="/categories" [queryParams]="{ crate: id() }">Create some</a> to describe your
+                tracks.
+              </p>
             }
-            <p class="note"><span aria-hidden="true" class="icon">info</span>Category values belong to the track and apply in every crate it is in.</p>
+            <p class="note">
+              <span aria-hidden="true" class="icon">info</span>Category values belong to the track and apply in every crate it is in.
+            </p>
           </div>
 
           <div class="footer">
             <button class="btn" type="button" (click)="back()">Cancel</button>
-            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()"><span aria-hidden="true" class="icon">check</span>Save</button>
+            <button class="btn primary" type="button" [disabled]="!dirty()" (click)="save()">
+              <span aria-hidden="true" class="icon">check</span>Save
+            </button>
           </div>
         </div>
       </div>
@@ -248,7 +294,10 @@ export class CrateTrackPage {
 
   /** Used by the route's canDeactivate guard. */
   async canLeave(): Promise<boolean> {
-    return !this.dirty() || this.dialogs.confirm({ title: 'Discard changes?', message: 'This track has unsaved changes.', okText: 'Discard', danger: true });
+    return (
+      !this.dirty() ||
+      this.dialogs.confirm({ title: 'Discard changes?', message: 'This track has unsaved changes.', okText: 'Discard', danger: true })
+    );
   }
 
   protected one(c: Category): string {
@@ -292,7 +341,9 @@ export class CrateTrackPage {
       }),
       tracks: { ...d.tracks, [t.path]: { ...d.tracks[t.path], values: clean } },
       crates: d.crates.map((c) =>
-        c.id === this.id() ? { ...c, tracks: c.tracks.map((x) => (x.id === t.id ? { ...x, loop: this.loop(), favorite: this.favorite() } : x)) } : c,
+        c.id === this.id()
+          ? { ...c, tracks: c.tracks.map((x) => (x.id === t.id ? { ...x, loop: this.loop(), favorite: this.favorite() } : x)) }
+          : c,
       ),
     }));
     this.saved.set(this.snapshot());

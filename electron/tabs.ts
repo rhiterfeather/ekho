@@ -33,7 +33,9 @@ function httpUrl(url: unknown): string {
     try {
       const u = new URL(url);
       if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
-    } catch { /* falls through */ }
+    } catch {
+      /* falls through */
+    }
   }
   throw new Error('Only http(s) addresses can be opened');
 }
@@ -64,13 +66,20 @@ export function registerTabs(win: BrowserWindow): void {
 
   // A normal Chrome user agent: sites (YouTube) degrade for "Electron/x".
   const appToken = new RegExp(` ${app.getName().replace(/[^\w]/g, '.')}/\\S+`, 'gi');
-  ses.setUserAgent(ses.getUserAgent().replace(/ Electron\/\S+/g, '').replace(appToken, ''));
+  ses.setUserAgent(
+    ses
+      .getUserAgent()
+      .replace(/ Electron\/\S+/g, '')
+      .replace(appToken, ''),
+  );
 
   const allowed = new Set(['fullscreen', 'clipboard-sanitized-write']);
   // The mixer's tab capture asks the captured tab's session, as 'display-capture' from the mixer's file:// origin.
   const isMixerCapture = (permission: string, details: object) =>
     permission === 'display-capture' && 'securityOrigin' in details && String(details.securityOrigin).startsWith('file:');
-  ses.setPermissionRequestHandler((_wc, permission, callback, details) => callback(allowed.has(permission) || isMixerCapture(permission, details)));
+  ses.setPermissionRequestHandler((_wc, permission, callback, details) =>
+    callback(allowed.has(permission) || isMixerCapture(permission, details)),
+  );
   ses.setPermissionCheckHandler((_wc, permission) => allowed.has(permission));
 
   // --- Ad blocking -------------------------------------------------------------------------------------
@@ -83,9 +92,11 @@ export function registerTabs(win: BrowserWindow): void {
   // edits no longer reach YouTube's (fetch, gzip) player requests -> repeated reloads + "Experiencing interruptions?".
   // Same lists, fetched from uBlock Origin's and EasyList's own repos. Scriptlet code still comes from Ghostery's
   // resources.json. ponytail: if upstream renames a list, the build fails and the stale cache stays in use.
-  const lists = adsAndTrackingLists.map((u) => u
-    .replace(/^.*\/assets\/ublock-origin\//, 'https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/')
-    .replace(/^.*\/assets\/easylist\//, 'https://easylist.to/easylist/'));
+  const lists = adsAndTrackingLists.map((u) =>
+    u
+      .replace(/^.*\/assets\/ublock-origin\//, 'https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/')
+      .replace(/^.*\/assets\/easylist\//, 'https://easylist.to/easylist/'),
+  );
   // Ghostery's scriptlet template runs decodeURIComponent on every argument because its mirror stores them
   // URI-encoded; upstream lists don't, so encode here (a raw '%' threw URIError, a '`' broke the template).
   CosmeticFilter.prototype.getScript = function (this: CosmeticFilter, getScriptlet) {
@@ -102,29 +113,39 @@ export function registerTabs(win: BrowserWindow): void {
   const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
   // net.fetch (Chromium's network stack), not Node's fetch: undici's parser can throw an uncaught
   // AssertionError (assert(!this.paused)) when a list download's socket ends mid-stream.
-  const build = (allowStale: boolean) => ElectronBlocker.fromLists(net.fetch as typeof fetch, lists, {}, {
-    path: cacheFile,
-    read: async (p) => {
-      if (!allowStale && Date.now() - (await fs.promises.stat(p)).mtimeMs > MAX_CACHE_AGE_MS) throw new Error('stale ad block cache');
-      return fs.promises.readFile(p);
-    },
-    write: (p, buf) => fs.promises.writeFile(p, buf),
-  });
-  const loadBlocker = () => (blocker ??= build(false).catch(() => build(true)).then((b) => {
-    if (smoke) b.on('request-blocked', (r) => console.log(`[tabs] blocked ${r.url.slice(0, 90)}`));
-    // Scriptlets run from tab-preload.ts instead (see 'tabs:scriptlets'); Ghostery's own preload keeps the styles.
-    b.getCosmeticsFilters = (o) => ElectronBlocker.prototype.getCosmeticsFilters.call(b, { ...o, getInjectionRules: false });
-    engine = b;
-    return b;
-  }).catch((err) => {
-    blocker = null; // retried at the next tab
-    console.error('tabs: ad block lists unavailable', err);
-    if (!toasted) {
-      toasted = true;
-      notify('error', 'Ad blocking lists could not be downloaded. Browsing continues without ad blocking.');
-    }
-    return null;
-  }));
+  const build = (allowStale: boolean) =>
+    ElectronBlocker.fromLists(
+      net.fetch as typeof fetch,
+      lists,
+      {},
+      {
+        path: cacheFile,
+        read: async (p) => {
+          if (!allowStale && Date.now() - (await fs.promises.stat(p)).mtimeMs > MAX_CACHE_AGE_MS) throw new Error('stale ad block cache');
+          return fs.promises.readFile(p);
+        },
+        write: (p, buf) => fs.promises.writeFile(p, buf),
+      },
+    );
+  const loadBlocker = () =>
+    (blocker ??= build(false)
+      .catch(() => build(true))
+      .then((b) => {
+        if (smoke) b.on('request-blocked', (r) => console.log(`[tabs] blocked ${r.url.slice(0, 90)}`));
+        // Scriptlets run from tab-preload.ts instead (see 'tabs:scriptlets'); Ghostery's own preload keeps the styles.
+        b.getCosmeticsFilters = (o) => ElectronBlocker.prototype.getCosmeticsFilters.call(b, { ...o, getInjectionRules: false });
+        engine = b;
+        return b;
+      })
+      .catch((err) => {
+        blocker = null; // retried at the next tab
+        console.error('tabs: ad block lists unavailable', err);
+        if (!toasted) {
+          toasted = true;
+          notify('error', 'Ad blocking lists could not be downloaded. Browsing continues without ad blocking.');
+        }
+        return null;
+      }));
   const applyAdblock = async (): Promise<void> => {
     const b = await loadBlocker();
     if (!b) return;
@@ -148,7 +169,14 @@ export function registerTabs(win: BrowserWindow): void {
     }
     const { hostname, domain } = Request.fromRawDetails({ url });
     const { scripts } = ElectronBlocker.prototype.getCosmeticsFilters.call(engine, {
-      url, hostname, domain, getBaseRules: false, getInjectionRules: true, getExtendedRules: false, getRulesFromHostname: true, getRulesFromDOM: false,
+      url,
+      hostname,
+      domain,
+      getBaseRules: false,
+      getInjectionRules: true,
+      getExtendedRules: false,
+      getRulesFromHostname: true,
+      getRulesFromDOM: false,
     });
     if (hostname === 'www.youtube.com') scripts.push(HIDE_YT_INTERRUPTIONS);
     e.returnValue = scripts.map((s) => `try {\n${s}\n} catch (err) { console.error('ad block scriptlet failed', err); }`).join('\n');
@@ -199,17 +227,30 @@ export function registerTabs(win: BrowserWindow): void {
     win.contentView.addChildView(view);
     if (smoke) {
       wc.setAudioMuted(true); // test tabs never reach the speakers, captured or not
-      wc.on('console-message', (e) => { if (e.level === 'error') console.log(`[tab ${id}:error] ${e.message.slice(0, 200)}`); });
-      wc.on('did-start-navigation', (e) => console.log(`[tab ${id}:nav] ${e.isSameDocument ? 'in-page' : 'document'}${e.isMainFrame ? '' : ' (subframe)'} ${e.url.slice(0, 90)}`));
+      wc.on('console-message', (e) => {
+        if (e.level === 'error') console.log(`[tab ${id}:error] ${e.message.slice(0, 200)}`);
+      });
+      wc.on('did-start-navigation', (e) =>
+        console.log(
+          `[tab ${id}:nav] ${e.isSameDocument ? 'in-page' : 'document'}${e.isMainFrame ? '' : ' (subframe)'} ${e.url.slice(0, 90)}`,
+        ),
+      );
       wc.on('render-process-gone', (_e, d) => console.log(`[tab ${id}:gone] ${d.reason}`));
     }
 
     const update = () => {
       if (!wc.isDestroyed()) send('tabs:updated', snapshot(id, t));
     };
-    for (const ev of ['did-start-loading', 'did-stop-loading', 'did-navigate-in-page', 'page-title-updated'] as const) wc.on(ev as 'did-start-loading', update);
-    wc.on('did-navigate', () => { t.favicon = null; update(); });
-    wc.on('page-favicon-updated', (_e, icons) => { t.favicon = icons.find((i) => /^https?:/i.test(i)) ?? null; update(); });
+    for (const ev of ['did-start-loading', 'did-stop-loading', 'did-navigate-in-page', 'page-title-updated'] as const)
+      wc.on(ev as 'did-start-loading', update);
+    wc.on('did-navigate', () => {
+      t.favicon = null;
+      update();
+    });
+    wc.on('page-favicon-updated', (_e, icons) => {
+      t.favicon = icons.find((i) => /^https?:/i.test(i)) ?? null;
+      update();
+    });
     wc.on('media-started-playing', () => send('tabs:media', { id, playing: true }));
     wc.on('media-paused', () => send('tabs:media', { id, playing: false }));
     wc.once('did-finish-load', () => {

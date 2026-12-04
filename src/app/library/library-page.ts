@@ -26,7 +26,9 @@ import { LibraryTreeView } from './library-tree-view';
       @if (target(); as t) {
         <div class="banner">
           <span aria-hidden="true" class="icon">{{ t.icon }}</span>
-          <span class="what">Adding to {{ t.kind }} <b>{{ t.name }}</b></span>
+          <span class="what"
+            >Adding to {{ t.kind }} <b>{{ t.name }}</b></span
+          >
           <span class="count">+{{ diff().add.length }} −{{ diff().remove.length }}</span>
           <button class="btn" type="button" (click)="leave()">Cancel</button>
           <button class="btn primary" type="button" [disabled]="!diff().add.length && !diff().remove.length" (click)="save()">Save</button>
@@ -41,7 +43,9 @@ import { LibraryTreeView } from './library-tree-view';
 
       <div class="page-header">
         @if (cwd()) {
-          <button class="icon-btn" type="button" title="Back" (click)="go(dirOf(cwd()))"><span aria-hidden="true" class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="Back" (click)="go(dirOf(cwd()))">
+            <span aria-hidden="true" class="icon">arrow_back</span>
+          </button>
         }
         <h1>{{ cwd() ? cwdNode()?.name : 'Library' }}</h1>
         @if (!cwd() && lib.scan(); as scan) {
@@ -49,8 +53,12 @@ import { LibraryTreeView } from './library-tree-view';
         }
         @if (!addTo()) {
           <div class="actions">
-            <button class="btn" type="button" (click)="newFolder(headerParent())"><span aria-hidden="true" class="icon">create_new_folder</span>New folder</button>
-            <button class="btn" type="button" (click)="lib.open(cwd())"><span aria-hidden="true" class="icon">folder_open</span>Open in Explorer</button>
+            <button class="btn" type="button" (click)="newFolder(headerParent())">
+              <span aria-hidden="true" class="icon">create_new_folder</span>New folder
+            </button>
+            <button class="btn" type="button" (click)="lib.open(cwd())">
+              <span aria-hidden="true" class="icon">folder_open</span>Open in Explorer
+            </button>
           </div>
         }
       </div>
@@ -68,7 +76,9 @@ import { LibraryTreeView } from './library-tree-view';
                 (dragover)="crumbOver($event, c.path)"
                 (dragleave)="crumbDrop.set(null)"
                 (drop)="crumbDropped($event, c.path)"
-              >{{ c.name }}</button>
+              >
+                {{ c.name }}
+              </button>
               <span aria-hidden="true" class="icon sep">chevron_right</span>
             }
           }
@@ -83,7 +93,9 @@ import { LibraryTreeView } from './library-tree-view';
             <span aria-hidden="true" class="icon">library_music</span>
             <p>Echo lists the audio files in your library folder.</p>
             <p>Put some mp3, wav, ogg, flac or m4a files in it (folders are fine), and they show up here.</p>
-            <button class="btn" type="button" (click)="lib.open('')"><span aria-hidden="true" class="icon">folder_open</span>Open in Explorer</button>
+            <button class="btn" type="button" (click)="lib.open('')">
+              <span aria-hidden="true" class="icon">folder_open</span>Open in Explorer
+            </button>
           </div>
         }
         @if (cwdNode(); as root) {
@@ -120,7 +132,9 @@ import { LibraryTreeView } from './library-tree-view';
           <span aria-hidden="true" class="icon">create_new_folder</span>New folder
         </button>
         @if (selected().size === 1) {
-          <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="rename()"><span aria-hidden="true" class="icon">edit</span>Rename</button>
+          <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="rename()">
+            <span aria-hidden="true" class="icon">edit</span>Rename
+          </button>
         }
         <button class="menu-item" cdkMenuItem type="button" (cdkMenuItemTriggered)="reveal()">
           <span aria-hidden="true" class="icon">folder_open</span>Show in Explorer
@@ -233,7 +247,7 @@ export class LibraryPage {
   /** The folder shown: `dir`, or its nearest existing ancestor ('' = root). */
   protected readonly cwd = computed(() => {
     const nodes = this.lib.tree().nodes;
-    let d = this.lib.scan() ? this.dir() ?? '' : '';
+    let d = this.lib.scan() ? (this.dir() ?? '') : '';
     while (d && !nodes.get(d)?.isFolder) d = dirOf(d);
     return d;
   });
@@ -250,7 +264,8 @@ export class LibraryPage {
     const v = this.addTo();
     const i = v?.indexOf(':') ?? -1;
     if (!v || i < 0) return null;
-    const kind = v.slice(0, i) as Kind, id = v.slice(i + 1);
+    const kind = v.slice(0, i) as Kind,
+      id = v.slice(i + 1);
     const k = Object.hasOwn(ADD_KINDS, kind) ? ADD_KINDS[kind] : undefined;
     const found = k?.list(this.data.data()).find((x) => x.id === id);
     return k && found ? { kind, id, name: found.name, icon: k.icon, has: new Set(found.paths) } : null;
@@ -285,7 +300,8 @@ export class LibraryPage {
     });
     // The folder in the URL is gone: show (and link to) its nearest existing ancestor.
     effect(() => {
-      const cwd = this.cwd(), dir = this.dir() ?? '';
+      const cwd = this.cwd(),
+        dir = this.dir() ?? '';
       if (this.lib.scan() && cwd !== dir) untracked(() => this.go(cwd, true));
     });
     // Forget selected items that no longer exist.
@@ -333,7 +349,11 @@ export class LibraryPage {
   // ---- operations ----
 
   protected async newFolder(parent: string): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'New folder', label: parent ? `Inside ${parent}` : 'Inside the library folder', okText: 'Create' });
+    const name = await this.dialogs.prompt({
+      title: 'New folder',
+      label: parent ? `Inside ${parent}` : 'Inside the library folder',
+      okText: 'Create',
+    });
     if (!name) return;
     const path = parent ? `${parent}/${name}` : name;
     if (!(await this.lib.mkdir(path))) return;
@@ -345,7 +365,12 @@ export class LibraryPage {
     const path = this.selected().size === 1 ? [...this.selected()][0] : null;
     const n = path === null ? undefined : this.lib.tree().nodes.get(path);
     if (!path || !n) return;
-    const name = await this.dialogs.prompt({ title: n.isFolder ? 'Rename folder' : 'Rename track', label: n.isFolder ? 'Folder name' : 'Name (the extension stays)', value: n.name, okText: 'Rename' });
+    const name = await this.dialogs.prompt({
+      title: n.isFolder ? 'Rename folder' : 'Rename track',
+      label: n.isFolder ? 'Folder name' : 'Name (the extension stays)',
+      value: n.name,
+      okText: 'Rename',
+    });
     if (!name || name === n.name) return;
     const to = await this.lib.rename(path, name);
     if (to) this.selected.set(new Set([to]));
@@ -366,7 +391,9 @@ export class LibraryPage {
       title: 'Delete to Recycle Bin',
       message:
         `Move ${what} (${plural(files.length, 'audio file')}) to the Recycle Bin?` +
-        (inUse ? ` ${inUse} of the selected ${inUse === 1 ? 'track is' : 'tracks are'} used in playlists, soundboards or crates and will show as missing.` : ''),
+        (inUse
+          ? ` ${inUse} of the selected ${inUse === 1 ? 'track is' : 'tracks are'} used in playlists, soundboards or crates and will show as missing.`
+          : ''),
       okText: 'Delete',
       danger: true,
     });
@@ -389,7 +416,8 @@ export class LibraryPage {
     if (t.kind === 'playlist') return void this.notify.info(`Added ${plural(added, 'track')} to ${t.name}`);
     const board = t.kind === 'soundboard';
     const dup = paths.length - added;
-    const noun = board ? 'sound' : 'track', where = board ? 'on the board' : 'in the crate';
+    const noun = board ? 'sound' : 'track',
+      where = board ? 'on the board' : 'in the crate';
     this.notify.info(
       added
         ? `Added ${plural(added, noun)} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already ${where})` : '')

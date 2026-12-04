@@ -34,8 +34,13 @@ import { Component, input } from '@angular/core';
       animation-play-state: paused;
     }
     @keyframes eq {
-      0%, 100% { transform: scaleY(0.25); }
-      50% { transform: scaleY(1); }
+      0%,
+      100% {
+        transform: scaleY(0.25);
+      }
+      50% {
+        transform: scaleY(1);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       i {

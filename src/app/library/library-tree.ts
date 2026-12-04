@@ -29,7 +29,15 @@ export function buildTree(scan: LibraryScan): Tree {
   const make = (path: string, isFolder: boolean, depth: number): TreeNode => {
     const name = path.slice(path.lastIndexOf('/') + 1);
     const dot = isFolder ? -1 : name.lastIndexOf('.');
-    const node: TreeNode = { path, name: dot > 0 ? name.slice(0, dot) : name, ext: dot > 0 ? name.slice(dot + 1) : '', isFolder, depth, children: [], leaves: [] };
+    const node: TreeNode = {
+      path,
+      name: dot > 0 ? name.slice(0, dot) : name,
+      ext: dot > 0 ? name.slice(dot + 1) : '',
+      isFolder,
+      depth,
+      children: [],
+      leaves: [],
+    };
     nodes.set(path, node);
     return node;
   };

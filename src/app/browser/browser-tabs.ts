@@ -29,7 +29,13 @@ export class BrowserTabs {
   /** Active tab id; null = the Echo home tab. */
   readonly activeTab = signal<number | null>(null);
   readonly current = computed(() => this.tabs().find((t) => t.id === this.activeTab()) ?? null);
-  private readonly urls = computed(() => this.tabs().map((t) => t.url).filter(Boolean), { equal: sameList });
+  private readonly urls = computed(
+    () =>
+      this.tabs()
+        .map((t) => t.url)
+        .filter(Boolean),
+    { equal: sameList },
+  );
   /** Where the host's placeholder sits; new views are created there. */
   areaBounds: Bounds = { x: 0, y: 0, width: 800, height: 600 };
 
@@ -110,15 +116,30 @@ export class BrowserTabs {
     else await this.createView({ ...tab, url });
   }
 
-  back(id: number): void { echo.send('tabs:back', id); }
-  forward(id: number): void { echo.send('tabs:forward', id); }
-  reload(id: number): void { echo.send('tabs:reload', id); }
-  stop(id: number): void { echo.send('tabs:stop', id); }
+  back(id: number): void {
+    echo.send('tabs:back', id);
+  }
+  forward(id: number): void {
+    echo.send('tabs:forward', id);
+  }
+  reload(id: number): void {
+    echo.send('tabs:reload', id);
+  }
+  stop(id: number): void {
+    echo.send('tabs:stop', id);
+  }
 
   private blank(url: string): BrowserTab {
     return {
-      id: this.nextLocalId--, url, title: url ? hostOf(url) : 'New Tab', favicon: null,
-      loading: false, playing: false, muted: false, canGoBack: false, canGoForward: false,
+      id: this.nextLocalId--,
+      url,
+      title: url ? hostOf(url) : 'New Tab',
+      favicon: null,
+      loading: false,
+      playing: false,
+      muted: false,
+      canGoBack: false,
+      canGoForward: false,
     };
   }
 

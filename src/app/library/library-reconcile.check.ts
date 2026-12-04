@@ -29,7 +29,10 @@ assert.equal(r.moves.size, 1);
 
 // ino refresh: missing or different, nothing when equal
 r = reconcile({ 'a.wav': t(), 'b.wav': t('1'), 'c.wav': t('3') }, [f('a.wav', '2'), f('b.wav', '9'), f('c.wav', '3')]);
-assert.deepEqual([...r.inos].sort(), [['a.wav', '2'], ['b.wav', '9']]);
+assert.deepEqual([...r.inos].sort(), [
+  ['a.wav', '2'],
+  ['b.wav', '9'],
+]);
 assert.equal(r.moves.size, 0);
 
 console.log('library-reconcile ok');

@@ -16,10 +16,14 @@ import { PlaylistPlayer } from '../player/playlist-player';
     <div class="page">
       @if (playlist(); as p) {
         <div class="head">
-          <button class="icon-btn" type="button" title="All playlists" routerLink="/playlists"><span aria-hidden="true" class="icon">arrow_back</span></button>
+          <button class="icon-btn" type="button" title="All playlists" routerLink="/playlists">
+            <span aria-hidden="true" class="icon">arrow_back</span>
+          </button>
           <h1>
             {{ p.name }}
-            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('playlists', p)"><span aria-hidden="true" class="icon">edit</span></button>
+            <button class="icon-btn" type="button" title="Rename" (click)="actions.rename('playlists', p)">
+              <span aria-hidden="true" class="icon">edit</span>
+            </button>
           </h1>
           <span class="sub">{{ p.entries.length | plural: 'track' }}</span>
         </div>
@@ -28,15 +32,33 @@ import { PlaylistPlayer } from '../player/playlist-player';
             <span aria-hidden="true" class="icon filled">{{ current() && player.playing() ? 'pause' : 'play_arrow' }}</span>
             {{ current() && player.playing() ? 'Pause' : 'Play' }}
           </button>
-          <button class="icon-btn" type="button" [class.active]="p.shuffle" [attr.aria-pressed]="p.shuffle" title="Shuffle" (click)="player.toggleShuffle(p.id)">
+          <button
+            class="icon-btn"
+            type="button"
+            [class.active]="p.shuffle"
+            [attr.aria-pressed]="p.shuffle"
+            title="Shuffle"
+            (click)="player.toggleShuffle(p.id)"
+          >
             <span aria-hidden="true" class="icon">shuffle</span>
           </button>
-          <button class="icon-btn" type="button" [class.active]="p.loop" [attr.aria-pressed]="p.loop" title="Loop" (click)="player.toggleLoop(p.id)">
+          <button
+            class="icon-btn"
+            type="button"
+            [class.active]="p.loop"
+            [attr.aria-pressed]="p.loop"
+            title="Loop"
+            (click)="player.toggleLoop(p.id)"
+          >
             <span aria-hidden="true" class="icon">repeat</span>
           </button>
           <span class="spacer"></span>
-          <a class="btn" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"><span aria-hidden="true" class="icon">add</span>Add tracks</a>
-          <button class="btn danger" type="button" (click)="actions.remove('playlists', p, true)"><span aria-hidden="true" class="icon">delete</span>Delete</button>
+          <a class="btn" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"
+            ><span aria-hidden="true" class="icon">add</span>Add tracks</a
+          >
+          <button class="btn danger" type="button" (click)="actions.remove('playlists', p, true)">
+            <span aria-hidden="true" class="icon">delete</span>Delete
+          </button>
         </div>
 
         @if (p.entries.length) {
@@ -64,7 +86,9 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 @if (library.isMissing(e.path)) {
                   <span class="chip" style="--c: var(--red)">missing</span>
                 }
-                <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)"><span aria-hidden="true" class="icon">close</span></button>
+                <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)">
+                  <span aria-hidden="true" class="icon">close</span>
+                </button>
               </div>
             }
           </div>
@@ -72,7 +96,9 @@ import { PlaylistPlayer } from '../player/playlist-player';
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
             This playlist is empty
-            <a class="btn primary" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"><span aria-hidden="true" class="icon">add</span>Add tracks</a>
+            <a class="btn primary" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"
+              ><span aria-hidden="true" class="icon">add</span>Add tracks</a
+            >
           </div>
         }
       } @else {

@@ -12,7 +12,13 @@ import { BrowserTabs } from './browser-tabs';
       <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
         <span aria-hidden="true" class="icon">{{ open() ? 'expand_more' : 'chevron_right' }}</span>BOOKMARKS
       </button>
-      <button type="button" class="act" [disabled]="!tabUrl()" [title]="tabUrl() ? 'Bookmark this tab' : 'Open a tab to bookmark it'" (click)="add()">
+      <button
+        type="button"
+        class="act"
+        [disabled]="!tabUrl()"
+        [title]="tabUrl() ? 'Bookmark this tab' : 'Open a tab to bookmark it'"
+        (click)="add()"
+      >
         <span aria-hidden="true" class="icon">add</span>
       </button>
     </div>
@@ -21,7 +27,16 @@ import { BrowserTabs } from './browser-tabs';
         @if (!d.id) {
           <div class="row">
             <span aria-hidden="true" class="icon">bookmark_add</span>
-            <input #field class="edit" aria-label="Bookmark name" [value]="d.name" spellcheck="false" (keydown.enter)="commit(field.value)" (keydown.escape)="draft.set(null)" (blur)="draft.set(null)" />
+            <input
+              #field
+              class="edit"
+              aria-label="Bookmark name"
+              [value]="d.name"
+              spellcheck="false"
+              (keydown.enter)="commit(field.value)"
+              (keydown.escape)="draft.set(null)"
+              (blur)="draft.set(null)"
+            />
           </div>
         }
       }
@@ -29,14 +44,27 @@ import { BrowserTabs } from './browser-tabs';
         @if (draft()?.id === b.id) {
           <div class="row">
             <span aria-hidden="true" class="icon">bookmark</span>
-            <input #field class="edit" aria-label="Bookmark name" [value]="b.name" spellcheck="false" (keydown.enter)="commit(field.value)" (keydown.escape)="draft.set(null)" (blur)="draft.set(null)" />
+            <input
+              #field
+              class="edit"
+              aria-label="Bookmark name"
+              [value]="b.name"
+              spellcheck="false"
+              (keydown.enter)="commit(field.value)"
+              (keydown.escape)="draft.set(null)"
+              (blur)="draft.set(null)"
+            />
           </div>
         } @else {
           <div class="row" role="button" echoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
             <span aria-hidden="true" class="icon">bookmark</span>
             <span class="name">{{ b.name }}</span>
-            <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })"><span aria-hidden="true" class="icon">edit</span></button>
-            <button type="button" class="act" title="Remove" (click)="$event.stopPropagation(); remove(b.id)"><span aria-hidden="true" class="icon">close</span></button>
+            <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })">
+              <span aria-hidden="true" class="icon">edit</span>
+            </button>
+            <button type="button" class="act" title="Remove" (click)="$event.stopPropagation(); remove(b.id)">
+              <span aria-hidden="true" class="icon">close</span>
+            </button>
           </div>
         }
       } @empty {

@@ -25,26 +25,43 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
   template: `
     <div class="page">
       <div class="page-header">
-        <button class="icon-btn" type="button" [title]="crate() ? 'Back to the crate' : 'All crates'" [routerLink]="crate() ? ['/crates', crate()] : ['/crates']">
+        <button
+          class="icon-btn"
+          type="button"
+          [title]="crate() ? 'Back to the crate' : 'All crates'"
+          [routerLink]="crate() ? ['/crates', crate()] : ['/crates']"
+        >
           <span aria-hidden="true" class="icon">arrow_back</span>
         </button>
         <h1>Categories</h1>
       </div>
       <div class="column">
         <p class="intro">
-          Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is in.
+          Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is
+          in.
         </p>
 
         <div class="types">
           @for (t of types; track t.type) {
-            <div class="type"><b>{{ t.label }}</b><span>{{ t.help }}</span></div>
+            <div class="type">
+              <b>{{ t.label }}</b><span>{{ t.help }}</span>
+            </div>
           }
         </div>
 
         <div class="card create">
           <h2 class="eyebrow">New category</h2>
           <div class="form">
-            <input class="input" placeholder="Name" aria-label="New category name" [value]="newName()" #nameBox (input)="newName.set(nameBox.value)" (keydown.enter)="create()" spellcheck="false" />
+            <input
+              class="input"
+              placeholder="Name"
+              aria-label="New category name"
+              [value]="newName()"
+              #nameBox
+              (input)="newName.set(nameBox.value)"
+              (keydown.enter)="create()"
+              spellcheck="false"
+            />
             <select class="input" title="Type" #typeBox (change)="newType.set(typeOf(typeBox.value))">
               @for (t of types; track t.type) {
                 <option [value]="t.type" [selected]="t.type === newType()">{{ t.label }}</option>
@@ -52,14 +69,26 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
             </select>
             <div class="swatches">
               @for (c of colors; track c) {
-                <button class="swatch" type="button" [style.background]="c" [class.sel]="c === newColor()" [attr.aria-pressed]="c === newColor()" [title]="'Color ' + c" (click)="newColor.set(c)"></button>
+                <button
+                  class="swatch"
+                  type="button"
+                  [style.background]="c"
+                  [class.sel]="c === newColor()"
+                  [attr.aria-pressed]="c === newColor()"
+                  [title]="'Color ' + c"
+                  (click)="newColor.set(c)"
+                ></button>
               }
             </div>
-            <button class="btn primary" type="button" [disabled]="!newName().trim()" (click)="create()"><span aria-hidden="true" class="icon">add</span>Create</button>
+            <button class="btn primary" type="button" [disabled]="!newName().trim()" (click)="create()">
+              <span aria-hidden="true" class="icon">add</span>Create
+            </button>
           </div>
         </div>
 
-        <p class="faint note">A category's type is fixed once created: existing values would not fit a different type. To change it, create a new category.</p>
+        <p class="faint note">
+          A category's type is fixed once created: existing values would not fit a different type. To change it, create a new category.
+        </p>
         @if (categories().length === 0) {
           <div class="empty-state"><span aria-hidden="true" class="icon">sell</span>No categories yet.</div>
         }
@@ -67,15 +96,31 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
           <div class="card cat">
             <div class="head">
               <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
-              <span class="badge" [title]="'The type cannot change after creation: existing values would not fit a different type. Create a new category instead.'">{{ typeLabel(c.type) }}</span>
+              <span
+                class="badge"
+                [title]="'The type cannot change after creation: existing values would not fit a different type. Create a new category instead.'"
+                >{{ typeLabel(c.type) }}</span
+              >
               <span class="spacer"></span>
               <div class="swatches small">
                 @for (col of colors; track col) {
-                  <button class="swatch" type="button" [style.background]="col" [class.sel]="col === c.color" [attr.aria-pressed]="col === c.color" [title]="'Chip color ' + col" (click)="patch(c.id, { color: col })"></button>
+                  <button
+                    class="swatch"
+                    type="button"
+                    [style.background]="col"
+                    [class.sel]="col === c.color"
+                    [attr.aria-pressed]="col === c.color"
+                    [title]="'Chip color ' + col"
+                    (click)="patch(c.id, { color: col })"
+                  ></button>
                 }
               </div>
-              <button class="icon-btn" type="button" title="Rename category" (click)="rename(c)"><span aria-hidden="true" class="icon">edit</span></button>
-              <button class="icon-btn" type="button" title="Delete category" (click)="remove(c)"><span aria-hidden="true" class="icon">delete</span></button>
+              <button class="icon-btn" type="button" title="Rename category" (click)="rename(c)">
+                <span aria-hidden="true" class="icon">edit</span>
+              </button>
+              <button class="icon-btn" type="button" title="Delete category" (click)="remove(c)">
+                <span aria-hidden="true" class="icon">delete</span>
+              </button>
             </div>
             @if (c.type === 'text') {
               <p class="faint">Free text: no options.</p>
@@ -85,15 +130,26 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
                   <span class="opt">
                     <span class="oname">{{ o }}</span>
                     <span class="badge" title="Tracks using this value">{{ usage(c, o) }}</span>
-                    <button class="icon-btn" type="button" title="Rename value" (click)="renameOpt(c, o)"><span aria-hidden="true" class="icon">edit</span></button>
-                    <button class="icon-btn" type="button" title="Delete value" (click)="removeOpt(c, o)"><span aria-hidden="true" class="icon">close</span></button>
+                    <button class="icon-btn" type="button" title="Rename value" (click)="renameOpt(c, o)">
+                      <span aria-hidden="true" class="icon">edit</span>
+                    </button>
+                    <button class="icon-btn" type="button" title="Delete value" (click)="removeOpt(c, o)">
+                      <span aria-hidden="true" class="icon">close</span>
+                    </button>
                   </span>
                 } @empty {
                   <span class="faint">No values yet.</span>
                 }
               </div>
               <div class="add">
-                <input class="input" placeholder="Add a value" [attr.aria-label]="'Add a value to ' + c.name" #nv (keydown.enter)="addOpt(c, nv)" spellcheck="false" />
+                <input
+                  class="input"
+                  placeholder="Add a value"
+                  [attr.aria-label]="'Add a value to ' + c.name"
+                  #nv
+                  (keydown.enter)="addOpt(c, nv)"
+                  spellcheck="false"
+                />
                 <button class="btn" type="button" (click)="addOpt(c, nv)"><span aria-hidden="true" class="icon">add</span>Add</button>
               </div>
             }
@@ -280,7 +336,12 @@ export class CategoriesPage {
   }
 
   protected async renameOpt(c: Category, option: string): Promise<void> {
-    const name = await this.dialogs.prompt({ title: 'Rename value', label: `New name for "${option}" (renamed on every track)`, value: option, okText: 'Rename' });
+    const name = await this.dialogs.prompt({
+      title: 'Rename value',
+      label: `New name for "${option}" (renamed on every track)`,
+      value: option,
+      okText: 'Rename',
+    });
     if (name) this.store.update((d) => renameOption(d, c.id, option, name));
   }
 
@@ -288,7 +349,12 @@ export class CategoriesPage {
   protected async removeOpt(c: Category, option: string): Promise<void> {
     const count = this.usage(c, option);
     if (!count) {
-      const ok = await this.dialogs.confirm({ title: 'Delete value', message: `Delete "${option}"? No tracks use it.`, okText: 'Delete', danger: true });
+      const ok = await this.dialogs.confirm({
+        title: 'Delete value',
+        message: `Delete "${option}"? No tracks use it.`,
+        okText: 'Delete',
+        danger: true,
+      });
       if (ok) this.store.update((d) => deleteOption(d, c.id, option));
       return;
     }

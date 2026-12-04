@@ -13,7 +13,9 @@ const outdir = path.resolve(root, outIdx >= 0 ? args[outIdx + 1] : 'dist-electro
 const src = path.join(root, 'electron');
 
 function walk(dir) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 }
 
 function copyAssets() {
@@ -26,14 +28,20 @@ const mainOpts = { ...common, entryPoints: [path.join(src, 'main.ts')], target: 
 // Sandboxed preloads can only require('electron'), so everything else is bundled in.
 const preloadOpts = () => ({
   ...common,
-  entryPoints: walk(src).filter((f) => /(^|[\\/])preload\.ts$|-preload\.ts$/.test(f)).map((f) => ({ in: f, out: path.basename(f, '.ts') })),
+  entryPoints: walk(src)
+    .filter((f) => /(^|[\\/])preload\.ts$|-preload\.ts$/.test(f))
+    .map((f) => ({ in: f, out: path.basename(f, '.ts') })),
   target: 'node22',
   external: ['electron'],
 });
 
 fs.mkdirSync(outdir, { recursive: true });
 if (watch) {
-  const rebuilt = (name) => ({ name: 'log', setup: (b) => b.onEnd((r) => console.log(`[build-electron] ${name} rebuilt${r.errors.length ? ` with ${r.errors.length} error(s)` : ''}`)) });
+  const rebuilt = (name) => ({
+    name: 'log',
+    setup: (b) =>
+      b.onEnd((r) => console.log(`[build-electron] ${name} rebuilt${r.errors.length ? ` with ${r.errors.length} error(s)` : ''}`)),
+  });
   const ctxs = await Promise.all([
     context({ ...mainOpts, plugins: [rebuilt('main')] }),
     context({ ...preloadOpts(), plugins: [rebuilt('preload')] }),
@@ -41,7 +49,13 @@ if (watch) {
   await Promise.all(ctxs.map((c) => c.watch()));
   copyAssets();
   // Assets are tiny: re-copy on any change under electron/.
-  fs.watch(src, { recursive: true }, () => { try { copyAssets(); } catch { /* file mid-write */ } });
+  fs.watch(src, { recursive: true }, () => {
+    try {
+      copyAssets();
+    } catch {
+      /* file mid-write */
+    }
+  });
 } else {
   await Promise.all([build(mainOpts), build(preloadOpts())]);
   copyAssets();

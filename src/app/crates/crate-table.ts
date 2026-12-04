@@ -41,33 +41,59 @@ export interface ShownTrack {
           <th class="narrow" title="Favorite"><span aria-hidden="true" class="icon">star</span></th>
           <th class="narrow" title="Pinned"><span aria-hidden="true" class="icon">push_pin</span></th>
           <th class="sortable" [attr.aria-sort]="ariaSort(null)">
-            <button class="th" type="button" (click)="sortBy(null)">Title<span aria-hidden="true" class="icon caret" [class.on]="sort().by === null">{{ caret(null) }}</span></button>
+            <button class="th" type="button" (click)="sortBy(null)">
+              Title<span aria-hidden="true" class="icon caret" [class.on]="sort().by === null">{{ caret(null) }}</span>
+            </button>
           </th>
           @for (cat of categories(); track cat.id) {
             <th class="sortable" [attr.aria-sort]="ariaSort(cat.id)">
-              <button class="th" type="button" (click)="sortBy(cat.id)"><span class="dot" [style.background]="cat.color"></span>{{ cat.name }}<span aria-hidden="true" class="icon caret" [class.on]="sort().by === cat.id">{{ caret(cat.id) }}</span></button>
+              <button class="th" type="button" (click)="sortBy(cat.id)">
+                <span class="dot" [style.background]="cat.color"></span>{{ cat.name
+                }}<span aria-hidden="true" class="icon caret" [class.on]="sort().by === cat.id">{{ caret(cat.id) }}</span>
+              </button>
             </th>
           }
           <th class="narrow">
-            <button class="icon-btn" type="button" [class.active]="c.loopAll" [attr.aria-pressed]="c.loopAll" [title]="c.loopAll ? 'Loop all is on: every track loops, and new tracks will too. Click to turn off.' : 'Loop all is off: click to loop every track, including tracks added later.'" (click)="toggleLoopAll()">
+            <button
+              class="icon-btn"
+              type="button"
+              [class.active]="c.loopAll"
+              [attr.aria-pressed]="c.loopAll"
+              [title]="
+                c.loopAll
+                  ? 'Loop all is on: every track loops, and new tracks will too. Click to turn off.'
+                  : 'Loop all is off: click to loop every track, including tracks added later.'
+              "
+              (click)="toggleLoopAll()"
+            >
               <span aria-hidden="true" class="icon">repeat</span>
             </button>
           </th>
           <th class="narrow">
-            <button class="icon-btn" type="button" title="Choose columns" [cdkMenuTriggerFor]="columnsMenu"><span aria-hidden="true" class="icon">view_column</span></button>
+            <button class="icon-btn" type="button" title="Choose columns" [cdkMenuTriggerFor]="columnsMenu">
+              <span aria-hidden="true" class="icon">view_column</span>
+            </button>
             <ng-template #columnsMenu>
               <!-- Plain buttons, not cdkMenuItem, so the menu stays open while several are toggled. -->
               <div class="menu" cdkMenu aria-label="Columns">
                 <div class="menu-title">Show categories</div>
                 @for (cat of store.data().categories; track cat.id) {
-                  <button class="menu-item" type="button" role="menuitemcheckbox" [attr.aria-checked]="isColumn(cat.id)" (click)="toggleColumn(cat.id)">
+                  <button
+                    class="menu-item"
+                    type="button"
+                    role="menuitemcheckbox"
+                    [attr.aria-checked]="isColumn(cat.id)"
+                    (click)="toggleColumn(cat.id)"
+                  >
                     <span aria-hidden="true" class="icon">{{ isColumn(cat.id) ? 'check_box' : 'check_box_outline_blank' }}</span>
                     <span class="dot" [style.background]="cat.color"></span>{{ cat.name }}
                   </button>
                 } @empty {
                   <div class="menu-title faint">No categories yet</div>
                 }
-                <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()"><span aria-hidden="true" class="icon">sell</span>Manage categories</button>
+                <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="manageCategories()">
+                  <span aria-hidden="true" class="icon">sell</span>Manage categories
+                </button>
               </div>
             </ng-template>
           </th>
@@ -75,7 +101,13 @@ export interface ShownTrack {
       </thead>
       <tbody>
         @for (s of shown(); track s.t.id) {
-          <tr echoKeyClick [class.playing]="player.isCurrent(s.t.id)" [class.missing]="s.row.missing" [title]="s.row.missing ? 'Missing from the library' : ''" (click)="player.toggleTrack(c.id, s.t.id)">
+          <tr
+            echoKeyClick
+            [class.playing]="player.isCurrent(s.t.id)"
+            [class.missing]="s.row.missing"
+            [title]="s.row.missing ? 'Missing from the library' : ''"
+            (click)="player.toggleTrack(c.id, s.t.id)"
+          >
             <td class="state">
               @if (player.isCurrent(s.t.id)) {
                 <echo-eq-bars [playing]="player.playing()" />
@@ -84,12 +116,26 @@ export interface ShownTrack {
               }
             </td>
             <td (click)="$event.stopPropagation()">
-              <button class="icon-btn fav" type="button" [class.active]="s.t.favorite" [attr.aria-pressed]="s.t.favorite" [title]="s.t.favorite ? 'Unfavorite' : 'Favorite'" (click)="store.patchCrateTrack(c.id, s.t.id, { favorite: !s.t.favorite })">
+              <button
+                class="icon-btn fav"
+                type="button"
+                [class.active]="s.t.favorite"
+                [attr.aria-pressed]="s.t.favorite"
+                [title]="s.t.favorite ? 'Unfavorite' : 'Favorite'"
+                (click)="store.patchCrateTrack(c.id, s.t.id, { favorite: !s.t.favorite })"
+              >
                 <span aria-hidden="true" class="icon" [class.filled]="s.t.favorite">star</span>
               </button>
             </td>
             <td (click)="$event.stopPropagation()">
-              <button class="icon-btn" type="button" [class.active]="s.pinned" [attr.aria-pressed]="s.pinned" [title]="s.pinned ? 'Unpin' : 'Pin'" (click)="store.toggleCratePin(c.id, s.t.id)">
+              <button
+                class="icon-btn"
+                type="button"
+                [class.active]="s.pinned"
+                [attr.aria-pressed]="s.pinned"
+                [title]="s.pinned ? 'Unpin' : 'Pin'"
+                (click)="store.toggleCratePin(c.id, s.t.id)"
+              >
                 <span aria-hidden="true" class="icon" [class.filled]="s.pinned">push_pin</span>
               </button>
             </td>
@@ -104,16 +150,29 @@ export interface ShownTrack {
               </td>
             }
             <td (click)="$event.stopPropagation()">
-              <button class="icon-btn" type="button" [class.active]="s.t.loop" [attr.aria-pressed]="s.t.loop" [title]="s.t.loop ? 'Loop: on' : 'Loop: off (plays once)'" (click)="store.patchCrateTrack(c.id, s.t.id, { loop: !s.t.loop })">
+              <button
+                class="icon-btn"
+                type="button"
+                [class.active]="s.t.loop"
+                [attr.aria-pressed]="s.t.loop"
+                [title]="s.t.loop ? 'Loop: on' : 'Loop: off (plays once)'"
+                (click)="store.patchCrateTrack(c.id, s.t.id, { loop: !s.t.loop })"
+              >
                 <span aria-hidden="true" class="icon">repeat</span>
               </button>
             </td>
             <td (click)="$event.stopPropagation()">
-              <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu"><span aria-hidden="true" class="icon">more_vert</span></button>
+              <button class="icon-btn" type="button" title="More" [cdkMenuTriggerFor]="menu">
+                <span aria-hidden="true" class="icon">more_vert</span>
+              </button>
               <ng-template #menu>
                 <div class="menu" cdkMenu>
-                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(s.t.id)"><span aria-hidden="true" class="icon">edit</span>Edit details</button>
-                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(s.row.path)"><span aria-hidden="true" class="icon">playlist_remove</span>Remove from crate</button>
+                  <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(s.t.id)">
+                    <span aria-hidden="true" class="icon">edit</span>Edit details
+                  </button>
+                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(s.row.path)">
+                    <span aria-hidden="true" class="icon">playlist_remove</span>Remove from crate
+                  </button>
                 </div>
               </ng-template>
             </td>
@@ -318,7 +377,10 @@ export class CrateTable {
 
   protected toggleColumn(catId: string): void {
     const hiding = this.isColumn(catId);
-    this.store.updateCrate(this.crate().id, (c) => ({ ...c, columns: hiding ? c.columns.filter((id) => id !== catId) : [...c.columns, catId] }));
+    this.store.updateCrate(this.crate().id, (c) => ({
+      ...c,
+      columns: hiding ? c.columns.filter((id) => id !== catId) : [...c.columns, catId],
+    }));
     if (hiding) this.columnHidden.emit(catId);
   }
 

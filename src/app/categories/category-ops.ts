@@ -50,7 +50,10 @@ export function renameOption(d: EchoData, catId: string, from: string, to: strin
 
 export function deleteOption(d: EchoData, catId: string, value: string): EchoData {
   const next = mapValues(d, catId, (vals) => vals.filter((x) => x !== value));
-  return { ...next, categories: next.categories.map((c) => (c.id === catId ? { ...c, options: c.options.filter((o) => o !== value) } : c)) };
+  return {
+    ...next,
+    categories: next.categories.map((c) => (c.id === catId ? { ...c, options: c.options.filter((o) => o !== value) } : c)),
+  };
 }
 
 /** Removes the category, its values from every track, and its column from every crate. */

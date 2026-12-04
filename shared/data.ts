@@ -131,8 +131,16 @@ export interface PathMove {
 
 /** What Echo treats as audio (the formats Chromium plays natively): lower-case extension, no dot -> MIME type. */
 export const AUDIO_TYPES: Readonly<Record<string, string>> = {
-  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac',
-  m4a: 'audio/mp4', aac: 'audio/aac', weba: 'audio/webm', webm: 'audio/webm',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  flac: 'audio/flac',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  weba: 'audio/webm',
+  webm: 'audio/webm',
 };
 
 export function isAudioPath(path: string): boolean {

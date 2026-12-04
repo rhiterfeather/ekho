@@ -83,19 +83,25 @@ async function run(win: BrowserWindow): Promise<string> {
     tabEvents.emit('opened', tab.id);
     await waitFor(() => isCaptured(tab.id), 'the test tab was never captured');
 
-    await main.executeJavaScript(`(() => {
+    await main.executeJavaScript(
+      `(() => {
       const a = new Audio('echo-media://library/Music/Tavern%20Theme.wav');
       a.loop = true;
       window.__echoSelfTest = a;
       return a.play();
-    })()`, true);
-    await tab.executeJavaScript(`(() => {
+    })()`,
+      true,
+    );
+    await tab.executeJavaScript(
+      `(() => {
       const c = new AudioContext();
       const o = new OscillatorNode(c, { frequency: ${TAB_HZ} });
       o.connect(new GainNode(c, { gain: 0.02 })).connect(c.destination);
       o.start();
       return c.resume();
-    })()`, true);
+    })()`,
+      true,
+    );
     await sleep(700);
     const both = await record();
 
@@ -109,7 +115,7 @@ async function run(win: BrowserWindow): Promise<string> {
     const packets: Buffer[] = [];
     for (const f of both) {
       feed.write(f);
-      for (let p: Buffer | null; (p = feed.stream.read()); ) packets.push(p);
+      for (let p: Buffer | null; (p = feed.stream.read());) packets.push(p);
     }
     feed.stream.destroy();
     const { default: OpusScript } = await import('opusscript');
@@ -158,7 +164,10 @@ async function run(win: BrowserWindow): Promise<string> {
     const fake = audioDevices().inputs[0];
     const input = { deviceId: fake.id, label: fake.label, volume: 1, muted: false, local: false };
     updateSettings({ inputs: [input] });
-    await waitFor(() => audioDevices().inputState[fake.id] === 'ok', `the input never opened: ${JSON.stringify(audioDevices().inputState)}`);
+    await waitFor(
+      () => audioDevices().inputState[fake.id] === 'ok',
+      `the input never opened: ${JSON.stringify(audioDevices().inputState)}`,
+    );
     const withInput = peak([...(await record()), ...(await record())]);
     // "Include in This Computer output": the input reaches the local mix only when it is on (and not muted).
     const localPeak = async () => (await mixer.executeJavaScript('window.__echoTest.localPeak()', true)) as number;
@@ -175,9 +184,18 @@ async function run(win: BrowserWindow): Promise<string> {
     if (out) {
       updateSettings({ localDevice: out });
       const sink = () => mixer.executeJavaScript('document.querySelector("audio").sinkId') as Promise<string>;
-      for (const end = Date.now() + 5000; (sinkId = await sink()) !== out.id && Date.now() < end; ) await sleep(100);
+      for (const end = Date.now() + 5000; (sinkId = await sink()) !== out.id && Date.now() < end;) await sleep(100);
     }
-    const inputs = { outputs: audioDevices().outputs.length, silent, withInput, inputMuted, localWhenOff, localWhenOn, localWhenMuted, sinkSet: !out || sinkId === out.id };
+    const inputs = {
+      outputs: audioDevices().outputs.length,
+      silent,
+      withInput,
+      inputMuted,
+      localWhenOff,
+      localWhenOn,
+      localWhenMuted,
+      sinkSet: !out || sinkId === out.id,
+    };
     const inputProblems = [
       silent > 0.001 && 'the mix was not silent before the input was added',
       withInput < 0.01 && 'the input is not in the mix',
@@ -197,7 +215,12 @@ async function run(win: BrowserWindow): Promise<string> {
     const keyPackage = session.getSerializedKeyPackage().length;
     const report = voice.generateDependencyReport();
     console.log(report);
-    if (!/opusscript: \d|@discordjs\/opus: \d/.test(report) || !/aes-256-gcm: yes/.test(report) || davey.DAVE_PROTOCOL_VERSION < 1 || !keyPackage) {
+    if (
+      !/opusscript: \d|@discordjs\/opus: \d/.test(report) ||
+      !/aes-256-gcm: yes/.test(report) ||
+      davey.DAVE_PROTOCOL_VERSION < 1 ||
+      !keyPackage
+    ) {
       throw new Error(`Discord voice dependencies incomplete (DAVE v${davey.DAVE_PROTOCOL_VERSION}, key package ${keyPackage} bytes)`);
     }
     return `${summary} inputs=${inputSummary} dave=v${davey.DAVE_PROTOCOL_VERSION} keyPackage=${keyPackage}B`;

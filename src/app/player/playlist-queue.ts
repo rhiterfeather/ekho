@@ -47,7 +47,10 @@ function mk(ctx: QueueCtx, cur: string, history: string[], used: string[], queue
 export function start(ctx: QueueCtx, entryId?: string): QueueState | null {
   if (ctx.shuffle) {
     const first = entryId !== undefined && ctx.ids.includes(entryId) && ctx.ok(entryId) ? entryId : undefined;
-    const rest = shuffled(ctx.ids.filter((i) => i !== first && ctx.ok(i)), ctx.rand);
+    const rest = shuffled(
+      ctx.ids.filter((i) => i !== first && ctx.ok(i)),
+      ctx.rand,
+    );
     const cur = first ?? rest.shift();
     return cur === undefined ? null : mk(ctx, cur, [cur], [cur], rest);
   }
@@ -100,7 +103,14 @@ export function retreat(s: QueueState, ctx: QueueCtx, elapsed: number): { state:
   const prev = past.at(-1);
   if (prev === undefined) return restart;
   const replay = live.has(s.cur) && ok(s.cur) ? [s.cur] : [];
-  const next = mk(ctx, prev, past, s.used.filter((id) => id !== s.cur), [...replay, ...s.queue], s.idx);
+  const next = mk(
+    ctx,
+    prev,
+    past,
+    s.used.filter((id) => id !== s.cur),
+    [...replay, ...s.queue],
+    s.idx,
+  );
   return { state: next, restart: false };
 }
 
@@ -108,7 +118,10 @@ export function retreat(s: QueueState, ctx: QueueCtx, elapsed: number): { state:
 export function rebuild(s: QueueState, ctx: QueueCtx): QueueState {
   if (s.cur === null) return s;
   if (!ctx.shuffle) return mk(ctx, s.cur, [s.cur], [], [], s.idx);
-  const rest = shuffled(ctx.ids.filter((i) => i !== s.cur && ctx.ok(i)), ctx.rand);
+  const rest = shuffled(
+    ctx.ids.filter((i) => i !== s.cur && ctx.ok(i)),
+    ctx.rand,
+  );
   return mk(ctx, s.cur, [s.cur], [s.cur], rest, s.idx);
 }
 

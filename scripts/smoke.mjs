@@ -13,7 +13,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const name = args[0];
 if (!name || name.startsWith('--')) {
-  console.error('usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot f.png] [--hold ms] [--fresh] [--no-library] [--no-build] [--env K=V]');
+  console.error(
+    'usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot f.png] [--hold ms] [--fresh] [--no-library] [--no-build] [--env K=V]',
+  );
   process.exit(2);
 }
 const flag = (f) => args.includes(f);
@@ -44,10 +46,18 @@ function wav(file, freq, seconds) {
   const rate = 44100;
   const n = Math.floor(rate * seconds);
   const buf = Buffer.alloc(44 + n * 2);
-  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8);
-  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
-  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
-  buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + n * 2, 4);
+  buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24);
+  buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * freq * i) / rate) * 0.05 * 32767), 44 + i * 2);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, buf);
@@ -56,13 +66,21 @@ function wav(file, freq, seconds) {
 if (flag('--fresh')) fs.rmSync(base, { recursive: true, force: true });
 
 if (!flag('--no-build')) {
-  run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'build', '--configuration', 'development', '--output-path', renderer], { CI: '1' });
+  run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'build', '--configuration', 'development', '--output-path', renderer], {
+    CI: '1',
+  });
   run(process.execPath, ['scripts/build-electron.mjs', '--outdir', electronOut]);
 }
 
 if (!flag('--no-library') && !fs.existsSync(path.join(library, 'notes.txt'))) {
-  const files = [['Ambience/Rain.wav', 220, 6], ['Ambience/Forest Night.wav', 262, 8], ['Music/Tavern Theme.wav', 330, 5],
-    ['Music/Battle/Drums.wav', 110, 4], ['SFX/Door Creak.wav', 440, 3], ['SFX/Sword Clash.wav', 880, 3]];
+  const files = [
+    ['Ambience/Rain.wav', 220, 6],
+    ['Ambience/Forest Night.wav', 262, 8],
+    ['Music/Tavern Theme.wav', 330, 5],
+    ['Music/Battle/Drums.wav', 110, 4],
+    ['SFX/Door Creak.wav', 440, 3],
+    ['SFX/Sword Clash.wav', 880, 3],
+  ];
   for (const [f, hz, s] of files) wav(path.join(library, f), hz, s);
   fs.writeFileSync(path.join(library, 'notes.txt'), 'not audio: must be ignored\n');
   fs.mkdirSync(path.join(library, 'Empty Folder'), { recursive: true });
@@ -75,7 +93,9 @@ else fs.rmSync(path.join(userData, 'settings.json'), { force: true }); // a prev
 if (opt('--route')) {
   // Git Bash rewrites arguments starting with '/' into Windows paths (C:/Program Files/Git/playlists).
   if (/^[A-Za-z]:/.test(opt('--route'))) {
-    console.error(`smoke: --route "${opt('--route')}" was rewritten by the shell; pass it without the leading slash (--route playlists/<id>)`);
+    console.error(
+      `smoke: --route "${opt('--route')}" was rewritten by the shell; pass it without the leading slash (--route playlists/<id>)`,
+    );
     process.exit(2);
   }
   env.ECHO_SMOKE_ROUTE = opt('--route');

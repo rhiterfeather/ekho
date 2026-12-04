@@ -2,8 +2,13 @@ import { safeStorage, type BrowserWindow } from 'electron';
 import type { AudioPlayer, VoiceConnection, VoiceConnectionState } from '@discordjs/voice';
 import type { Client, Guild, VoiceChannel } from 'discord.js';
 import {
-  discordOrder, LOCAL_OUTPUT, outputsForMode, selectOutput,
-  type DiscordGuild, type DiscordState, type DiscordStatus,
+  discordOrder,
+  LOCAL_OUTPUT,
+  outputsForMode,
+  selectOutput,
+  type DiscordGuild,
+  type DiscordState,
+  type DiscordStatus,
 } from '../shared/discord.ts';
 import { onPcm } from './audio/mixer.ts';
 import { createOpusFeed, type OpusFeed } from './audio/opus.ts';
@@ -65,7 +70,12 @@ function guilds(): DiscordGuild[] {
 // ponytail: plain voice channels only; a bot joins stage channels as a muted listener, so they are not offered.
 function voiceChannels(g: Guild): DiscordGuild['voiceChannels'] {
   const list = [...g.channels.cache.values()].filter((c): c is VoiceChannel => c.type === djs.ChannelType.GuildVoice);
-  const sortable = list.map((c) => ({ id: c.id, name: c.name, position: c.rawPosition, parent: c.parent && { id: c.parent.id, position: c.parent.rawPosition } }));
+  const sortable = list.map((c) => ({
+    id: c.id,
+    name: c.name,
+    position: c.rawPosition,
+    parent: c.parent && { id: c.parent.id, position: c.parent.rawPosition },
+  }));
   return discordOrder(sortable).map(({ id, name }) => ({ id, name }));
 }
 
@@ -113,8 +123,10 @@ function readToken(): string | null {
 function loginError(err: unknown, token = ''): string {
   const e = (err ?? {}) as { code?: unknown; message?: string; cause?: { code?: unknown } };
   const code = e.code ?? e.cause?.code;
-  if (code === 'TokenInvalid' || code === 4004) return 'Discord rejected the bot token. Copy it again from the Developer Portal (Bot, Reset Token).';
-  if (code === 4013 || code === 4014) return "Discord refused the bot's intents. Echo only needs the standard Guilds and Voice States intents.";
+  if (code === 'TokenInvalid' || code === 4004)
+    return 'Discord rejected the bot token. Copy it again from the Developer Portal (Bot, Reset Token).';
+  if (code === 4013 || code === 4014)
+    return "Discord refused the bot's intents. Echo only needs the standard Guilds and Voice States intents.";
   if (e.message === 'timeout') return "Discord didn't answer within 15 seconds. Check your internet connection and try again.";
   if (typeof code === 'string' && /^(ENOTFOUND|EAI_AGAIN|ECONN|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|UND_ERR)/.test(code)) {
     return "Can't reach Discord. Check your internet connection.";
@@ -137,7 +149,10 @@ async function connect(): Promise<void> {
   const token = readToken();
   if (!token) {
     const unreadable = typeof getStoredValue(TOKEN_KEY) === 'string';
-    setStatus(unreadable ? 'error' : 'disconnected', unreadable ? "The saved bot token can't be read on this computer. Paste it again." : undefined);
+    setStatus(
+      unreadable ? 'error' : 'disconnected',
+      unreadable ? "The saved bot token can't be read on this computer. Paste it again." : undefined,
+    );
     return;
   }
   setStatus('connecting');
@@ -178,7 +193,14 @@ async function connect(): Promise<void> {
   client = c;
 
   const sameClient = () => client === c;
-  for (const ev of [djs.Events.GuildCreate, djs.Events.GuildDelete, djs.Events.GuildUpdate, djs.Events.ChannelCreate, djs.Events.ChannelDelete, djs.Events.ChannelUpdate] as const) {
+  for (const ev of [
+    djs.Events.GuildCreate,
+    djs.Events.GuildDelete,
+    djs.Events.GuildUpdate,
+    djs.Events.ChannelCreate,
+    djs.Events.ChannelDelete,
+    djs.Events.ChannelUpdate,
+  ] as const) {
     c.on(ev, () => sameClient() && sync());
   }
   c.on(djs.Events.ShardReconnecting, () => sameClient() && setStatus('connecting'));
@@ -274,11 +296,13 @@ function onVoiceState(guildId: string, v: Voice, next: VoiceConnectionState): vo
   }
   if (next.status !== Disconnected) return;
   // Moved or a network blip reconnects within seconds; kicked or the channel deleted does not.
-  Promise.race([voice.entersState(v.connection, Signalling, RECOVER_MS), voice.entersState(v.connection, Connecting, RECOVER_MS)]).catch(() => {
-    if (voices.get(guildId) !== v) return;
-    leave(guildId);
-    fail(v.channelId, `Lost the voice connection to ${v.name}.`);
-  });
+  Promise.race([voice.entersState(v.connection, Signalling, RECOVER_MS), voice.entersState(v.connection, Connecting, RECOVER_MS)]).catch(
+    () => {
+      if (voices.get(guildId) !== v) return;
+      leave(guildId);
+      fail(v.channelId, `Lost the voice connection to ${v.name}.`);
+    },
+  );
 }
 
 function leave(guildId: string): void {
@@ -346,7 +370,9 @@ export function registerDiscord(w: BrowserWindow): void {
       return;
     }
     if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) {
-      throw new Error("That doesn't look like a bot token. Copy it from Bot, Reset Token in the Developer Portal (not the client secret or application ID).");
+      throw new Error(
+        "That doesn't look like a bot token. Copy it from Bot, Reset Token in the Developer Portal (not the client secret or application ID).",
+      );
     }
     if (!safeStorage.isEncryptionAvailable()) throw new Error("This computer can't store the token securely, so it was not saved.");
     setStoredValue(TOKEN_KEY, safeStorage.encryptString(token).toString('base64'));
@@ -371,14 +397,33 @@ export function registerDiscord(w: BrowserWindow): void {
 
 // --- Test hook (ECHO_FAKE_DISCORD=1) ----------------------------------------------------------------------
 
-const FAKE_ICON = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1">' +
-  '<stop offset="0" stop-color="#d3869b"/><stop offset="1" stop-color="#fe8019"/></linearGradient></defs>' +
-  '<rect width="64" height="64" fill="url(#g)"/><path d="M18 44 32 16l14 28z" fill="#1d2021" opacity=".85"/></svg>',
-);
+const FAKE_ICON =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#d3869b"/><stop offset="1" stop-color="#fe8019"/></linearGradient></defs>' +
+      '<rect width="64" height="64" fill="url(#g)"/><path d="M18 44 32 16l14 28z" fill="#1d2021" opacity=".85"/></svg>',
+  );
 const FAKE_GUILDS: DiscordGuild[] = [
-  { id: 'g1', name: 'Dungeon Delvers', icon: FAKE_ICON, voiceChannels: [{ id: 'c11', name: 'General' }, { id: 'c12', name: 'Tavern' }, { id: 'c13', name: 'Battle Map' }] },
-  { id: 'g2', name: 'Friday One-Shots', icon: null, voiceChannels: [{ id: 'c21', name: 'Session Room' }, { id: 'c22', name: 'AFK' }] },
+  {
+    id: 'g1',
+    name: 'Dungeon Delvers',
+    icon: FAKE_ICON,
+    voiceChannels: [
+      { id: 'c11', name: 'General' },
+      { id: 'c12', name: 'Tavern' },
+      { id: 'c13', name: 'Battle Map' },
+    ],
+  },
+  {
+    id: 'g2',
+    name: 'Friday One-Shots',
+    icon: null,
+    voiceChannels: [
+      { id: 'c21', name: 'Session Room' },
+      { id: 'c22', name: 'AFK' },
+    ],
+  },
   { id: 'g3', name: 'Bot Test Server', icon: null, voiceChannels: [{ id: 'c31', name: 'Voice' }] },
 ];
 
