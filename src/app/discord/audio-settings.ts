@@ -13,8 +13,8 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
     <section class="card">
       <h2>Audio</h2>
 
-      <h3 class="eyebrow">This Computer output plays on</h3>
-      <select class="input wide" aria-label="This Computer output plays on" #out (change)="pickOutput(out.value)">
+      <h3 class="eyebrow">Play "This Computer" on</h3>
+      <select class="input wide" aria-label="Play 'This Computer' on" #out (change)="pickOutput(out.value)">
         <option value="" [selected]="!saved()">System default</option>
         @for (d of audio.devices().outputs; track d.id) {
           <option [value]="d.id" [selected]="d.id === current()?.id">{{ d.label }}</option>
@@ -24,14 +24,14 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
         }
       </select>
       <p class="note">
-        To use Ekho as a microphone in other apps (OBS, Zoom, a virtual tabletop's voice chat), pick a virtual audio cable here (VB-Cable or
-        VoiceMeeter on Windows, BlackHole on macOS), then choose that cable as the microphone in the other app.
+        To use Ekho as a microphone in other apps (OBS, Zoom, a virtual tabletop's voice chat), pick a virtual audio cable here (such as
+        VB-Cable or VoiceMeeter), then choose that cable as the microphone in the other app.
       </p>
 
       <h3 class="eyebrow inputs-head">Inputs</h3>
       <p class="note first">
-        Mix another app's sound or a microphone into everything Ekho plays, Discord included. To bring in an app (Syrinscape, Spotify, a
-        game), set its sound output to a virtual audio cable and add the cable here.
+        Add a microphone or another app's sound to what Ekho streams. To bring in an app (Syrinscape, Spotify, a game), set its sound output
+        to a virtual audio cable and add the cable here.
       </p>
       @for (i of audio.inputs(); track i.deviceId) {
         @let state = audio.state(i);
@@ -79,8 +79,8 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
       }
       @if (loopRisk()) {
         <p class="warn">
-          <span aria-hidden="true" class="icon">warning</span>If an input is the same cable This Computer output plays on, turn off its
-          "Include in This Computer output", or the sound loops back on itself.
+          <span aria-hidden="true" class="icon">warning</span>To avoid feedback: if an input uses the same cable as This Computer, turn off
+          "Include in This Computer output" for it.
         </p>
       }
       <select class="input wide" aria-label="Add an input" #add (change)="addInput(add)" [disabled]="!addable().length">

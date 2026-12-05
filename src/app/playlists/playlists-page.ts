@@ -56,7 +56,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
       } @else {
         <div class="empty-state">
           <span aria-hidden="true" class="icon">queue_music</span>
-          No playlists yet
+          <p>No playlists yet. A playlist is an ordered list of tracks that play one at a time.</p>
           <button class="btn primary" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New playlist</button>
         </div>
       }

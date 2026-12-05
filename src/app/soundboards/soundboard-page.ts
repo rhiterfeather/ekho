@@ -64,7 +64,7 @@ import { SoundboardPlayer } from './soundboard-player';
         @if (b.sounds.length === 0) {
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
-            <p>This board is empty. Add sounds from your library.</p>
+            <p>This soundboard is empty. Add sounds from your library.</p>
             <button class="btn primary" type="button" (click)="addTracks()">
               <span aria-hidden="true" class="icon">add</span>Add sounds
             </button>
@@ -138,7 +138,7 @@ import { SoundboardPlayer } from './soundboard-player';
                     <ng-template #menu>
                       <div class="menu" cdkMenu>
                         <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)">
-                          <span aria-hidden="true" class="icon">playlist_remove</span>Remove from board
+                          <span aria-hidden="true" class="icon">playlist_remove</span>Remove from soundboard
                         </button>
                       </div>
                     </ng-template>
@@ -347,7 +347,7 @@ export class SoundboardPage {
   protected async resetVolumes(): Promise<void> {
     const ok = await this.dialogs.confirm({
       title: 'Reset sound volumes',
-      message: 'Set every sound on this board to 100%, so each plays at exactly the Sounds volume?',
+      message: 'Every sound on this soundboard will go back to 100% volume.',
       okText: 'Reset',
     });
     if (ok) this.updateBoard((b) => ({ ...b, sounds: b.sounds.map((s) => ({ ...s, volume: 1 })) }));

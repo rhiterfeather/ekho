@@ -79,7 +79,7 @@ import { valuesOf } from './crate-filter';
                         </button>
                       } @empty {
                         <span class="faint">{{
-                          c.type === 'tags' ? 'No tags yet. Add one below.' : 'No options yet. Add some on the Categories page.'
+                          c.type === 'tags' ? 'No tags yet. Add one below.' : 'No values yet. Add some on the Categories page.'
                         }}</span>
                       }
                     </div>

@@ -25,7 +25,7 @@ process.on('uncaughtException', (err) => {
     app.exit(1);
   } else if (!crashToasted) {
     crashToasted = true;
-    notify('error', `Something went wrong in the background (${err.message}). Ekho keeps running; restart it if something stops working.`);
+    notify('error', `Something went wrong in the background. If anything stops working, restart Ekho. (${err.message})`);
   }
 });
 

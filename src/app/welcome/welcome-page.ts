@@ -9,10 +9,7 @@ import { SettingsStore } from '../core/settings-store';
     <div class="wrap">
       <div class="card welcome">
         <div class="wordmark gradient-text">EKHO</div>
-        <p>
-          Ekho mirrors the audio files and folders inside the folder you choose. Playlists, soundboards, crates and tags are saved next to
-          them, so your library travels with the folder.
-        </p>
+        <p>Choose a folder of audio files. Ekho saves your playlists, soundboards and crates inside it, so they move with it.</p>
         @if (data.loadError(); as error) {
           <p class="error"><span aria-hidden="true" class="icon">error</span>{{ error }}</p>
         }

@@ -96,7 +96,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
         } @else {
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
-            This playlist is empty
+            <p>This playlist is empty. Add tracks from your library.</p>
             <a class="btn primary" [routerLink]="['/library']" [queryParams]="{ addTo: 'playlist:' + p.id }"
               ><span aria-hidden="true" class="icon">add</span>Add tracks</a
             >
@@ -105,7 +105,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
       } @else {
         <div class="empty-state">
           <span aria-hidden="true" class="icon">search_off</span>
-          Playlist not found
+          <p>Playlist not found.</p>
           <a class="btn" routerLink="/playlists">Back to playlists</a>
         </div>
       }

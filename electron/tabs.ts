@@ -148,7 +148,7 @@ export function registerTabs(win: BrowserWindow): void {
         console.error('tabs: ad block lists unavailable', err);
         if (!toasted) {
           toasted = true;
-          notify('error', 'Ad blocking lists could not be downloaded. Browsing continues without ad blocking.');
+          notify('error', 'Could not download the ad blocking lists. Ad blocking is off for now.');
         }
         return null;
       }));

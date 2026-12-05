@@ -26,7 +26,7 @@ import { SoundboardPlayer } from './soundboard-player';
           <span aria-hidden="true" class="icon">grid_view</span>
           <p>No soundboards yet. A soundboard is a grid of sounds you can fire off together.</p>
           <button class="btn primary" type="button" (click)="create()">
-            <span aria-hidden="true" class="icon">add</span>Create a soundboard
+            <span aria-hidden="true" class="icon">add</span>New soundboard
           </button>
         </div>
       } @else {

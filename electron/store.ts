@@ -75,13 +75,13 @@ function load(): { root: string; data: EkhoData | null } {
       const data = readData(file + '.bak');
       notify(
         'error',
-        `library.json was unreadable (${(err as Error).message}); restored the last backup. The broken file was kept as ${path.basename(aside)}.`,
+        `Your library data could not be read, so the last backup was restored. The damaged file was saved as ${path.basename(aside)}. (${(err as Error).message})`,
       );
       return { root, data };
     } catch {
       notify(
         'error',
-        `library.json was unreadable (${(err as Error).message}) and there is no usable backup. The broken file was kept as ${path.basename(aside)}.`,
+        `Your library data could not be read and there is no usable backup. The damaged file was saved as ${path.basename(aside)}. (${(err as Error).message})`,
       );
       return { root, data: null };
     }
@@ -101,7 +101,7 @@ function save(root: unknown, data: unknown): boolean {
     fs.renameSync(file + '.tmp', file);
     return true;
   } catch (err) {
-    notify('error', `Could not save your library data: ${(err as Error).message}. Ekho tries again with your next change.`);
+    notify('error', `Could not save your library data. Ekho will try again after your next change. (${(err as Error).message})`);
     return false;
   }
 }

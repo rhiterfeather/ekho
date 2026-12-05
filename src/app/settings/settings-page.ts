@@ -27,8 +27,7 @@ import { DiscordSettings } from '../discord/discord-settings';
             <h2>Update ready</h2>
             <div class="row">
               <p class="note">
-                Ekho {{ version }} is downloaded and installs the next time you quit Ekho. Restarting now installs it right away, but stops
-                all audio and disconnects from Discord for a moment.
+                Ekho {{ version }} will install when you quit. Restarting now stops all audio and briefly disconnects Discord.
               </p>
               <button class="btn primary" type="button" [disabled]="restarting()" (click)="restart()">Restart now</button>
             </div>

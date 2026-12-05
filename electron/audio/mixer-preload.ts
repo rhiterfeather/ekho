@@ -140,7 +140,7 @@ ipcRenderer.on('mixer:stream', (_e, on: boolean) => {
 /** Device work runs one at a time: opening a device is async and settings or devices may change meanwhile. */
 let chain = Promise.resolve();
 function queue(job: () => Promise<void>): void {
-  chain = chain.then(job).catch((err) => fail(`Audio devices: ${(err as Error).message || err}`));
+  chain = chain.then(job).catch((err) => fail(`Could not update the audio devices: ${(err as Error).message || err}`));
 }
 
 async function listDevices(): Promise<{ inputs: AudioDevice[]; outputs: AudioDevice[] }> {
@@ -222,7 +222,7 @@ async function syncDevices(): Promise<void> {
     try {
       await local.setSinkId(sink);
     } catch (err) {
-      fail(`Could not play on the chosen device, so This Computer uses the system default: ${(err as Error).message || err}`);
+      fail(`Could not play on the chosen device. Using the system default instead. (${(err as Error).message || err})`);
       await local.setSinkId('').catch(() => undefined);
     }
   }
@@ -261,5 +261,5 @@ if (process.argv.includes('--ekho-silent')) {
 
 // Preloads run before <body> exists.
 window.addEventListener('DOMContentLoaded', () => {
-  start().catch((err) => fail(`The audio mixer failed to start, so Ekho plays nothing: ${(err as Error).message || err}`));
+  start().catch((err) => fail(`Audio failed to start. Restart Ekho to try again. (${(err as Error).message || err})`));
 });

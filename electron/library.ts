@@ -58,7 +58,7 @@ async function refresh(): Promise<void> {
     warned = false;
     if (mine === seq && win && !win.isDestroyed()) ipc.emit(win.webContents, 'library:changed', scan);
   } catch (err) {
-    warn(`The library folder cannot be read: ${(err as Error).message}`);
+    warn(`The library folder can't be read: ${(err as Error).message}`);
   }
 }
 
@@ -87,10 +87,10 @@ export function startLibrary(newRoot: string | null): void {
     // Node closes a watcher that errors (e.g. the drive was unplugged): forget it so the next load restarts it.
     w.on('error', (err) => {
       if (watcher === w) watcher = null;
-      warn(`Ekho lost track of the library folder: ${err.message}. Choose it again in Settings once it is back.`);
+      warn(`Lost access to the library folder. Once it is available, choose it again in Settings. (${err.message})`);
     });
   } catch (err) {
-    warn(`Ekho cannot watch the library folder: ${(err as Error).message}`);
+    warn(`Ekho can't watch the library folder: ${(err as Error).message}`);
   }
   void refresh();
 }
@@ -115,15 +115,15 @@ function abs(rel: string, allowRoot = false): string {
   if (path.isAbsolute(rel) || /[:\\\0]/.test(rel) || parts.some((s) => s === '' || s === '.' || s === '..')) {
     throw new Error(`"${rel}" is not a path inside the library`);
   }
-  if (parts[0].toLowerCase() === '.ekho') throw new Error("Ekho's data folder cannot be changed from the library");
+  if (parts[0].toLowerCase() === '.ekho') throw new Error("Ekho's data folder can't be changed from the library");
   return path.join(root, ...parts);
 }
 
 function checkName(name: string): string {
   if (!name || name === '.' || name === '..') throw new Error('Enter a name');
-  if (/[<>:"/\\|?*\u0000-\u001f]/.test(name)) throw new Error('A name cannot contain any of < > : " / \\ | ? *');
-  if (/[. ]$/.test(name)) throw new Error('A name cannot end with a dot or a space');
-  if (/^[.$]/.test(name)) throw new Error('A name cannot start with "." or "$" (Ekho hides those)');
+  if (/[<>:"/\\|?*\u0000-\u001f]/.test(name)) throw new Error(`A name can't contain any of < > : " / \\ | ? *`);
+  if (/[. ]$/.test(name)) throw new Error("A name can't end with a dot or a space");
+  if (/^[.$]/.test(name)) throw new Error(`A name can't start with "." or "$" (Ekho hides those)`);
   return name;
 }
 
@@ -197,7 +197,7 @@ export function registerLibrary(window: BrowserWindow): void {
       // Windows paths are case-insensitive: "Music" into "music/Sub" is into itself too.
       const f = from.toLowerCase();
       const d = dest.toLowerCase();
-      if (d === f || d.startsWith(f + '/')) throw new Error(`Cannot move "${name}" into itself`);
+      if (d === f || d.startsWith(f + '/')) throw new Error(`Can't move "${name}" into itself`);
       const to = join(dest, name);
       if (to === from) continue;
       if (exists(abs(to)) || taken.has(to.toLowerCase()))

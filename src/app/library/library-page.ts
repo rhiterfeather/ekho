@@ -91,8 +91,8 @@ import { LibraryTreeView } from './library-tree-view';
         @if (!lib.scan()!.files.length) {
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
-            <p>Ekho lists the audio files in your library folder.</p>
-            <p>Put some mp3, wav, ogg, flac or m4a files in it (folders are fine), and they show up here.</p>
+            <p>Your library is empty.</p>
+            <p>Add mp3, wav, ogg, flac or m4a files to your library folder. Subfolders work too.</p>
             <button class="btn" type="button" (click)="lib.open('')">
               <span aria-hidden="true" class="icon">folder_open</span>Open in Explorer
             </button>
@@ -402,7 +402,7 @@ export class LibraryPage {
       message:
         `Move ${what} (${plural(files.length, 'audio file')}) to the Recycle Bin?` +
         (inUse
-          ? ` ${inUse} of the selected ${inUse === 1 ? 'track is' : 'tracks are'} used in playlists, soundboards or crates and will show as missing.`
+          ? ` ${inUse} selected ${inUse === 1 ? 'track is' : 'tracks are'} used in a playlist, soundboard or crate and will show as missing.`
           : ''),
       okText: 'Delete',
       danger: true,
@@ -427,7 +427,7 @@ export class LibraryPage {
     const board = t.kind === 'soundboard';
     const dup = paths.length - added;
     const noun = board ? 'sound' : 'track',
-      where = board ? 'on the board' : 'in the crate';
+      where = board ? 'on the soundboard' : 'in the crate';
     this.notify.info(
       added
         ? `Added ${plural(added, noun)} to ${t.name}` + (dup ? ` (${dup} ${dup === 1 ? 'was' : 'were'} already ${where})` : '')

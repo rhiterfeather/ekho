@@ -36,10 +36,7 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
         <h1>Categories</h1>
       </div>
       <div class="column">
-        <p class="intro">
-          Categories describe your tracks so crates can be sorted and filtered. Values belong to the track and apply in every crate it is
-          in.
-        </p>
+        <p class="intro">Use categories to sort and filter crates. A track's values are the same in every crate.</p>
 
         <div class="types">
           @for (t of types; track t.type) {
@@ -96,11 +93,9 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
           <div class="card cat">
             <div class="head">
               <span class="chip" [style.--c]="c.color">{{ c.name }}</span>
-              <span
-                class="badge"
-                [title]="'The type cannot change after creation: existing values would not fit a different type. Create a new category instead.'"
-                >{{ typeLabel(c.type) }}</span
-              >
+              <span class="badge" title="A category's type can't be changed. To use another type, create a new category.">{{
+                typeLabel(c.type)
+              }}</span>
               <span class="spacer"></span>
               <div class="swatches small">
                 @for (col of colors; track col) {
@@ -320,7 +315,7 @@ export class CategoriesPage {
     const n = Object.values(d.tracks).filter((t) => valuesOf(t.values[c.id]).length).length;
     const ok = await this.dialogs.confirm({
       title: 'Delete category',
-      message: `Delete "${c.name}"? Its values are removed from ${plural(n, 'track')}.`,
+      message: `Delete "${c.name}"? ${n ? `Its values are removed from ${plural(n, 'track')}.` : 'No tracks use it.'}`,
       okText: 'Delete',
       danger: true,
     });

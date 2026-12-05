@@ -621,7 +621,7 @@ select.input {
   padding: 48px 16px;
   color: var(--text-faint);
   text-align: center;
-  .icon {
+  > .icon {
     font-size: 40px;
   }
 }

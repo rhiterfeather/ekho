@@ -121,8 +121,8 @@ export function registerAudio(win: BrowserWindow): void {
   mwc.on('console-message', (e) => {
     if (e.level === 'warning' || e.level === 'error') console.log(`[mixer:${e.level}] ${e.message}`);
   });
-  mwc.on('preload-error', (_e, _file, err) => notify('error', `The audio mixer failed to start: ${err.message}`));
-  mwc.on('did-fail-load', (_e, _code, desc) => notify('error', `The audio mixer failed to load (${desc}).`));
+  mwc.on('preload-error', (_e, _file, err) => notify('error', `Audio failed to start. Restart Ekho to try again. (${err.message})`));
+  mwc.on('did-fail-load', (_e, _code, desc) => notify('error', `Audio failed to load. Restart Ekho to try again. (${desc})`));
   // ponytail: fixed cap (3 crashes a minute), then the mixer stays down until Ekho restarts.
   let crashes: number[] = [];
   mwc.on('render-process-gone', (_e, d) => {
@@ -131,10 +131,10 @@ export function registerAudio(win: BrowserWindow): void {
     const now = Date.now();
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     if (crashes.length > 3) {
-      notify('error', `The audio mixer keeps stopping (${d.reason}), so Ekho's audio output is off. Restart Ekho to try again.`);
+      notify('error', `Audio keeps stopping and has been turned off. Restart Ekho to try again. (${d.reason})`);
       return;
     }
-    notify('error', `The audio mixer stopped (${d.reason}). Restarting it.`);
+    notify('error', `Audio stopped (${d.reason}). Restarting it.`);
     mwc.reload();
   });
   void m.loadFile(path.join(__dirname, 'mixer.html'));

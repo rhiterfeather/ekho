@@ -21,7 +21,7 @@ import { DiscordService } from './discord';
         </span>
       </div>
       <p class="lead">
-        Stream everything Ekho plays (playlists, soundboards, crates and browser tabs) into a voice channel through your own bot.
+        Stream everything Ekho plays (playlists, soundboards, crates and browser tabs) to a voice channel through your own bot.
       </p>
       @if (state().status === 'error' && state().error) {
         <p class="error"><span aria-hidden="true" class="icon">error</span>{{ state().error }}</p>
@@ -99,7 +99,8 @@ import { DiscordService } from './discord';
         <span>
           Multiple outputs
           <span class="note"
-            >Play to This Computer and voice channels at the same time. When off, picking an output replaces the current one.</span
+            >Play to several outputs at once, such as This Computer and a voice channel. When off, picking an output replaces the current
+            one.</span
           >
         </span>
       </label>
