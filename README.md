@@ -11,7 +11,7 @@
   &nbsp;·&nbsp; Free &nbsp;·&nbsp; Open source (GPL-3.0)
 </p>
 
-![Ekho playing a playlist, with two ambience sounds layered on top and streaming to Discord](docs/screenshots/hero.png)
+![The playlists page with one playlist playing, two ambience sounds layered on top, and the mix streaming to Discord](docs/screenshots/hero.png)
 
 ## Features
 
@@ -29,7 +29,7 @@
 - Play tracks in order, with shuffle and loop.
 - Drag tracks to reorder them.
 
-![The playlists page, with one playlist playing](docs/screenshots/playlists.png)
+![A playlist playing its first track](docs/screenshots/playlist.png)
 
 ### Soundboards
 
