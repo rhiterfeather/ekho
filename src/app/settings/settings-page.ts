@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataStore } from '../core/data-store';
 import { ipcErrorMessage } from '../core/ekho';
@@ -22,17 +22,6 @@ import { DiscordSettings } from '../discord/discord-settings';
         <h1>Settings</h1>
       </div>
       <div class="sections">
-        @if (updates.ready(); as version) {
-          <section class="card">
-            <h2>Update ready</h2>
-            <div class="row">
-              <p class="note">
-                Ekho {{ version }} will install when you quit. Restarting now stops all audio and briefly disconnects Discord.
-              </p>
-              <button class="btn primary" type="button" [disabled]="restarting()" (click)="restart()">Restart now</button>
-            </div>
-          </section>
-        }
         <section class="card">
           <h2>Library</h2>
           <div class="row">
@@ -46,6 +35,38 @@ import { DiscordSettings } from '../discord/discord-settings';
         <ekho-discord-settings />
         <ekho-audio-settings />
         <ekho-browser-settings />
+        <!-- Last, but first while an update waits (the dot on the Settings gear points here). -->
+        <section class="card" [style.order]="updates.ready() ? -1 : 0">
+          <h2>Updates</h2>
+          @if (updates.ready(); as version) {
+            <div class="row ready">
+              <p class="note">
+                @if (autoUpdate()) {
+                  Ekho {{ version }} will install when you quit, or you can restart to install it now. Restarting stops all audio and
+                  briefly disconnects Discord.
+                } @else {
+                  Restart to install Ekho {{ version }}. Restarting stops all audio and briefly disconnects Discord.
+                }
+              </p>
+              <button class="btn primary" type="button" [disabled]="restarting()" (click)="restart()">Restart now</button>
+            </div>
+          }
+          <label class="row toggle">
+            <input
+              type="checkbox"
+              class="switch"
+              [checked]="autoUpdate()"
+              #autoBox
+              (change)="settings.set({ autoUpdate: autoBox.checked })"
+            />
+            <span>Install updates automatically</span>
+          </label>
+          <p class="hint">
+            Ekho checks for updates when it starts and installs them when you quit. When off, Ekho doesn't check, but you can download new
+            versions from the
+            <a href="https://github.com/rhiterfeather/ekho/releases" target="_blank" rel="noopener">Releases page</a>.
+          </p>
+        </section>
       </div>
     </div>
   `,
@@ -82,6 +103,23 @@ import { DiscordSettings } from '../discord/discord-settings';
       flex: 1;
       color: var(--text-dim);
     }
+    .ready {
+      margin-bottom: 14px;
+    }
+    .toggle {
+      cursor: pointer;
+    }
+    .hint {
+      margin-top: 8px;
+      color: var(--text-faint);
+      font-size: 12.5px;
+      a {
+        color: var(--yellow);
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
   `,
 })
 export class SettingsPage {
@@ -91,6 +129,7 @@ export class SettingsPage {
   private readonly notify = inject(NotifyService);
   protected readonly updates = inject(UpdateService);
   protected readonly restarting = signal(false);
+  protected readonly autoUpdate = computed(() => this.settings.settings()?.autoUpdate ?? true);
 
   protected back(): void {
     leaveSettings(this.router);

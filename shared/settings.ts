@@ -46,6 +46,8 @@ export interface AppSettings {
   musicVolume: number;
   /** 0..1, soundboard sounds (times each sound's own volume). */
   soundsVolume: number;
+  /** Check GitHub for a new version at launch, download it and install it on quit. Off: Ekho never contacts GitHub. */
+  autoUpdate: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   localDevice: null,
   musicVolume: 1,
   soundsVolume: 1,
+  autoUpdate: true,
 };
 
 /** Payload of the `app:notify` event (main -> renderer toast). */

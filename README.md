@@ -80,7 +80,7 @@ The installer isn't code-signed yet, so Windows SmartScreen will warn you about 
 
 On first launch, pick your library folder. To stream to Discord, open **Settings → Discord** and follow the steps.
 
-Ekho updates itself: new versions download in the background and install the next time you quit Ekho, or right away from **Settings**.
+Ekho updates itself: new versions download in the background and install the next time you quit Ekho, or right away from **Settings**. You can turn automatic updates off in **Settings → Updates**.
 
 ## Streaming responsibly
 
