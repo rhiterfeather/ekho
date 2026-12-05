@@ -1,149 +1,101 @@
-# Ekho
+<p align="center">
+  <img src="public/ekho-icon.svg" alt="Ekho logo" width="112" height="112" />
+</p>
 
-Desktop app for tabletop audio. Organize the audio files in a **library folder** into **playlists**,
-**soundboards** and **crates**, play web audio in built-in **browser tabs**, mix in **audio inputs** (a microphone,
-or another app through a virtual audio cable), and stream the whole mix into a **Discord voice channel** through
-your own bot.
+<h1 align="center">Ekho</h1>
 
-- **Playlists**: an ordered list; one track at a time (shuffle, loop).
-- **Soundboards**: a grid of sounds you trigger and layer (per-sound loop and volume).
-- **Crates**: a table of tracks you pick and then find again during a session: search, per-category filters,
-  sortable columns, favorites and pins (a strip of tracks queued up in advance). One track at a time, with a
-  per-track loop. Categories (user-defined, global per track) are used here.
+<p align="center">A desktop audio app for tabletop RPGs. Play music, sound effects and web audio from one place, through your speakers, into a Discord voice channel, or both.</p>
 
-Playlists and crates share one **music deck**: starting a crate track stops the playlist and vice versa, and the
-bottom player bar shows whichever is playing. Soundboard sounds layer on top of either.
+<p align="center">
+  <a href="https://github.com/rhiterfeather/ekho/releases/latest"><b>Download for Windows</b></a>
+  &nbsp;·&nbsp; Free &nbsp;·&nbsp; Open source (GPL-3.0)
+</p>
 
-Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm) (GPL-3.0). Kenku is a behavior/UX reference only: no Kenku code is copied or translated into Ekho. Ekho is released under the same license as a nod to the project that inspired it.
+![Ekho playing a playlist, with two ambience sounds layered on top and streaming to Discord](docs/screenshots/hero.png)
+
+## Features
+
+### Library
+
+- Point Ekho at a folder of your own audio files: MP3, WAV, OGG, Opus, FLAC, M4A, AAC and WebM.
+- Browse and manage your files from inside Ekho.
+- Change files outside Ekho too; your library stays up to date.
+- Move or sync the library folder to another computer, and your playlists, soundboards and crates come with it.
+
+![The library as a folder tree](docs/screenshots/library.png)
+
+### Playlists
+
+- Play tracks in order, with shuffle and loop.
+- Drag tracks to reorder them.
+
+![The playlists page, with one playlist playing](docs/screenshots/playlists.png)
+
+### Soundboards
+
+- Lay out sounds in a grid and play any of them with one click, as many at once as you like.
+- Set each sound's volume and loop.
+- Search to find a sound fast.
+
+![A soundboard with three sounds playing at once](docs/screenshots/soundboard.png)
+
+### Crates
+
+A crate is a searchable table of tracks, for finding the right music mid-session.
+
+- Describe tracks with your own **categories** (free text, single select, multi select or tags, each with its own color). Set a value once and it shows in every crate the track is in.
+- Search, filter by category, sort by any column, and choose which columns to show.
+- Mark favorites, loop single tracks or the whole crate, and **pin** the tracks you'll need next to a strip at the top.
+
+![A crate filtered to high-intensity tracks, with category columns, favorites and pinned tracks](docs/screenshots/crate.png)
+
+### Playlists, soundboards and crates
+
+- Give each one a cover image (any image, framed how you like) and drag them into the order you want.
+- Play music from a playlist or a crate (starting one stops the other), with soundboard sounds on top of either.
+- Set music and sound volume separately.
+
+### Browser tabs
+
+- Open browser tabs inside Ekho and mix their audio in: ambience sites, music players, any web page.
+- Bookmark sites in the sidebar, and pick up where you left off: your tabs reopen when you restart.
+
+![A browser tab playing a sound from Freesound](docs/screenshots/browser.png)
+
+### Audio inputs
+
+- Mix in a microphone, or another app's audio through a virtual audio cable (for example [VB-Cable](https://vb-audio.com/Cable/)).
+- Set each input's volume, and choose whether it also plays on your own speakers.
+
+### Outputs
+
+- **This Computer:** play the mix on any output device. Pick a virtual audio cable to use Ekho as a microphone in OBS, Zoom or your virtual tabletop's voice chat.
+- **Discord:** stream the mix into a voice channel through your own Discord bot, in several servers at once. Settings walks you through creating the bot, and you can give it the Ekho avatar.
 
 ## Install
 
-Download `Ekho Setup <version>.exe` from [Releases](https://github.com/rhiterfeather/ekho/releases) (Windows).
-The installer is not code-signed yet, so Windows SmartScreen will warn about it: click **More info → Run anyway**.
+Download `Ekho Setup <version>.exe` from [Releases](https://github.com/rhiterfeather/ekho/releases/latest) and run it. Ekho runs on Windows.
+
+The installer isn't code-signed yet, so Windows SmartScreen will warn you about it: click **More info → Run anyway**.
+
+On first launch, pick your library folder. To stream to Discord, open **Settings → Discord** and follow the steps.
 
 ## Streaming responsibly
 
-Ekho streams through **your own** Discord bot, so you are responsible for what it plays. Streaming music you
-don't have the rights to (including audio from sites like YouTube) into Discord may break those sites' terms of
-service, Discord's terms, or copyright law.
+Ekho streams through your own Discord bot, so you're responsible for what it plays. Streaming music you don't have the rights to (including audio from sites like YouTube) may break those sites' terms, Discord's terms, or copyright law.
 
-## Running
+## Building from source
+
+Requires Node.js 24 (or 22.22+).
 
 ```bash
 npm install
-npm start          # dev: ng serve + Electron (main-process code rebuilt on change, Electron restarts)
-npm run build      # production renderer (dist/ekho) + main-process bundles (dist-electron)
-npm run app        # run the production build
-npm run dist       # production build + Windows installer in release/
-npm run check      # typecheck (main + renderer), formatting (Prettier) and the *.check.ts tests
-npm run format     # Prettier (.prettierrc: 140 columns) over src, electron, shared, scripts
-node scripts/smoke.mjs <name> [--route /playlists] [--screenshot out.png] [--hold ms] [--script test.js] [--fresh]
-                   # build into .build-check/<name>/ and launch headless-ish Electron against a generated
-                   # test library; exits 0 when the window loads with no renderer errors.
-                   # --script runs a JS file in the renderer (drive the UI, assert, return a result).
-                   # In Git Bash write routes without the leading slash (--route playlists/<id>).
+npm start       # run in development
+npm run dist    # build the Windows installer into release/
 ```
 
-## Architecture
+## Credits and license
 
-```
-Main process (electron/, Node)
-  main.ts            window, lifecycle, registers every module below
-  ipc.ts             handle/listen/emit: the renderer IPC, typed by shared/ipc.ts (the channel contract)
-  settings.ts        machine settings: %APPDATA%/Ekho/settings.json (library path, encrypted bot token, outputs, tabs)
-  store.ts           <library>/.ekho/library.json  (EkhoData, see shared/data.ts; atomic write + .bak)
-                     <library>/.ekho/art/  tile images (written via IPC, unused ones swept on load)
-  media-protocol.ts  ekho-media://library/<path>  -> streams library files (Range support), library-root only
-                     ekho-media://art/<uuid>.webp -> tile images
-  library.ts         scan + recursive watch of the library folder, file ops (mkdir/move/rename/trash/open)
-  tabs.ts            browser tabs: one WebContentsView per tab, separate session, ad blocking
-  audio/             hidden mixer window + PCM -> Opus encoder
-  discord.ts         discord.js bot, voice connections, one shared AudioPlayer
+Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm), and released under the same license as a nod to it. No Kenku code is used in Ekho.
 
-Renderer (src/, Angular 22: standalone, zoneless, signals)
-  All UI. Playlists, soundboards and crates play with plain HTMLAudioElements using ekho-media:// URLs.
-  PlaylistPlayer and CratePlayer extend DeckPlayer (player/music-deck.ts): each owns one element and takes
-  the music deck when it starts a track. SoundboardPlayer creates one element per playing sound.
-  core/ekho.ts calls main through the preload bridge, typed by the same shared/ipc.ts.
-
-Mixer (hidden BrowserWindow, electron/audio/)
-  Tab-captures the main window and every browser tab (webContents.getMediaSourceId + getUserMedia
-  chromeMediaSource 'tab') and opens the audio input devices in the settings (getUserMedia deviceId, voice
-  processing off; e.g. a virtual cable carrying another app), mixes them with Web Audio, then:
-    -> plays the mix locally         ("This Computer" output, on the chosen device via setSinkId)
-    -> AudioWorklet -> 48 kHz stereo s16le PCM frames -> IPC -> main -> Opus -> @discordjs/voice
-  Inputs always reach Discord and reach This Computer only when their "Include in This Computer output" is on. The mixer
-  lists the devices (ids are per origin, so only its own work there) and main relays them to the renderer.
-```
-
-Captured WebContents no longer play to the speakers directly; everything you hear locally comes out of
-the mixer. That is what lets one mix go to Discord and/or the local machine.
-
-### Data
-
-| What | Where |
-| --- | --- |
-| Playlists, soundboards, crates (with their favorites and pins), categories, tags | `<library>/.ekho/library.json` (travels with the library) |
-| Tile images of playlists, soundboards and crates | `<library>/.ekho/art/` (travels with the library) |
-| Library path, bot token (OS-encrypted via `safeStorage`), outputs, audio inputs and This Computer's device, ad-block, open tabs, sidebar order | `%APPDATA%/Ekho/settings.json` |
-| A crate's search, filters and sort | memory only, per crate, while the app runs |
-
-The model is in `shared/data.ts`. Category values live on the track (`TrackMeta.values`), so a track shows the
-same values in every crate; loop, favorite and pins are per crate (`CrateTrack`, `Crate.pins`), and so is which
-categories a crate shows as table columns and filters (`Crate.columns`, none by default). A crate's loop-all switch
-(`Crate.loopAll`, off by default) sets every track's loop and is the loop value of tracks added later. A path appears
-at most once per soundboard and per crate. Until the first public release the format changes freely: no
-migrations or defaults for fields older files lack.
-
-All track paths are library-relative and `/`-separated. Moves made inside Ekho update references
-directly (`movePaths` in `shared/data.ts`: playlists, soundboards, crates and their pins); moves/renames made
-outside Ekho are re-linked by file id (`TrackMeta.ino`). Missing files stay referenced (shown as missing) so
-nothing is lost if they come back.
-
-### IPC
-
-One generic preload exposes `window.ekho`:
-
-```ts
-ekho.invoke(channel, ...args): Promise<T>   // ipcMain.handle
-ekho.send(channel, ...args): void           // ipcMain.on
-ekho.on(channel, listener): () => void      // main -> renderer events; returns unsubscribe
-ekho.platform: string
-```
-
-Channels are `<feature>:<action>` and must start with an allowlisted prefix:
-`app:` `settings:` `store:` `library:` `tabs:` `mixer:` `discord:`.
-Feature-specific payload types live in `shared/<feature>.ts`.
-
-## Code ownership
-
-| Area | Main process | Renderer |
-| --- | --- | --- |
-| Core / shell | `electron/main.ts` `preload.ts` `settings.ts` `store.ts` `media-protocol.ts`, `scripts/` | `src/app/app.*`, `src/app/core/`, `src/app/welcome/`, `src/app/settings/`, `src/styles.scss` |
-| Library | `electron/library.ts` | `src/app/library/` |
-| Playlists + central player | (none) | `src/app/playlists/`, `src/app/player/` |
-| Soundboards | (none) | `src/app/soundboards/` |
-| Crates + categories | (none) | `src/app/crates/`, `src/app/categories/` |
-| Browser | `electron/tabs.ts`, `shared/tabs.ts` | `src/app/browser/` |
-| Audio + Discord | `electron/audio/`, `electron/discord.ts`, `shared/discord.ts`, `shared/audio.ts` | `src/app/discord/` |
-
-## Conventions
-
-- Angular: standalone components, `inject()`, signals for all state (the app is zoneless), `@if/@for`
-  control flow, `input()/output()`. File names without `.component` suffix (`library-page.ts` -> `LibraryPage`),
-  selector prefix `ekho-`.
-- Styling: use the tokens and primitives in `src/styles.scss` (`--bg-*`, `--text*`, `--yellow`, `--green`,
-  `--red`, `--select`, `.btn`,
-  `.icon-btn`, `.card`, `.tile`, `.chip`, `.slider`, `.input`...). Icons: Material Symbols Rounded via `<span class="icon">play_arrow</span>`.
-- Shared helpers: `DataStore` (library data + common mutations), `SettingsStore`, `DialogService`
-  (prompt/confirm), `NotifyService` (toasts), `mediaUrl(path)`, `trackName(path)`, `ekhoReorder`
-  (drag-to-reorder within a list).
-- Pure logic with branches gets one runnable `*.check.ts` next to it (`node path/to/x.check.ts`).
-
-## License
-
-Copyright (C) 2026 rhiterfeather
-
-Ekho is free software: you can redistribute it and/or modify it under the terms of the
-[GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the license for details.
+Copyright (C) 2026 rhiterfeather. Ekho is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the license for details.

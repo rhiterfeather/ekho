@@ -5,3 +5,4 @@ dist-electron
 .build-check
 .claude/settings.local.json
 release/
+CLAUDE.md
