@@ -2,8 +2,17 @@
   <aside class="sidebar">
     <div class="side-top drag">
       <span class="wordmark gradient-text">EKHO</span>
-      <button class="icon-btn no-drag" type="button" title="Settings" [class.active]="onSettings()" (click)="toggleSettings()">
+      <button
+        class="icon-btn gear no-drag"
+        type="button"
+        [title]="updates.ready() ? 'Settings (update ready)' : 'Settings'"
+        [class.active]="onSettings()"
+        (click)="toggleSettings()"
+      >
         <span aria-hidden="true" class="icon">settings</span>
+        @if (updates.ready()) {
+          <span aria-hidden="true" class="update-dot"></span>
+        }
       </button>
     </div>
     <ekho-bookmarks />

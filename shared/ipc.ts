@@ -14,6 +14,10 @@ export interface Invokes {
   'app:pick-folder': () => string | null;
   /** False when the save dialog was cancelled. */
   'app:download-bot-icon': () => boolean;
+  /** The version of a downloaded update waiting to install, else null. */
+  'app:update': () => string | null;
+  /** Quits, installs the downloaded update and starts Ekho again. */
+  'app:install-update': () => void;
   'settings:get': () => AppSettings;
   /** Main keeps only known keys with valid values; returns the settings now in effect. */
   'settings:set': (patch: Partial<AppSettings>) => AppSettings;
@@ -62,6 +66,8 @@ export interface Sends {
 /** Main -> renderer: `emit` / `ekho.on`. */
 export interface Events {
   'app:notify': NotifyPayload;
+  /** An update finished downloading: its version. */
+  'app:update-ready': string;
   'library:changed': LibraryScan;
   'tabs:updated': TabUpdate;
   'tabs:media': TabMedia;

@@ -10,6 +10,7 @@ import { notify, setNotifyTarget } from './notify.ts';
 import { botIconPath, registerSettings } from './settings.ts';
 import { registerStore } from './store.ts';
 import { registerTabs } from './tabs.ts';
+import { registerUpdater } from './updater.ts';
 
 const env = process.env;
 const smoke = env['EKHO_SMOKE'] === '1';
@@ -60,6 +61,7 @@ function start(): void {
   registerTabs(win);
   registerAudio(win);
   registerDiscord(win);
+  registerUpdater(win);
   // The library starts scanning/watching when the renderer loads it ('store:load').
 
   // The hidden mixer window must not keep the app alive.

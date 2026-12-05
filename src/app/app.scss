@@ -34,6 +34,21 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--yellow) 40%, transparent));
 }
 
+// A downloaded update waiting to install (Settings shows it).
+.gear {
+  position: relative;
+}
+.update-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 6px var(--yellow);
+}
+
 .nav {
   display: flex;
   flex-direction: column;

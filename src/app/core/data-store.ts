@@ -42,7 +42,7 @@ export class DataStore {
 
   /** Loads the data of the current library folder (flushing unsaved changes of the previous one first). */
   async load(): Promise<void> {
-    this.flush();
+    void this.flush();
     try {
       const res = await ekho.invoke('store:load');
       const data = res.data ?? emptyData();
@@ -72,17 +72,17 @@ export class DataStore {
     this.timer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
   }
 
-  /** Writes pending changes now. */
-  flush(): void {
+  /** Writes pending changes now; resolves once main has written them (or the write failed). */
+  flush(): Promise<void> {
     clearTimeout(this.timer);
     this.timer = undefined;
     const root = this._root();
     const data = this._data();
-    if (!root || data === this.saved) return;
+    if (!root || data === this.saved) return Promise.resolve();
     this.saved = data;
     // A failed write (e.g. OneDrive or antivirus holding library.json) leaves the data unsaved: the next change or
     // flush (closing the window, switching libraries) writes it again.
-    void ekho.invoke('store:save', root, data).then(
+    return ekho.invoke('store:save', root, data).then(
       (ok) => {
         if (!ok && this.saved === data) this.saved = null;
       },

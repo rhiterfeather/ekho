@@ -74,11 +74,13 @@ A crate is a searchable table of tracks, for finding the right music mid-session
 
 ## Install
 
-Download `Ekho Setup <version>.exe` from [Releases](https://github.com/rhiterfeather/ekho/releases/latest) and run it. Ekho runs on Windows.
+Download `Ekho-Setup-<version>.exe` from [Releases](https://github.com/rhiterfeather/ekho/releases/latest) and run it. Ekho runs on Windows.
 
 The installer isn't code-signed yet, so Windows SmartScreen will warn you about it: click **More info → Run anyway**.
 
 On first launch, pick your library folder. To stream to Discord, open **Settings → Discord** and follow the steps.
+
+Ekho updates itself: new versions download in the background and install the next time you quit Ekho, or right away from **Settings**.
 
 ## Streaming responsibly
 

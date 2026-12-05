@@ -6,6 +6,7 @@ import { SettingsStore } from './core/settings-store';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { leaveSettings } from './core/leave-settings';
 import { NotifyService } from './core/notify';
+import { UpdateService } from './core/updates';
 import { Bookmarks } from './browser/bookmarks';
 import { BrowserHost } from './browser/browser-host';
 import { BrowserTabs } from './browser/browser-tabs';
@@ -35,6 +36,7 @@ import { PlayerBar } from './player/player-bar';
 export class App {
   protected readonly tabs = inject(BrowserTabs);
   protected readonly notify = inject(NotifyService);
+  protected readonly updates = inject(UpdateService);
   private readonly settings = inject(SettingsStore);
   private readonly router = inject(Router);
   protected readonly onSettings = computed(() => !!this.router.lastSuccessfulNavigation()?.finalUrl?.toString().startsWith('/settings'));
