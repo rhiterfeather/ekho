@@ -4,7 +4,7 @@ import { Reorder } from '../core/reorder';
 import { BrowserTabs } from './browser-tabs';
 
 // The 40px row above the content; it is the window's drag region. The 140px right padding keeps tabs
-// clear of the native window buttons (titleBarOverlay). The active tab is the page's color and runs into it.
+// clear of the native window buttons (titleBarOverlay). The active tab is the page's color, outlined in aqua, and runs into it.
 @Component({
   selector: 'ekho-tab-bar',
   imports: [KeyClick, Reorder],
@@ -17,7 +17,21 @@ import { BrowserTabs } from './browser-tabs';
       [attr.aria-current]="tabs.activeTab() === null ? 'page' : null"
       (click)="tabs.showHome()"
     >
-      <span aria-hidden="true" class="icon">graphic_eq</span>Ekho
+      <!-- The logo's mark (public/ekho-icon.svg) without its circle, which would vanish into the tab. -->
+      <svg aria-hidden="true" class="logo" viewBox="0 0 648 648">
+        <defs>
+          <linearGradient id="ekho-logo" gradientUnits="userSpaceOnUse" x1="0" y1="648" x2="648" y2="0">
+            <stop offset="0" stop-color="#fabd2f" />
+            <stop offset="0.5" stop-color="#b8bb26" />
+            <stop offset="1" stop-color="#8ec07c" />
+          </linearGradient>
+        </defs>
+        <path
+          fill="url(#ekho-logo)"
+          d="M0 191.15 A18 18 0 0 1 16.31 173.23 A174 174 0 0 0 173.23 16.31 A18 18 0 0 1 191.15 0 L255.37 0 A18 18 0 0 1 273.32 19.27 A274 274 0 0 1 110.73 250.63 A18 18 0 0 0 100 267.1 L100 322.06 A18 18 0 0 0 124.19 338.96 A361 361 0 0 0 360.59 17.15 A18 18 0 0 1 378.57 0 L442.63 0 A18 18 0 0 1 460.62 18.73 A461 461 0 0 1 113.57 446.79 A18 18 0 0 0 100 464.24 L100 516.7 A18 18 0 0 0 122.01 534.25 A548 548 0 0 0 547.72 17.43 A18 18 0 0 1 565.71 0 L629.74 0 A18 18 0 0 1 647.74 18.51 A648 648 0 0 1 18.51 647.74 A18 18 0 0 1 0 629.74 Z"
+        />
+      </svg>
+      Ekho
     </button>
     <div class="viewport" #viewport>
       <div class="strip" #strip (scroll)="markHidden()" (wheel)="strip.scrollLeft = strip.scrollLeft + $event.deltaY">
@@ -65,12 +79,33 @@ import { BrowserTabs } from './browser-tabs';
     </button>
   `,
   styles: `
+    @use 'sass:list';
+    @use 'sass:math';
+    @use 'sass:string';
     // $radius: the tab's top corners and the active tab's feet. $gap: above and below the hover rectangle (centering it
     // on the title), whose radius is $radius - $gap to follow the foot's curve. $tab-gap: between tabs, the same space.
     $radius: 10px;
     $gap: 3px;
     $tab-gap: $gap;
     $add-gap: 2px; // before the + button
+    // A foot's curve, outlined in aqua that fades down it. Gradients can't fade along a curve, so the foot is cut into $n
+    // slices, each the same arc (its center kept at the foot's corner) in a slightly fainter tint. $x: 0 left, 100% right.
+    $n: 5;
+    $tail: 12%; // aqua at the foot of the side lines, where the arc starts fading from
+    @function foot($x) {
+      $layers: ();
+      @for $i from 0 to $n {
+        $tint: 'color-mix(in srgb, var(--select) #{math.div($tail * ($n - $i - 0.5), $n)}, var(--bg-0))';
+        $layers: list.append(
+          $layers,
+          string.unquote(
+            'radial-gradient(circle at #{$x} #{-$i * 100%}, transparent #{$radius - 1.5px}, #{$tint} #{$radius - 1px}, #{$tint} #{$radius - 0.5px}, var(--bg-0) #{$radius}) 0 #{math.div($i * 100%, $n - 1)} / 100% #{math.div(100%, $n)} no-repeat'
+          ),
+          comma
+        );
+      }
+      @return $layers;
+    }
     $fade: 16px; // tabs dissolve over this much at an end with more tabs hidden
     :host {
       display: flex;
@@ -180,7 +215,19 @@ import { BrowserTabs } from './browser-tabs';
         }
       }
       &.active {
-        background: var(--bg-0);
+        // The 1px transparent side/top border is where the outline is painted (the padding gives it back). Only here: a border
+        // on every tab would clip the hover rectangle (overflow clips at the padding box) 1px short of the tab's edge.
+        // Bottom padding cancels the border's 1px so the content doesn't shift half a pixel when the tab is selected.
+        padding: 0 5px 1px 9px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        // Aqua outline (the border area) on the top and sides: 60% at the top, fading to $tail by the curved feet, which
+        // carry it on, fading out down to the page.
+        background:
+          linear-gradient(var(--bg-0), var(--bg-0)) padding-box,
+          linear-gradient(color-mix(in srgb, var(--select) 60%, transparent), color-mix(in srgb, var(--select) #{$tail}, var(--bg-0))) 0 0 /
+            100% calc(100% - #{$radius}) no-repeat border-box,
+          var(--bg-0);
         color: var(--text);
         // Curved feet sit outside the tab, so it cannot clip; min-width keeps its content inside.
         z-index: 1;
@@ -196,11 +243,11 @@ import { BrowserTabs } from './browser-tabs';
         }
         &::before {
           left: -$radius;
-          background: radial-gradient(circle at 0 0, transparent $radius - 0.5px, var(--bg-0) $radius);
+          background: foot(0);
         }
         &::after {
           right: -$radius;
-          background: radial-gradient(circle at 100% 0, transparent $radius - 0.5px, var(--bg-0) $radius);
+          background: foot(100%);
         }
       }
     }
@@ -210,10 +257,20 @@ import { BrowserTabs } from './browser-tabs';
       padding: 0 14px;
       font-weight: 500;
       &.active {
+        padding: 0 13px 1px;
         color: var(--select);
       }
     }
+    .logo {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      // The text has no descenders, so centering the mark on the line leaves it low: lift its center onto the letters'.
+      margin-bottom: 2px;
+    }
     .fav {
+      // The text's letters ride above its line's center, so lift the icon's center onto them (like .logo).
+      margin-bottom: 2px;
       flex: none;
       width: 16px;
       height: 16px;

@@ -15,11 +15,11 @@ import { BrowserTabs } from './browser-tabs';
       <button
         type="button"
         class="act"
-        [disabled]="!tabUrl()"
-        [title]="tabUrl() ? 'Bookmark this tab' : 'Open a tab to bookmark it'"
+        [disabled]="!tabUrl() || !!saved()"
+        [title]="saved() ? 'Already bookmarked' : tabUrl() ? 'Bookmark this tab' : 'Open a tab to bookmark it'"
         (click)="add()"
       >
-        <span aria-hidden="true" class="icon">add</span>
+        <span aria-hidden="true" class="icon" [class.filled]="saved()">{{ saved() ? 'bookmark' : 'add' }}</span>
       </button>
     </div>
     @if (open()) {
@@ -56,8 +56,8 @@ import { BrowserTabs } from './browser-tabs';
             />
           </div>
         } @else {
-          <div class="row" role="button" ekhoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
-            <span aria-hidden="true" class="icon">bookmark</span>
+          <div class="row" [class.current]="b.id === saved()?.id" role="button" ekhoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
+            <span aria-hidden="true" class="icon" [class.filled]="b.id === saved()?.id">bookmark</span>
             <span class="name">{{ b.name }}</span>
             <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })">
               <span aria-hidden="true" class="icon">edit</span>
@@ -128,6 +128,13 @@ import { BrowserTabs } from './browser-tabs';
         font-size: 17px;
         color: var(--text-faint);
       }
+      // The bookmark of the active tab, like the sidebar's current page.
+      &.current {
+        color: var(--select);
+        > .icon {
+          color: var(--select);
+        }
+      }
       .act {
         visibility: hidden;
       }
@@ -189,6 +196,8 @@ export class Bookmarks {
   protected readonly open = signal(false);
   protected readonly bookmarks = computed(() => this.settings.settings()?.bookmarks ?? []);
   protected readonly tabUrl = computed(() => this.tabs.current()?.url ?? '');
+  /** The bookmark for the active tab's exact URL, if any (like a browser's star). */
+  protected readonly saved = computed(() => this.bookmarks().find((b) => b.url === this.tabUrl()));
   /** Inline edit (the native tab view would cover a dialog): no id = new bookmark of `url`, else renaming that one. */
   protected readonly draft = signal<{ id?: string; name?: string; url: string } | null>(null);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
