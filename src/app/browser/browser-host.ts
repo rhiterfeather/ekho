@@ -4,7 +4,7 @@ import { BrowserTabs } from './browser-tabs';
 
 const QUICK_LINKS = [
   { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--red)' },
-  { name: 'YouTube Music', url: 'https://music.youtube.com', icon: 'library_music', color: 'var(--orange)' },
+  { name: 'Freesound', url: 'https://freesound.org', icon: 'graphic_eq', color: 'var(--orange)' },
   { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--gold)' },
   { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--green)' },
 ];
