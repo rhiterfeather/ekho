@@ -43,9 +43,8 @@ import { CratePlayer } from './crate-player';
       gap: 8px;
       margin-bottom: 14px;
       padding: 8px 10px;
-      border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--bg-1);
+      background: var(--bg-2);
       &[hidden] {
         display: none;
       }
@@ -61,18 +60,18 @@ import { CratePlayer } from './crate-player';
       max-width: 240px;
       height: 28px;
       padding: 0 4px 0 12px;
-      border: 1px solid var(--border);
+      border: 1px solid transparent; // yellow while playing
       border-radius: 14px;
-      background: var(--bg-2);
+      background: var(--bg-3);
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       &:hover {
-        border-color: var(--text-faint);
+        background: var(--bg-4);
       }
       &.playing {
         border-color: var(--yellow);
-        background: color-mix(in srgb, var(--yellow) 12%, var(--bg-2));
+        background: color-mix(in srgb, var(--yellow) 12%, var(--bg-3));
         color: var(--yellow);
         box-shadow: 0 0 8px color-mix(in srgb, var(--yellow) 30%, transparent);
       }

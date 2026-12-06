@@ -166,7 +166,7 @@ import { DiscordService } from './discord';
       gap: 12px;
       margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
       cursor: pointer;
     }
     .note {
@@ -184,7 +184,7 @@ import { DiscordService } from './discord';
       gap: 14px;
       margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
       img {
         width: 48px;
         height: 48px;
@@ -208,7 +208,7 @@ import { DiscordService } from './discord';
     .howto {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
       color: var(--text-dim);
       font-size: 13px;
       summary {

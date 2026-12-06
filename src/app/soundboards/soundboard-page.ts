@@ -222,10 +222,11 @@ import { SoundboardPlayer } from './soundboard-player';
       overflow: hidden;
       cursor: pointer;
       transition:
+        background 0.15s,
         border-color 0.15s,
         box-shadow 0.15s;
       &:hover {
-        border-color: var(--text-faint);
+        background: var(--bg-tray);
       }
       &.playing {
         border-color: var(--green);

@@ -109,7 +109,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
     .inputs-head {
       margin-top: 18px;
       padding-top: 14px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
     }
     .wide {
       width: 100%;
@@ -125,9 +125,8 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
     .device {
       margin-bottom: 10px;
       padding: 8px 10px;
-      border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--bg-1);
+      background: var(--bg-1); // darker than its card: no outline needed
       &.off .name {
         color: var(--text-dim);
       }
@@ -150,7 +149,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
     .sys {
       margin-left: 8px;
       padding-left: 8px;
-      border-left: 1px solid var(--border);
+      border-left: 1px solid var(--line);
       color: var(--text-faint);
       font-size: 12px;
       font-weight: 400;

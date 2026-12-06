@@ -27,6 +27,9 @@ interface Tab {
 
 const PARTITION = 'persist:ekho-browser';
 const smoke = process.env['EKHO_SMOKE'] === '1';
+// The page area's corner radius (src/app/app.scss .content): the view's bottom corners sit on its rounded ones. Its top
+// corners get the same rounding (one radius for all four) and blend into the address bar above.
+const VIEW_RADIUS = 14;
 
 function httpUrl(url: unknown): string {
   if (typeof url === 'string') {
@@ -232,6 +235,7 @@ export function registerTabs(win: BrowserWindow): void {
     const t: Tab = { view, bounds, favicon: null, opened: false, fullscreen: false };
     tabs.set(id, t);
     view.setBackgroundColor('#ffffff');
+    view.setBorderRadius(VIEW_RADIUS);
     view.setBounds(bounds);
     view.setVisible(false);
     win.contentView.addChildView(view);
@@ -278,10 +282,12 @@ export function registerTabs(win: BrowserWindow): void {
     wc.on('enter-html-full-screen', () => {
       t.fullscreen = true;
       const { width, height } = win.getContentBounds();
+      view.setBorderRadius(0);
       view.setBounds({ x: 0, y: 0, width, height });
     });
     wc.on('leave-html-full-screen', () => {
       t.fullscreen = false;
+      view.setBorderRadius(VIEW_RADIUS);
       view.setBounds(t.bounds);
     });
 

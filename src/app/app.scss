@@ -6,6 +6,8 @@
     'side main'
     'player player';
   height: 100vh;
+  // One frame around the page: no rules between sidebar, tab bar and player; the page is inset into it (.content).
+  background: var(--bg-chrome);
 }
 
 .sidebar {
@@ -13,18 +15,29 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--bg-chrome);
-  border-right: 1px solid var(--border);
 }
 
+// Logo and settings on one plate (the sound tray's color), level with the tabs. The plate is drawn by ::before so the
+// whole 40px row stays the window's drag region.
 .side-top {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex: none;
   height: 40px;
-  padding: 0 8px 0 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 9px 0 20px; // the gear's center lines up with the bookmarks + button under it (217px)
+  &::before {
+    content: '';
+    position: absolute;
+    // As far from the window's left edge as from its top; on the right, out to near the page, so the gear (held over
+    // the + below) has at least the logo's room on its side.
+    inset: 8px 3px 0 8px;
+    z-index: -1;
+    border-radius: 10px;
+    background: var(--bg-tray);
+  }
 }
 
 .wordmark {
@@ -34,14 +47,16 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--yellow) 40%, transparent));
 }
 
-// A downloaded update waiting to install (Settings shows it).
+// Sized to sit inside the plate. Positioned for the dot of a downloaded update waiting to install (Settings shows it).
 .gear {
   position: relative;
+  width: 28px;
+  height: 28px;
 }
 .update-dot {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 3px;
+  right: 3px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -71,15 +86,17 @@
     color: var(--text);
   }
   &.active {
-    background: var(--select-bg);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--select) 24%, transparent),
+      color-mix(in srgb, var(--select) 4%, transparent)
+    );
     color: var(--select);
-    box-shadow: inset 2px 0 0 var(--select);
   }
   // While a browser tab is showing, the routed page is hidden: don't highlight it.
   .browsing &.active {
     background: none;
     color: var(--text-dim);
-    box-shadow: none;
   }
 }
 
@@ -105,9 +122,26 @@ ekho-output-list {
   min-height: 0;
 }
 
+// The page, inset into the frame; the active tab (tab-bar.ts) grows out of its top edge. Browser views get the same
+// corner radius in main (electron/tabs.ts VIEW_RADIUS).
 .content {
   position: relative;
   min-height: 0;
+  margin-right: 8px;
+  border-radius: 14px;
+  background: var(--bg-0);
+  overflow: hidden;
+  // Inner shadow: none at the top (where the tabs join), deepest where the page meets the sound tray. Browser views
+  // are native and cover it.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 -2px 10px #0007;
+    mask-image: linear-gradient(transparent 4%, #000);
+    pointer-events: none;
+  }
 }
 
 .routed,
@@ -118,6 +152,9 @@ ekho-browser-host {
 
 .routed {
   overflow: auto;
+  // Content scrolling up dissolves before the page's top edge, so a strip of page always separates it from the frame
+  // (cards are the frame's color). Pages start 24px down, so nothing is hidden at rest.
+  mask-image: linear-gradient(transparent, #000 16px);
 }
 
 ekho-browser-host {
@@ -126,14 +163,13 @@ ekho-browser-host {
 
 .player {
   grid-area: player;
-  border-top: 1px solid var(--border);
 }
 
 // Bottom-left over the sidebar (browser tab views cover the content area), above the player bar.
 .toasts {
   position: fixed;
   left: 12px;
-  bottom: 96px;
+  bottom: 134px; // the player bar's 126px with one row of sounds, plus a gap
   z-index: 2000;
   display: flex;
   flex-direction: column;
@@ -147,9 +183,9 @@ ekho-browser-host {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--yellow) 50%, var(--border));
+  border: 1px solid transparent; // red on an error
   border-radius: var(--radius);
-  background: var(--bg-2);
+  background: var(--bg-tray); // a step above the sidebar it floats over (same color as --bg-2)
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   font-size: 12.5px;
   user-select: text;
@@ -165,7 +201,7 @@ ekho-browser-host {
     overflow-wrap: anywhere;
   }
   &.error {
-    border-color: color-mix(in srgb, var(--red) 60%, var(--border));
+    border-color: color-mix(in srgb, var(--red) 60%, var(--bg-tray));
     .icon {
       color: var(--red);
     }

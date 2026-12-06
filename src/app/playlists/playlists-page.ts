@@ -41,7 +41,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 class="icon-btn play accent"
                 type="button"
                 [disabled]="!p.entries.length"
-                [title]="!here ? 'Play from the start' : live ? 'Pause' : 'Resume'"
+                [title]="!p.entries.length ? 'Nothing to play yet' : !here ? 'Play from the start' : live ? 'Pause' : 'Resume'"
                 (click)="$event.stopPropagation(); here ? player.toggle() : player.play(p.id)"
               >
                 <span aria-hidden="true" class="icon filled">{{ live ? 'pause' : 'play_arrow' }}</span>
@@ -76,6 +76,10 @@ import { PlaylistPlayer } from '../player/playlist-player';
     .tile:hover .play,
     .play:focus-visible {
       opacity: 1;
+      /* An empty playlist's button shows dimmed, like any disabled button (styles.scss .icon-btn:disabled). */
+      &:disabled {
+        opacity: 0.4;
+      }
     }
   `,
 })

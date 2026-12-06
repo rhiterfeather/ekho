@@ -173,9 +173,8 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
       flex-direction: column;
       gap: 2px;
       padding: 10px 12px;
-      border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--bg-1);
+      background: var(--bg-2);
       font-size: 12px;
       color: var(--text-dim);
       b {
@@ -243,9 +242,8 @@ const TYPES: { type: CategoryType; label: string; help: string }[] = [
       align-items: center;
       gap: 4px;
       padding: 0 2px 0 10px;
-      border: 1px solid var(--border);
       border-radius: 16px;
-      background: var(--bg-1);
+      background: var(--bg-1); // darker than its card: no outline needed
       .icon-btn {
         width: 24px;
         height: 24px;

@@ -4,7 +4,7 @@ import { Reorder } from '../core/reorder';
 import { BrowserTabs } from './browser-tabs';
 
 // The 40px row above the content; it is the window's drag region. The 140px right padding keeps tabs
-// clear of the native window buttons (titleBarOverlay).
+// clear of the native window buttons (titleBarOverlay). The active tab is the page's color and runs into it.
 @Component({
   selector: 'ekho-tab-bar',
   imports: [KeyClick, Reorder],
@@ -65,20 +65,20 @@ import { BrowserTabs } from './browser-tabs';
     </button>
   `,
   styles: `
-    // $radius: the tab's top corners and the active tab's feet. $gap: below the hover rectangle, whose radius is
-    // $radius - $gap to follow the foot's curve. $tab-gap: between tabs, 1px under $gap so the two spaces look equal.
+    // $radius: the tab's top corners and the active tab's feet. $gap: above and below the hover rectangle (centering it
+    // on the title), whose radius is $radius - $gap to follow the foot's curve. $tab-gap: between tabs, the same space.
     $radius: 10px;
-    $gap: 4px;
-    $tab-gap: 3px;
+    $gap: 3px;
+    $tab-gap: $gap;
     $add-gap: 2px; // before the + button
     $fade: 16px; // tabs dissolve over this much at an end with more tabs hidden
     :host {
       display: flex;
       align-items: flex-end;
       min-width: 0;
-      padding: 0 140px 0 8px;
-      background: var(--bg-chrome);
-      border-bottom: 1px solid var(--border);
+      // 24px = the page's 14px corner radius (app.scss .content) + this foot: the home tab's left foot meets the page's
+      // straight top edge, not its rounded corner.
+      padding: 0 140px 0 24px;
     }
     // Holds the strip and, over its ends, a shadow wherever tabs are hidden (see markHidden).
     .viewport {
@@ -120,8 +120,8 @@ import { BrowserTabs } from './browser-tabs';
       gap: $tab-gap;
       min-width: 0;
       // Too many tabs to fit: scroll (wheel or the active tab) rather than slide under the window buttons.
-      // The padding keeps the active tab's feet and its 1px overlap of the bottom rule inside the scroll box. The negative
-      // margins take it back out of the layout, leaving $tab-gap after the home tab and nothing before the + button's margin.
+      // The padding keeps the active tab's feet inside the scroll box. The negative margins take it back out of the
+      // layout, leaving $tab-gap after the home tab and nothing before the + button's margin.
       overflow-x: auto;
       overflow-y: hidden;
       scrollbar-width: none;
@@ -141,8 +141,8 @@ import { BrowserTabs } from './browser-tabs';
         #000 calc(100% - var(--clip-right) - var(--fade-right)),
         transparent calc(100% - var(--clip-right))
       );
-      padding: 0 $radius 1px;
-      margin: 0 (-$radius) -1px ($tab-gap - $radius);
+      padding: 0 $radius;
+      margin: 0 (-$radius) 0 ($tab-gap - $radius);
       // No browser tabs: drop it, so the + button follows the home tab as it would the last tab.
       &:empty {
         display: none;
@@ -173,7 +173,7 @@ import { BrowserTabs } from './browser-tabs';
         &::before {
           content: '';
           position: absolute;
-          inset: 2px 0 $gap;
+          inset: $gap 0;
           z-index: -1;
           border-radius: $radius - $gap;
           background: var(--bg-3);
@@ -182,17 +182,6 @@ import { BrowserTabs } from './browser-tabs';
       &.active {
         background: var(--bg-0);
         color: var(--text);
-        // The bar's rule carries on around the tab; its top edge doubles as the accent line.
-        border: 1px solid var(--border);
-        border-bottom: 0;
-        border-top-color: var(--select-line);
-        box-shadow: inset 0 1px 0 var(--select-line);
-        // Covers the bar's bottom rule so the tab runs into the page.
-        height: 33px;
-        margin-bottom: -1px;
-        padding-bottom: 1px;
-        // 1px less each side offsets the side borders: the title gets the same room as when inactive.
-        padding-inline: 9px 5px;
         // Curved feet sit outside the tab, so it cannot clip; min-width keeps its content inside.
         z-index: 1;
         overflow: visible;
@@ -207,21 +196,11 @@ import { BrowserTabs } from './browser-tabs';
         }
         &::before {
           left: -$radius;
-          background: radial-gradient(
-            circle at 0 0,
-            transparent $radius - 1.5px,
-            var(--border) $radius - 1px $radius - 0.25px,
-            var(--bg-0) $radius + 0.25px
-          );
+          background: radial-gradient(circle at 0 0, transparent $radius - 0.5px, var(--bg-0) $radius);
         }
         &::after {
           right: -$radius;
-          background: radial-gradient(
-            circle at 100% 0,
-            transparent $radius - 1.5px,
-            var(--border) $radius - 1px $radius - 0.25px,
-            var(--bg-0) $radius + 0.25px
-          );
+          background: radial-gradient(circle at 100% 0, transparent $radius - 0.5px, var(--bg-0) $radius);
         }
       }
     }
@@ -232,7 +211,6 @@ import { BrowserTabs } from './browser-tabs';
       font-weight: 500;
       &.active {
         color: var(--select);
-        padding-inline: 13px;
       }
     }
     .fav {

@@ -75,7 +75,7 @@ const COLLAPSED = new Set<string>();
       justify-content: space-between;
       margin: 0 -6px 4px 0;
       padding: 8px 0 6px;
-      background: var(--bg-1);
+      background: var(--bg-2); // the panel's fill (styles.scss .panel)
       .icon-btn {
         width: 26px;
         height: 26px;

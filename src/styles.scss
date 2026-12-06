@@ -1,4 +1,5 @@
-// Ekho theme: gruvbox dark hard, warm accents, thin borders. Glows mark indicators and selected or playing things only.
+// Ekho theme: gruvbox dark hard, warm accents, no outlines (fill and shadow set things apart; see :root). Glows mark
+// indicators and selected or playing things only.
 // Tokens + global primitives. Feature components should use these instead of inventing styles.
 
 // App typeface: Saira, SIL OFL 1.1 (license: public/fonts/Saira-OFL.txt).
@@ -46,11 +47,16 @@
 
 :root {
   --bg-0: #1d2021; // backdrop
-  --bg-1: #1d2021; // rows, tables and panels on a page
-  --bg-chrome: #282828; // sidebar / tab bar / player bar
+  --bg-1: #1d2021; // boxes set into a card or dialog (darker than it); the page's color, so not for surfaces on the page
+  --bg-chrome: #282828; // the window frame: sidebar, tab bar, player bar
+  --bg-tray: #32302f; // a step up from the frame and cards: sound tray, logo plate, card hover, menus, toasts
   --bg-2: #282828; // cards / panels
-  --bg-3: #3c3836; // hover / inputs
+  --bg-3: #3c3836; // hover / inputs / buttons
+  --bg-4: #504945; // hover on --bg-3 (buttons)
+  // Surfaces are set apart by their fill, not outlines; what floats over the page (menus, dialogs, dropdowns, toasts)
+  // by its shadow. Borders mark states only (selected, playing, focus, drop, error).
   --border: #504945;
+  --line: color-mix(in srgb, var(--border) 55%, transparent); // faint divider inside a surface (sections, table rows)
   --text: #ebdbb2;
   --text-dim: #d5c4a1;
   --text-faint: #a89984;
@@ -61,7 +67,6 @@
   --gold: #d79921;
   --red: #fb4934; // danger / missing
   --select: #8ec07c; // selected items (aqua)
-  --select-line: #689d6a; // darker aqua: active tab line
   --select-bg: color-mix(in srgb, var(--bg-3) 70%, transparent);
 
   --radius: 10px;
@@ -212,9 +217,11 @@ a {
   gap: 6px;
   height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--border);
+  // Transparent: states (.on, .danger) color it without changing the button's size. The fill, a step above cards,
+  // sets it apart on the page and on a card alike.
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: var(--bg-2);
+  background: var(--bg-3);
   color: var(--text);
   font: inherit;
   font-weight: 500;
@@ -223,8 +230,7 @@ a {
     background 0.12s,
     border-color 0.12s;
   &:hover:not(:disabled) {
-    background: var(--bg-3);
-    border-color: var(--text-faint);
+    background: var(--bg-4);
   }
   &:disabled {
     opacity: 0.45;
@@ -242,9 +248,9 @@ a {
   }
   &.danger {
     color: var(--red);
-    border-color: color-mix(in srgb, var(--red) 45%, var(--border));
+    border-color: color-mix(in srgb, var(--red) 45%, var(--bg-3));
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--red) 14%, var(--bg-2));
+      background: color-mix(in srgb, var(--red) 14%, var(--bg-3));
       border-color: var(--red);
     }
   }
@@ -291,7 +297,7 @@ a {
 .input {
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent; // colored on focus
   border-radius: 8px;
   background: var(--bg-3);
   color: var(--text);
@@ -336,8 +342,8 @@ select.input {
     min-block-size: calc-size(auto, min(size, 110px));
     margin-block: 4px;
     padding: 4px;
-    background: var(--bg-2);
-    border: 1px solid var(--border);
+    background: var(--bg-tray); // a step above the cards it can open over
+    border: 0;
     border-radius: var(--radius);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
     color: var(--text);
@@ -374,7 +380,7 @@ select.input {
   width: 34px;
   height: 18px;
   margin: 0;
-  border: 1px solid var(--border);
+  border: 1px solid transparent; // colored when on
   border-radius: 9px;
   background: var(--bg-3);
   cursor: pointer;
@@ -437,15 +443,15 @@ select.input {
 }
 
 // Surfaces
+// A step above the page; the border is transparent until a state colors it (current, playing, drop).
 .card {
   background: var(--bg-2);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 14px 16px;
 }
 .panel {
-  background: var(--bg-1);
-  border: 1px solid var(--border);
+  background: var(--bg-2);
   border-radius: var(--radius);
 }
 
@@ -462,10 +468,11 @@ select.input {
   padding: 10px;
   cursor: pointer;
   transition:
+    background 0.12s,
     border-color 0.12s,
     box-shadow 0.12s;
   &:hover {
-    border-color: var(--text-faint);
+    background: var(--bg-tray);
   }
   &.current {
     border-color: var(--yellow);
@@ -632,8 +639,7 @@ select.input {
   flex-direction: column;
   min-width: 180px;
   padding: 4px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  background: var(--bg-tray); // a step above the cards it can open over
   border-radius: var(--radius);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
 }
@@ -681,7 +687,6 @@ select.input {
   max-width: calc(100vw - 48px);
   padding: 20px;
   background: var(--bg-2);
-  border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   h2 {

@@ -18,7 +18,7 @@ import { SoundboardPlayer } from './soundboard-player';
       >
         <span class="name">{{ p.name }}</span>
         @if (p.loop) {
-          <span aria-hidden="true" class="icon loop">repeat</span>
+          <span aria-hidden="true" class="icon">repeat</span>
         }
         <button type="button" class="stop" title="Stop" (click)="$event.stopPropagation(); player.stop(p.soundId)">
           <span aria-hidden="true" class="icon">close</span>
@@ -62,6 +62,7 @@ import { SoundboardPlayer } from './soundboard-player';
       border-radius: 12px;
       background: color-mix(in srgb, var(--green) 10%, var(--bg-2));
       box-shadow: 0 0 8px color-mix(in srgb, var(--green) 25%, transparent);
+      color: var(--green);
       font-size: 12px;
       cursor: pointer;
     }
@@ -73,16 +74,13 @@ import { SoundboardPlayer } from './soundboard-player';
     .icon {
       font-size: 14px;
     }
-    .loop {
-      color: var(--green);
-    }
     .stop {
       display: inline-flex;
       padding: 1px;
       border: 0;
       border-radius: 50%;
       background: transparent;
-      color: var(--text-dim);
+      color: inherit;
       cursor: pointer;
       &:hover {
         background: var(--bg-3);

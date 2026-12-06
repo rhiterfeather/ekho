@@ -87,8 +87,7 @@ export interface AddToDialogData {
       max-height: 280px;
       overflow: auto;
       padding: 4px;
-      background: var(--bg-1);
-      border: 1px solid var(--border);
+      background: var(--bg-1); // darker than the dialog: no outline needed
       border-radius: 8px;
     }
     .item {

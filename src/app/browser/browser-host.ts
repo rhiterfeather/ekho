@@ -97,8 +97,7 @@ const QUICK_LINKS = [
       flex: none;
       height: 44px;
       padding: 0 10px;
-      background: var(--bg-1);
-      border-bottom: 1px solid var(--border);
+      background: var(--bg-1); // no rule under it: the page's rounded top corners (electron/tabs.ts) blend into it
     }
     .url {
       flex: 1;

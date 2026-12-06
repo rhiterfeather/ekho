@@ -190,9 +190,8 @@ export interface ShownTrack {
       min-width: 0;
       max-height: 100%;
       overflow: auto;
-      border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--bg-1);
+      background: var(--bg-2);
     }
     .tracks {
       width: 100%;
@@ -207,8 +206,7 @@ export interface ShownTrack {
     th {
       height: 36px;
       padding: 0 8px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-2);
+      background: var(--bg-tray); // a step above the rows: the header needs no rule under it
       color: var(--text-dim);
       font-size: 11px;
       font-weight: 600;
@@ -273,7 +271,7 @@ export interface ShownTrack {
     td {
       height: 40px;
       padding: 0 8px;
-      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      border-bottom: 1px solid var(--line);
     }
     td:has(> .icon-btn) {
       padding: 0 2px;
@@ -284,10 +282,10 @@ export interface ShownTrack {
         border-bottom: 0;
       }
       &:hover td {
-        background: var(--bg-2);
+        background: var(--bg-tray);
       }
       &.playing td {
-        background: color-mix(in srgb, var(--yellow) 9%, var(--bg-1));
+        background: color-mix(in srgb, var(--yellow) 9%, var(--bg-2));
       }
       &.playing .title,
       &.playing .state {

@@ -111,15 +111,11 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
     :host {
       display: block;
       padding: 6px;
-      border: 1px solid var(--border);
+      border: 1px solid transparent; // yellow while dropping onto the library root
       border-radius: var(--radius);
       // Thin muted separators: a 1px line after every 32px row. Relies on rows being exactly 32px high.
-      background-color: var(--bg-1);
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0 32px,
-        color-mix(in srgb, var(--border) 80%, transparent) 32px 33px
-      );
+      background-color: var(--bg-2);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 32px, var(--line) 32px 33px);
       background-origin: content-box;
       background-repeat: no-repeat; // the gradient already fills the content box; no stray lines in the padding
       &.drop-root {
@@ -146,7 +142,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         margin-bottom: 0;
       }
       &:hover {
-        background: var(--bg-2);
+        background: var(--bg-tray);
       }
       &:focus-visible {
         outline-offset: -2px; // inside the row: the separators stay visible
@@ -156,7 +152,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         border-color: color-mix(in srgb, var(--select) 45%, transparent);
       }
       &.drop {
-        background: color-mix(in srgb, var(--yellow) 22%, var(--bg-2));
+        background: color-mix(in srgb, var(--yellow) 22%, var(--bg-tray));
         border-color: var(--yellow);
       }
       .chev {

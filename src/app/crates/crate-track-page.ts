@@ -141,7 +141,7 @@ import { valuesOf } from './crate-filter';
       justify-content: flex-end;
       gap: 8px;
       padding: 12px 0;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
       background: var(--bg-0);
     }
     .column {

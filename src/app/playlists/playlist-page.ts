@@ -145,15 +145,15 @@ import { PlaylistPlayer } from '../player/playlist-player';
       gap: 12px;
       height: 42px;
       padding: 0 8px 0 4px;
-      border: 1px solid var(--bg-3);
+      border: 1px solid transparent; // yellow while playing
       border-radius: 8px;
-      background: var(--bg-1);
+      background: var(--bg-2);
       &:hover {
-        background: var(--bg-2);
+        background: var(--bg-tray);
       }
       &.playing {
         border-color: color-mix(in srgb, var(--yellow) 55%, transparent);
-        background: color-mix(in srgb, var(--yellow) 10%, var(--bg-1));
+        background: color-mix(in srgb, var(--yellow) 10%, var(--bg-2));
         .title {
           color: var(--yellow);
         }

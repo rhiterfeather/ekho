@@ -79,8 +79,8 @@ function createWindow(): BrowserWindow {
     backgroundColor: '#1d2021',
     icon: botIconPath(),
     titleBarStyle: 'hidden',
-    // 39, not 40: the window buttons must not cover the tab bar's bottom rule.
-    titleBarOverlay: { color: '#282828', symbolColor: '#d5c4a1', height: 39 },
+    // The tab bar's height; the color is the frame's (--bg-chrome).
+    titleBarOverlay: { color: '#282828', symbolColor: '#d5c4a1', height: 40 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
