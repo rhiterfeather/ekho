@@ -7,7 +7,7 @@ import { Reveal } from '../core/reveal';
 import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import type { DeckPlayer } from './music-deck';
-import { AuraMotion, gradientSwatches, paintAura, palette, type Rgb, type Swatch } from './aura';
+import { Aura, gradientSwatches, palette, type Rgb, type Swatch } from './aura';
 import { PlaylistPlayer } from './playlist-player';
 import { Volumes } from './volumes';
 
@@ -44,8 +44,8 @@ const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, 
 const BG_1: Rgb = [0x1d, 0x20, 0x21];
 const ICON: Rgb = [0xfb, 0xf1, 0xc7];
 
-/** The aura canvas's size in pixels; CSS scales it up to the thumb, smoothing its borders further. */
-const AURA = 32;
+/** The aura canvas's size in pixels: the 48px thumb at the screen's pixel density (as of startup). */
+const AURA = Math.round(48 * devicePixelRatio);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 @Component({
@@ -82,7 +82,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     <div class="row" [style.--tint]="tint()">
       <div class="now">
         @if (collection(); as c) {
-          <div class="thumb" aria-hidden="true">
+          <!-- Under the aura, its ground color: what shows if WebGL can't paint (see Aura). Set
+               here, not on the canvas: Chromium doesn't paint a WebGL canvas's own background. -->
+          <div class="thumb" aria-hidden="true" [style.background]="auraGround()">
             @if (swatches()) {
               <canvas class="aura" #aura [width]="auraSize" [height]="auraSize"></canvas>
             } @else {
@@ -252,15 +254,11 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
         opacity: 0.8;
       }
     }
-    /* Blurred so the colors melt into each other; 8px past the thumb on every side, so the blur's soft rim (where it
-       pulls in transparency) falls outside the clipped square instead of darkening its edge. */
     .aura {
       position: absolute;
-      top: -8px;
-      left: -8px;
-      width: calc(100% + 16px);
-      height: calc(100% + 16px);
-      filter: blur(4px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
     .info {
       display: flex;
@@ -391,11 +389,15 @@ export class PlayerBar {
   });
   protected readonly tint = computed(() => (this.collection()?.art ? (this.art()?.average ?? null) : this.tileColor()));
   protected readonly auraSize = AURA;
+  protected readonly auraGround = computed(() => {
+    const s = this.swatches();
+    return s ? css(s[0].rgb) : null;
+  });
   private readonly auraCanvas = viewChild<ElementRef<HTMLCanvasElement>>('aura');
   /** Seconds of aura motion so far: advances only while the music plays, so pausing freezes it where it is. */
   private auraTime = 0;
-  /** The aura's moving centers, for the image whose colors they were made for. */
-  private auraMotion: { swatches: Swatch[]; motion: AuraMotion } | null = null;
+  /** The aura's painter, for the canvas it paints (a new one each time the canvas is recreated). */
+  private aura: Aura | null = null;
 
   /** Transport and scrubber act on whichever player holds the deck. Volume is app-wide (Volumes). */
   protected readonly deck = computed<DeckPlayer>(() => (this.crate() ? this.cr : this.pl));
@@ -406,25 +408,23 @@ export class PlayerBar {
   constructor() {
     // Paints the aura: every frame while the music plays (and motion isn't reduced), else once.
     effect((onCleanup) => {
-      const ctx = this.auraCanvas()?.nativeElement.getContext('2d');
+      const canvas = this.auraCanvas()?.nativeElement;
+      if (this.aura?.canvas !== canvas) {
+        this.aura?.dispose();
+        this.aura = canvas ? new Aura(canvas) : null;
+      }
+      const aura = this.aura;
       const swatches = this.swatches();
-      if (!ctx || !swatches?.length) return;
+      if (!aura || !swatches?.length) return;
+      aura.setSwatches(swatches);
       const moving = this.deck().playing() && !reducedMotion.matches;
-      // New colors (another image or tile) start their centers on their paths; pausing and resuming keeps them in place.
-      if (this.auraMotion?.swatches !== swatches) this.auraMotion = { swatches, motion: new AuraMotion(swatches.length, this.auraTime) };
-      const { motion } = this.auraMotion;
-      const img = ctx.createImageData(AURA, AURA);
       let last = performance.now();
       let frame = 0;
       const paint = (now: number) => {
-        if (moving) {
-          const dt = (now - last) / 1000;
-          this.auraTime += dt;
-          motion.step(this.auraTime, dt);
-        }
+        // ponytail: capped at a quarter second, so a window coming back from the background doesn't jump ahead.
+        if (moving) this.auraTime += Math.min(0.25, (now - last) / 1000);
         last = now;
-        paintAura(img.data, AURA, swatches, motion.centers);
-        ctx.putImageData(img, 0, 0);
+        aura.draw(this.auraTime);
         if (moving) frame = requestAnimationFrame(paint);
       };
       paint(last);

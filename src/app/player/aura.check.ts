@@ -1,70 +1,11 @@
 // Run: node src/app/player/aura.check.ts
 import assert from 'node:assert/strict';
-import { AuraMotion, MAX_SPEED, centerAt, gradientSwatches, paintAura, palette, smin, vividness, type Rgb, type Swatch } from './aura.ts';
-
-/** Centers placed straight on their paths at time t. */
-const on = (count: number, t: number) => Array.from({ length: count }, (_, i) => centerAt(i, t));
-
-const n = 32;
-const at = (buf: Uint8ClampedArray, [x, y]: [number, number]) => {
-  const o = (Math.min(n - 1, Math.floor(y * n)) * n + Math.min(n - 1, Math.floor(x * n))) * 4;
-  return [...buf.slice(o, o + 4)];
-};
-const red: Swatch = { rgb: [255, 0, 0], share: 0.5 };
-const blue: Swatch = { rgb: [0, 0, 255], share: 0.5 };
-
-// One color fills the square.
-const one = new Uint8ClampedArray(n * n * 4);
-paintAura(one, n, [red], on(1, 3));
-assert.ok(one.every((v, i) => v === [255, 0, 0, 255][i % 4]));
-
-// Two colors: each center sits in its own color (regions, not a blend), and pixels stay opaque.
-const t = 5;
-const two = new Uint8ClampedArray(n * n * 4);
-paintAura(two, n, [red, blue], on(2, t));
-const [r0, , b0, a0] = at(two, centerAt(0, t));
-const [r1, , b1] = at(two, centerAt(1, t));
-assert.ok(r0 > 200 && b0 < 55 && a0 === 255, 'red center is red');
-assert.ok(b1 > 200 && r1 < 55, 'blue center is blue');
-
-// A bigger share claims more of the square.
-const count = (buf: Uint8ClampedArray) => {
-  let reds = 0;
-  for (let i = 0; i < buf.length; i += 4) if (buf[i] > buf[i + 2]) reds++;
-  return reds;
-};
-const big = new Uint8ClampedArray(n * n * 4);
-paintAura(
-  big,
-  n,
-  [
-    { ...red, share: 0.9 },
-    { ...blue, share: 0.1 },
-  ],
-  on(2, t),
-);
-assert.ok(count(big) > count(two), 'red grows with its share');
+import { auraLayers, gradientSwatches, palette, vividness, type Rgb, type Swatch } from './aura.ts';
 
 // Vividness: greys and darks near 0, bright saturated colors near 1.
 assert.equal(vividness([128, 128, 128]), 0);
 assert.ok(vividness([20, 30, 60]) < 0.05);
 assert.ok(vividness([250, 210, 60]) > 0.7);
-
-// At the same small share, a vivid color claims more of the square than a dull one.
-const area = (accent: Swatch) => {
-  const buf = new Uint8ClampedArray(n * n * 4);
-  paintAura(buf, n, [{ rgb: [0, 0, 0], share: 0.98 }, accent], on(2, t));
-  let lit = 0;
-  for (let i = 0; i < buf.length; i += 4) if (buf[i] + buf[i + 1] + buf[i + 2] > 3 * 60) lit++;
-  return lit;
-};
-assert.ok(area({ rgb: [250, 210, 60], share: 0.02 }) > area({ rgb: [200, 200, 200], share: 0.02 }), 'vivid accent shows more');
-
-// Corners are rounded by the smooth minimum: it is the plain minimum when the two distances are far apart (a straight
-// border), and dips below it when they are close (near a corner, where two borders meet).
-assert.equal(smin(0.1, 0.5, 0.15), 0.1);
-assert.ok(smin(0.1, 0.1, 0.15) < 0.1 - 0.03);
-assert.ok(smin(0.1, 0.2, 0.15) < 0.1 && smin(0.1, 0.2, 0.15) > smin(0.1, 0.1, 0.15));
 
 // A tile without an image: its gradient's two ends and midpoint, then the icon; shares add up to the whole tile.
 const tile = gradientSwatches([200, 100, 0], [0, 0, 0], [255, 255, 255]);
@@ -79,31 +20,27 @@ assert.deepEqual(
 );
 assert.equal(Math.round(tile.reduce((sum, s) => sum + s.share, 0) * 1000), 1000);
 
-// Paths stay inside the square.
-for (let i = 0; i < 5; i++) for (let s = 0; s < 200; s += 0.7) for (const c of centerAt(i, s)) assert.ok(c > 0.1 && c < 0.9);
-
-// Moving centers: over five minutes of uneven frames (and one long stall), none goes faster than MAX_SPEED or leaves
-// the square, and once settled none comes close enough to another to pass through it.
+// Layers for the shader: colors as 0-1 RGB; a layer as weighty as the ground starts low (covers much of the square), a
+// rare one starts high (glints on the noise's peaks), a vivid one lower than a dull one of the same share.
 {
-  let seed = 3;
-  const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const motion = new AuraMotion(5, 0);
-  let closest = Infinity;
-  for (let s = 0; s < 300;) {
-    const dt = s > 100 && s < 100.05 ? 3 : 0.005 + rand() * 0.04;
-    s += dt;
-    const before = motion.centers.map(([x, y]) => [x, y]);
-    motion.step(s, dt);
-    motion.centers.forEach(([x, y], i) => {
-      assert.ok(Math.hypot(x - before[i][0], y - before[i][1]) <= MAX_SPEED * Math.min(dt, 0.25) + 1e-9, `too fast at ${s}`);
-      assert.ok(x >= 0.05 && x <= 0.95 && y >= 0.05 && y <= 0.95);
-    });
-    if (s > 20)
-      for (let i = 0; i < 5; i++)
-        for (let j = i + 1; j < 5; j++)
-          closest = Math.min(closest, Math.hypot(...([0, 1].map((k) => motion.centers[i][k] - motion.centers[j][k]) as [number, number])));
-  }
-  assert.ok(closest > 0.1, `centers kept apart: closest ${closest.toFixed(3)}`);
+  const ground: Swatch = { rgb: [20, 30, 60], share: 0.6 };
+  const layers = auraLayers([
+    ground,
+    { rgb: [40, 60, 120], share: 0.6 },
+    { rgb: [128, 128, 128], share: 0.02 },
+    { rgb: [250, 210, 60], share: 0.02 },
+  ]);
+  assert.equal(layers.count, 4);
+  assert.deepEqual(
+    [...layers.colors.slice(0, 3)].map((v) => Math.round(v * 255)),
+    [20, 30, 60],
+  );
+  assert.ok(Math.abs(layers.floors[1] - 0.1) < 0.02, `as weighty as the ground: ${layers.floors[1]}`);
+  assert.ok(layers.floors[2] > 0.5, `rare: ${layers.floors[2]}`);
+  assert.ok(layers.floors[3] < layers.floors[2], 'vivid beats dull');
+  // At most five layers; none for no colors.
+  assert.equal(auraLayers(Array.from({ length: 7 }, () => ground)).count, 5);
+  assert.equal(auraLayers([]).count, 0);
 }
 
 // Colors from pixels
