@@ -24,7 +24,7 @@ const M = { l: 32, t: 10, r: 31, b: 63 }; // room for the shadow around the wind
 const W = WIN_W + M.l + M.r;
 const H = WIN_H + M.t + M.b;
 const RADIUS = 8; // Windows 11 window corners
-const CORNER = 10; // corner squares hold only the title/player bar's flat color
+const CORNER = 10; // corner squares hold only the window frame's flat color (around the panels)
 const BORDER = { gray: 94, alpha: 0.5 }; // Windows' unfocused window border, measured on magenta
 
 const isBg = (r, g, b) => g <= 8 && Math.abs(r - b) <= 8; // magenta, or magenta darkened by the shadow
@@ -206,7 +206,7 @@ function processShot(name, shadow) {
         data[o + 3] = Math.round(s * 255);
         continue;
       }
-      // Content (in the corners: the bar's flat color, so nothing Windows drew there shows), the border, the shadow.
+      // Content (in the corners: the frame's flat color, so nothing Windows drew there shows), the border, the shadow.
       const inner = coverage(wx, wy, 1, 1, WIN_W - 1, WIN_H - 1, RADIUS - 1);
       const inCorner = Math.min(wx, WIN_W - 1 - wx) < CORNER && Math.min(wy, WIN_H - 1 - wy) < CORNER;
       const c =

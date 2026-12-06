@@ -29,7 +29,7 @@
 - Play tracks in order, with shuffle and loop.
 - Drag tracks to reorder them.
 
-![A playlist playing its first track](docs/screenshots/playlist.png)
+![A playlist playing its third track](docs/screenshots/playlist.png)
 
 ### Soundboards
 
