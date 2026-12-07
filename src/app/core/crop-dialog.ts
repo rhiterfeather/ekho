@@ -84,7 +84,7 @@ const MARGIN = 32;
       border-radius: 8px;
       box-shadow:
         0 0 0 1px var(--text-faint),
-        0 0 0 999px rgba(29, 32, 33, 0.65);
+        0 0 0 999px color-mix(in srgb, var(--bg-0) 65%, transparent);
       pointer-events: none;
     }
     .zoom {

@@ -21,9 +21,9 @@ import { BrowserTabs } from './browser-tabs';
       <svg aria-hidden="true" class="logo" viewBox="0 0 648 648">
         <defs>
           <linearGradient id="ekho-logo" gradientUnits="userSpaceOnUse" x1="0" y1="648" x2="648" y2="0">
-            <stop offset="0" stop-color="#fabd2f" />
-            <stop offset="0.5" stop-color="#b8bb26" />
-            <stop offset="1" stop-color="#8ec07c" />
+            <stop offset="0" style="stop-color: var(--yellow)" />
+            <stop offset="0.5" style="stop-color: var(--green)" />
+            <stop offset="1" style="stop-color: var(--select)" />
           </linearGradient>
         </defs>
         <path

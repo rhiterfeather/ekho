@@ -21,18 +21,18 @@ export function repoint(a: HTMLAudioElement, path: string): void {
 /** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.ekho/art). */
 export const artUrl = (art: string): string => 'ekho-media://art/' + art;
 
-/** Gruvbox palette for category chips (any CSS color is allowed, these are the defaults to offer). */
+/** Gruvbox-based palette for category chips (any CSS color is allowed, these are the defaults to offer). */
 export const CHIP_COLORS: readonly string[] = [
-  '#fabd2f', // yellow
-  '#83a598', // blue
+  '#f8b11f', // golden yellow
+  '#6fabc4', // blue
+  '#fe8019', // orange (gruvbox's bright orange)
+  '#86c370', // aqua
   '#fb4934', // red
-  '#d3869b', // purple
-  '#8ec07c', // aqua
-  '#fe9514', // amber
-  '#458588', // dark blue
-  '#b3470e', // rust (gruvbox's faded orange #af3a03, slightly lightened)
+  '#ebc97c', // butter
+  '#327b69', // teal
+  '#a2340f', // rust (darker and redder than gruvbox's faded orange, to stay apart from the orange)
   '#b8bb26', // green
-  '#a8528a', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark)
+  '#ad507d', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark and nudged redder)
 ];
 
 /** Gradient color per collection tile, null for tiles with art: the palette in order as if tiles with art weren't there. */

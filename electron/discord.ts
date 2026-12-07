@@ -413,8 +413,8 @@ const FAKE_ICON =
   'data:image/svg+xml,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#d3869b"/><stop offset="1" stop-color="#fe8019"/></linearGradient></defs>' +
-      '<rect width="64" height="64" fill="url(#g)"/><path d="M18 44 32 16l14 28z" fill="#1d2021" opacity=".85"/></svg>',
+      '<stop offset="0" stop-color="#ad507d"/><stop offset="1" stop-color="#fe8019"/></linearGradient></defs>' +
+      '<rect width="64" height="64" fill="url(#g)"/><path d="M18 44 32 16l14 28z" fill="#1f1b16" opacity=".85"/></svg>',
   );
 const FAKE_GUILDS: DiscordGuild[] = [
   {

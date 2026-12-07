@@ -37,7 +37,7 @@ async function artColors(art: string): Promise<{ average: string; swatches: Swat
 
 const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 /** The tile gradient's ground (styles.scss --bg-1) and icon color (.tile > .art), for tiles without an image. */
-const BG_1: Rgb = [0x1d, 0x20, 0x21];
+const BG_1: Rgb = [0x1f, 0x1b, 0x16];
 const ICON: Rgb = [0xfb, 0xf1, 0xc7];
 
 /** The aura canvas's size in pixels: the 48px thumb at the screen's pixel density (as of startup). */
@@ -244,7 +244,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       border-radius: 8px;
       overflow: hidden;
       background: var(--bg-3);
-      color: #fbf1c7;
+      color: var(--text-bright);
       .icon {
         font-size: 24px;
         opacity: 0.8;

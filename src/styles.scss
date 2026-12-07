@@ -1,4 +1,4 @@
-// Ekho theme: gruvbox dark hard, warm accents, no outlines (fill and shadow set things apart; see :root). Glows mark
+// Ekho theme: warm dark, gruvbox-based accents, no outlines (fill and shadow set things apart; see :root). Glows mark
 // indicators and selected or playing things only.
 // Tokens + global primitives. Feature components should use these instead of inventing styles.
 
@@ -46,27 +46,28 @@
 }
 
 :root {
-  --bg-0: #1d2021; // backdrop
-  --bg-1: #1d2021; // boxes set into a card or dialog (darker than it); the page's color, so not for surfaces on the page
-  --bg-chrome: #282828; // the window frame: sidebar, tab bar, player bar
-  --bg-tray: #32302f; // a step up from the frame and cards: sound tray, logo plate, card hover, menus, toasts
-  --bg-2: #282828; // cards / panels
-  --bg-3: #3c3836; // hover / inputs / buttons
-  --bg-4: #504945; // hover on --bg-3 (buttons)
+  --bg-0: #1f1b16; // backdrop
+  --bg-1: #1f1b16; // boxes set into a card or dialog (darker than it); the page's color, so not for surfaces on the page
+  --bg-chrome: #2b251d; // the window frame: sidebar, tab bar, player bar
+  --bg-tray: #342d23; // a step up from the frame and cards: sound tray, logo plate, card hover, menus, toasts
+  --bg-2: #2b251d; // cards / panels
+  --bg-3: #3f362a; // hover / inputs / buttons
+  --bg-4: #52462f; // hover on --bg-3 (buttons)
   // Surfaces are set apart by their fill, not outlines; what floats over the page (menus, dialogs, dropdowns, toasts)
   // by its shadow. Borders mark states only (selected, playing, focus, drop, error).
-  --border: #504945;
+  --border: #5e4f39;
   --line: color-mix(in srgb, var(--border) 55%, transparent); // faint divider inside a surface (sections, table rows)
+  --text-bright: #fbf1c7; // tile icons, slider thumbs
   --text: #ebdbb2;
   --text-dim: #d5c4a1;
   --text-faint: #a89984;
 
-  --yellow: #fabd2f; // primary accent
+  --yellow: #f8b11f; // primary accent
   --orange: #fe8019;
   --green: #b8bb26; // sounds (sound tray, soundboards) / connected; music playback is yellow
   --gold: #d79921;
   --red: #fb4934; // danger / missing
-  --select: #8ec07c; // selected items (aqua)
+  --select: #86c370; // selected items (aqua)
   --select-bg: color-mix(in srgb, var(--bg-3) 70%, transparent);
 
   --radius: 10px;
@@ -240,7 +241,7 @@ a {
   &.primary {
     background: var(--fill, var(--yellow));
     border-color: var(--fill, var(--yellow));
-    color: #282828;
+    color: var(--bg-chrome);
     font-weight: 600;
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--fill, var(--yellow)) 85%, white);
@@ -281,10 +282,10 @@ a {
   // Filled yellow (the main play buttons).
   &.accent {
     background: var(--yellow);
-    color: #282828;
+    color: var(--bg-chrome);
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--yellow) 85%, white);
-      color: #282828;
+      color: var(--bg-chrome);
     }
   }
   &:disabled {
@@ -434,7 +435,7 @@ select.input {
     background: var(--text);
   }
   &:hover:not(:disabled)::-webkit-slider-thumb {
-    background: #fbf1c7;
+    background: var(--text-bright);
   }
   &:disabled {
     opacity: 0.4;
@@ -490,7 +491,7 @@ select.input {
     background: linear-gradient(135deg, color-mix(in srgb, var(--c) 75%, var(--bg-1)), color-mix(in srgb, var(--c) 12%, var(--bg-1)));
     background-position: center;
     background-size: cover; // a user image (TileArt sets background-image inline) is already tile-shaped: scale it to fit
-    color: #fbf1c7;
+    color: var(--text-bright);
     > .icon {
       font-size: 44px;
       opacity: 0.8;
@@ -673,7 +674,7 @@ select.input {
 
 // Dialogs (@angular/cdk/dialog; panelClass 'ekho-dialog')
 .cdk-overlay-dark-backdrop {
-  background: rgba(29, 32, 33, 0.7);
+  background: color-mix(in srgb, var(--bg-0) 70%, transparent);
 }
 .ekho-dialog .cdk-dialog-container,
 .cdk-dialog-container.ekho-dialog {

@@ -15,6 +15,13 @@ import { registerUpdater } from './updater.ts';
 const env = process.env;
 const smoke = env['EKHO_SMOKE'] === '1';
 
+// Copies of renderer tokens (src/styles.scss), which don't reach the main process: change both together.
+const COLORS = {
+  backdrop: '#1f1b16', // --bg-0
+  frame: '#2b251d', // --bg-chrome
+  textDim: '#d5c4a1', // --text-dim
+};
+
 // Without a handler Electron shows a modal dialog for every uncaught main-process error (e.g. bugs inside
 // dependencies' networking). Log it and toast once instead; test runs fail loudly so it gets noticed.
 let crashToasted = false;
@@ -76,11 +83,13 @@ function createWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: '#1d2021',
+    backgroundColor: COLORS.backdrop,
+    // Windows 11 outlines every window in light gray; paint that line the frame's color so it disappears.
+    accentColor: COLORS.frame,
     icon: botIconPath(),
     titleBarStyle: 'hidden',
-    // The tab bar's height; the color is the frame's (--bg-chrome).
-    titleBarOverlay: { color: '#282828', symbolColor: '#d5c4a1', height: 40 },
+    // The tab bar's height.
+    titleBarOverlay: { color: COLORS.frame, symbolColor: COLORS.textDim, height: 40 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
