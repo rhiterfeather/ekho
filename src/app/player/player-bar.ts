@@ -2,6 +2,7 @@ import { Component, ElementRef, computed, effect, inject, resource, viewChild } 
 import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
+import { formatTime } from '../core/format-time';
 import { artUrl, tileColors } from '../core/media';
 import { Reveal } from '../core/reveal';
 import { CratePlayer } from '../crates/crate-player';
@@ -10,11 +11,6 @@ import type { DeckPlayer } from './music-deck';
 import { Aura, gradientSwatches, palette, type Rgb, type Swatch } from './aura';
 import { PlaylistPlayer } from './playlist-player';
 import { Volumes } from './volumes';
-
-function formatTime(s: number): string {
-  const t = Math.max(0, Math.floor(Number.isFinite(s) ? s : 0));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-}
 
 const css = ([r, g, b]: readonly number[]) => `rgb(${r} ${g} ${b})`;
 

@@ -1,8 +1,10 @@
 import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray, type CdkDragDrop } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
+import { durations, loadDurations } from '../core/durations';
+import { formatTime } from '../core/format-time';
 import { LibraryStore } from '../library/library-store';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
@@ -25,7 +27,12 @@ import { PlaylistPlayer } from '../player/playlist-player';
               <span aria-hidden="true" class="icon">edit</span>
             </button>
           </h1>
-          <span class="sub">{{ p.entries.length | plural: 'track' }}</span>
+          <span class="sub">
+            {{ p.entries.length | plural: 'track' }}
+            @if (total()) {
+              · {{ fmt(total()) }}
+            }
+          </span>
         </div>
         <div class="toolbar">
           <button class="btn primary" [disabled]="!p.entries.length" (click)="playPause()">
@@ -86,6 +93,9 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 <span class="title" [title]="e.path">{{ name(e.path) }}</span>
                 @if (library.isMissing(e.path)) {
                   <span class="chip" style="--c: var(--red)">missing</span>
+                }
+                @if (seconds(e.path); as s) {
+                  <span class="time mono">{{ fmt(s) }}</span>
                 }
                 <button class="icon-btn" title="Remove from playlist" (click)="removeEntry(e.id)">
                   <span aria-hidden="true" class="icon">close</span>
@@ -186,6 +196,10 @@ import { PlaylistPlayer } from '../player/playlist-player';
       white-space: nowrap;
       font-weight: 500;
     }
+    .time {
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
     .cdk-drag-preview {
       display: flex;
       align-items: center;
@@ -219,6 +233,17 @@ export class PlaylistPage {
   protected readonly current = computed(() => this.player.playlistId() === this.id());
 
   protected readonly name = trackName;
+  protected readonly fmt = formatTime;
+  protected readonly total = computed(() => (this.playlist()?.entries ?? []).reduce((sum, e) => sum + this.seconds(e.path), 0));
+
+  constructor() {
+    effect(() => loadDurations((this.playlist()?.entries ?? []).map((e) => e.path).filter((path) => !this.library.isMissing(path))));
+  }
+
+  /** A track's length, 0 while it's unread or its file is missing. */
+  protected seconds(path: string): number {
+    return this.library.isMissing(path) ? 0 : (durations().get(path) ?? 0);
+  }
 
   protected playPause(): void {
     if (this.current()) this.player.toggle();
