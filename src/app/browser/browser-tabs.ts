@@ -57,6 +57,8 @@ export class BrowserTabs {
       const timer = setTimeout(() => void this.settings.set({ tabs: urls }), 500);
       onCleanup(() => clearTimeout(timer));
     });
+    // A change made in the last 500 ms before closing (main skips the write when nothing changed).
+    window.addEventListener('beforeunload', () => void this.settings.set({ tabs: this.urls() }));
   }
 
   showHome(): void {

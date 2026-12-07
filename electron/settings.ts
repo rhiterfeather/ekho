@@ -5,6 +5,8 @@ import path from 'node:path';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings.ts';
 import { handle } from './ipc.ts';
 import { startLibrary } from './library.ts';
+import { notify } from './notify.ts';
+import { retryBusy } from './retry.ts';
 
 /** Emits 'changed' (next: AppSettings, prev: AppSettings). */
 export const settingsEvents = new EventEmitter();
@@ -13,13 +15,14 @@ export const settingsEvents = new EventEmitter();
 let stored: Record<string, unknown> = {};
 let file = '';
 
+/** A failed write keeps the change for this session and tells the user; the next change writes everything again. */
 function persist(): void {
   const tmp = file + '.tmp';
   try {
     fs.writeFileSync(tmp, JSON.stringify(stored, null, 2));
-    fs.renameSync(tmp, file);
+    retryBusy(() => fs.renameSync(tmp, file));
   } catch (err) {
-    console.error('settings: save failed', err);
+    notify('error', `Could not save your settings. They apply until Ekho closes. (${(err as Error).message})`);
   }
 }
 
@@ -99,12 +102,20 @@ export function botIconPath(): string {
 export function registerSettings(): void {
   file = path.join(app.getPath('userData'), 'settings.json');
   try {
-    stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    stored = JSON.parse(retryBusy(() => fs.readFileSync(file, 'utf8')));
     // Valid JSON but not settings (`null`, a list): getSettings would throw and no window would ever open.
-    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) throw new Error('not an object');
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) throw new SyntaxError('not an object');
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-      console.error('settings: unreadable, starting fresh', err);
+    // Locked or unreadable, not damaged: starting fresh would overwrite the library path and the bot token.
+    if (!(err instanceof SyntaxError) && (err as NodeJS.ErrnoException).code !== 'ENOENT') {
+      dialog.showErrorBox(
+        'Ekho could not start',
+        `Ekho could not read its settings. Start Ekho again in a moment. (${(err as Error).message})`,
+      );
+      process.exit(1); // synchronous, unlike app.exit: nothing after this runs on unread settings
+    }
+    if (err instanceof SyntaxError) {
+      console.error('settings: damaged, starting fresh', err);
       try {
         fs.renameSync(file, file + `.corrupt-${Date.now()}`);
       } catch {

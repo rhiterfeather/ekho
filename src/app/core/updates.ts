@@ -14,9 +14,10 @@ export class UpdateService {
     void ekho.invoke('app:update').then((v) => this.ready.set(v));
   }
 
-  /** Saves the library, then quits, installs and starts Ekho again. */
+  /** Saves the library, then quits, installs and starts Ekho again. Rejects when the save failed. */
   async restart(): Promise<void> {
-    await this.data.flush(); // the library is saved before the installer closes Ekho
+    // The library is saved before the installer closes Ekho.
+    if (!(await this.data.flush())) throw new Error('Your library could not be saved, so Ekho did not restart. Try again in a moment.');
     await ekho.invoke('app:install-update');
   }
 }

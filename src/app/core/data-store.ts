@@ -1,5 +1,5 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   emptyData,
   movePaths,
@@ -12,6 +12,7 @@ import {
   type TrackMeta,
 } from '../../../shared/data';
 import { ekho, ipcErrorMessage } from './ekho';
+import { NotifyService } from './notify';
 
 const SAVE_DELAY_MS = 400;
 
@@ -21,6 +22,7 @@ export type CollectionList = 'playlists' | 'soundboards' | 'crates';
 /** Single source of truth for the library data (playlists, soundboards, crates, categories, track metadata). */
 @Injectable({ providedIn: 'root' })
 export class DataStore {
+  private readonly notify = inject(NotifyService);
   private readonly _data = signal<EkhoData>(emptyData());
   private readonly _loaded = signal(false);
   private readonly _root = signal<string | null>(null);
@@ -42,7 +44,8 @@ export class DataStore {
 
   /** Loads the data of the current library folder (flushing unsaved changes of the previous one first). */
   async load(): Promise<void> {
-    void this.flush();
+    // Main already showed why; once the new data replaces them, nothing would try to save these changes again.
+    if (!(await this.flush())) this.notify.error('Your latest library changes could not be saved.');
     try {
       const res = await ekho.invoke('store:load');
       const data = res.data ?? emptyData();
@@ -72,22 +75,24 @@ export class DataStore {
     this.timer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
   }
 
-  /** Writes pending changes now; resolves once main has written them (or the write failed). */
-  flush(): Promise<void> {
+  /** Writes pending changes now; resolves once main has written them: false if the write failed. */
+  flush(): Promise<boolean> {
     clearTimeout(this.timer);
     this.timer = undefined;
     const root = this._root();
     const data = this._data();
-    if (!root || data === this.saved) return Promise.resolve();
+    if (!root || data === this.saved) return Promise.resolve(true);
     this.saved = data;
     // A failed write (e.g. OneDrive or antivirus holding library.json) leaves the data unsaved: the next change or
     // flush (closing the window, switching libraries) writes it again.
     return ekho.invoke('store:save', root, data).then(
       (ok) => {
         if (!ok && this.saved === data) this.saved = null;
+        return ok;
       },
       () => {
         if (this.saved === data) this.saved = null;
+        return false;
       },
     );
   }
