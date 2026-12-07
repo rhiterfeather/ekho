@@ -37,18 +37,25 @@ export class PlaylistPlayer extends DeckPlayer {
     });
   }
 
+  /** Nothing playable leaves whatever is playing alone. */
   play(playlistId: string, entryId?: string): void {
-    const p = this.store.data().playlists.find((x) => x.id === playlistId);
+    const p = this.byId(playlistId);
     if (!p) return;
-    this.failed.clear();
-    this.dir = 1;
-    this.playlistId.set(playlistId); // before ctx() so it reads the right playlist
+    const entry = p.entries.find((e) => e.id === entryId);
+    if (entry && this.library.isMissing(entry.path)) {
+      this.notify.error(`"${trackName(entry.path)}" is missing from the library.`); // not the next track instead
+      return;
+    }
+    const failed = this.failed;
+    this.failed = new Set(); // starting again retries tracks that failed to load
     const q = start(this.ctx(p), entryId);
     if (!q) {
-      this.stop();
+      this.failed = failed; // the playing playlist still skips what failed
       this.notify.error(p.entries.length ? 'None of the tracks in this playlist can be played.' : 'This playlist is empty.');
       return;
     }
+    this.dir = 1;
+    this.playlistId.set(playlistId); // before apply(), which reads the playlist
     this.apply(q);
   }
 

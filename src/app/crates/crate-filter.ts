@@ -84,6 +84,18 @@ export function isUsed(items: readonly Item[], cat: Category): boolean {
   return items.some((i) => valuesOf(i.values[cat.id]).length > 0);
 }
 
+/**
+ * Drops selected values no item has any more (renamed or deleted on the Categories page): they would match nothing,
+ * and the filter panel doesn't list them to unselect.
+ */
+export function dropStale(filters: Filters, items: readonly Item[]): Filters {
+  const out: Filters = {};
+  for (const [id, f] of Object.entries(filters)) {
+    out[id] = Array.isArray(f) ? f.filter((v) => v === EMPTY || items.some((i) => valuesOf(i.values[id]).includes(v))) : f;
+  }
+  return out;
+}
+
 /** Selects or unselects one value of a list-type category. */
 export function toggleValue(filters: Filters, catId: string, value: string): Filters {
   const cur = Array.isArray(filters[catId]) ? filters[catId] : [];

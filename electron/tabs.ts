@@ -117,8 +117,9 @@ export function registerTabs(win: BrowserWindow): void {
   // net.fetch (Chromium's network stack), not Node's fetch: undici's parser can throw an uncaught
   // AssertionError (assert(!this.paused)) when a list download's socket ends mid-stream.
   // Ghostery reads any answer as a list: a 404 or rate-limit page must fail the build instead of being cached.
+  // A stalled download fails, so the next tab tries again. The limit covers the body too: generous for slow connections.
   const fetchOk = (async (url: string, init?: RequestInit) => {
-    const r = await net.fetch(url, init);
+    const r = await net.fetch(url, { ...init, signal: AbortSignal.timeout(120_000) });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r;
   }) as typeof fetch;
@@ -133,7 +134,8 @@ export function registerTabs(win: BrowserWindow): void {
           if (!allowStale && Date.now() - (await fs.promises.stat(p)).mtimeMs > MAX_CACHE_AGE_MS) throw new Error('stale ad block cache');
           return fs.promises.readFile(p);
         },
-        write: (p, buf) => fs.promises.writeFile(p, buf),
+        // A failed cache write must not throw away the lists just downloaded: they are fetched again next time.
+        write: (p, buf) => fs.promises.writeFile(p, buf).catch((err) => console.error('tabs: ad block cache not saved', err)),
       },
     );
   const loadBlocker = () =>
@@ -165,6 +167,9 @@ export function registerTabs(win: BrowserWindow): void {
   settingsEvents.on('changed', (next, prev) => {
     if (next.adblock !== prev.adblock && (next.adblock || blocker)) void applyAdblock();
   });
+  // Someone who uses tabs: load the lists now, so opening the first tab doesn't wait for a download (a day-old cache
+  // is refreshed). Without saved tabs, nothing is downloaded until a tab opens.
+  if (getSettings().adblock && getSettings().tabs.length) void loadBlocker();
 
   // Ghostery's Electron wiring runs scriptlets (uBO's YouTube fixes) too late, after an async round trip, and
   // each as its own global script, where re-declared uBO helpers break each other (Function.prototype.toString
@@ -272,7 +277,8 @@ export function registerTabs(win: BrowserWindow): void {
       tabEvents.emit('opened', id);
     });
     wc.setWindowOpenHandler(({ url: target }) => {
-      if (/^https?:\/\//i.test(target)) send('tabs:open-request', { url: target });
+      // Only the tab on screen: a background page (an ad, a player) must not open and focus tabs by itself.
+      if (view.getVisible() && /^https?:\/\//i.test(target)) send('tabs:open-request', { url: target });
       return { action: 'deny' };
     });
     wc.on('will-navigate', (e, target) => {
@@ -298,7 +304,8 @@ export function registerTabs(win: BrowserWindow): void {
   handle('tabs:create', async (_e, url: unknown, bounds: Bounds) => {
     const href = httpUrl(url);
     // Off: no list download; turning it on later applies it through the settings listener.
-    if (getSettings().adblock) await applyAdblock();
+    // ponytail: waits up to 10 s for the lists, then opens the tab unblocked; blocking starts once they arrive.
+    if (getSettings().adblock) await Promise.race([applyAdblock(), new Promise((r) => setTimeout(r, 10_000))]);
     return createTab(href, toBounds(bounds));
   });
   listen('tabs:close', (_e, id: unknown) => closeTab(id as number));

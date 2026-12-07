@@ -237,7 +237,12 @@ export class PlaylistPage {
   protected readonly total = computed(() => (this.playlist()?.entries ?? []).reduce((sum, e) => sum + this.seconds(e.path), 0));
 
   constructor() {
-    effect(() => loadDurations((this.playlist()?.entries ?? []).map((e) => e.path).filter((path) => !this.library.isMissing(path))));
+    effect(() =>
+      loadDurations(
+        this.store.root(),
+        (this.playlist()?.entries ?? []).map((e) => e.path).filter((path) => !this.library.isMissing(path)),
+      ),
+    );
   }
 
   /** A track's length, 0 while it's unread or its file is missing. */

@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { Category, CategoryValue } from '../../../shared/data';
+import type { Category, CategoryValue, CrateTrack } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
@@ -263,6 +263,8 @@ export class CrateTrackPage {
   protected readonly favorite = signal(false);
   private readonly saved = signal('');
   private readonly ready = signal(false);
+  /** The flags as loaded: Save writes only those changed here, not ones changed meanwhile from the player bar or the table. */
+  private loadedFlags = { loop: false, favorite: false };
 
   /** Draft values without empty entries. */
   private readonly clean = computed(() => {
@@ -286,6 +288,7 @@ export class CrateTrackPage {
         this.values.set({ ...(this.store.data().tracks[t.path]?.values ?? {}) });
         this.loop.set(t.loop);
         this.favorite.set(t.favorite);
+        this.loadedFlags = { loop: t.loop, favorite: t.favorite };
         this.ready.set(true);
         this.saved.set(this.snapshot());
       });
@@ -332,6 +335,9 @@ export class CrateTrackPage {
     const t = this.track();
     if (!t) return;
     const clean = this.clean();
+    const flags: Partial<CrateTrack> = {};
+    if (this.loop() !== this.loadedFlags.loop) flags.loop = this.loop();
+    if (this.favorite() !== this.loadedFlags.favorite) flags.favorite = this.favorite();
     this.store.update((d) => ({
       ...d,
       // New tags join the category's options.
@@ -341,9 +347,7 @@ export class CrateTrackPage {
       }),
       tracks: { ...d.tracks, [t.path]: { ...d.tracks[t.path], values: clean } },
       crates: d.crates.map((c) =>
-        c.id === this.id()
-          ? { ...c, tracks: c.tracks.map((x) => (x.id === t.id ? { ...x, loop: this.loop(), favorite: this.favorite() } : x)) }
-          : c,
+        c.id === this.id() ? { ...c, tracks: c.tracks.map((x) => (x.id === t.id ? { ...x, ...flags } : x)) } : c,
       ),
     }));
     this.saved.set(this.snapshot());

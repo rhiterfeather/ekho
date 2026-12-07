@@ -8,7 +8,18 @@ import { PluralPipe } from '../core/plural';
 import { Reveal } from '../core/reveal';
 import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
-import { EMPTY, countValues, filterItems, isUsed, sortItems, toggleValue, valuesOf, type Filters, type Sort } from './crate-filter';
+import {
+  EMPTY,
+  countValues,
+  dropStale,
+  filterItems,
+  isUsed,
+  sortItems,
+  toggleValue,
+  valuesOf,
+  type Filters,
+  type Sort,
+} from './crate-filter';
 import { CrateFilterPanel } from './crate-filter-panel';
 import { CratePins } from './crate-pins';
 import { CratePlayer } from './crate-player';
@@ -303,8 +314,9 @@ export class CratePage {
 
   protected readonly usedCats = computed(() => this.categories().filter((c) => isUsed(this.rows(), c)));
   protected readonly facets = computed(() => this.usedCats().map((cat) => ({ cat, counts: countValues(this.rows(), cat) })));
+  private readonly filters = computed(() => dropStale(this.view().filters, this.rows()));
   private readonly sorted = computed(() =>
-    sortItems(filterItems(this.rows(), this.usedCats(), this.view().search, this.view().filters), this.view().sort),
+    sortItems(filterItems(this.rows(), this.usedCats(), this.view().search, this.filters()), this.view().sort),
   );
   private readonly pinned = computed(() => new Set(this.crate()?.pins));
   /** The matching rows joined with their crate tracks (a crate holds each path once), then the favorite/pinned toggles. */
@@ -320,7 +332,7 @@ export class CratePage {
   /** Only filters of the shown categories: a deleted or unused category's leftover filter neither filters nor counts. */
   protected readonly activeChips = computed(() =>
     this.usedCats().flatMap((c) => {
-      const f = this.view().filters[c.id];
+      const f = this.filters()[c.id];
       const vals = Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
       return vals.map((value) => ({
         key: c.id + '|' + value,

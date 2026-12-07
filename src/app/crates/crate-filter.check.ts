@@ -3,6 +3,7 @@ import type { Category } from '../../../shared/data.ts';
 import {
   EMPTY,
   countValues,
+  dropStale,
   filterItems,
   isUsed,
   matchesSearch,
@@ -62,6 +63,13 @@ assert.ok(isUsed(items, cats[2]) && !isUsed([items[3]], cats[0]));
 assert.deepEqual(toggleValue({ mood: ['a'] }, 'mood', 'b'), { mood: ['a', 'b'] });
 assert.deepEqual(toggleValue({ mood: ['a', 'b'] }, 'mood', 'a'), { mood: ['b'] });
 assert.deepEqual(toggleValue({ note: 'x' }, 'type', EMPTY), { note: 'x', type: [EMPTY] });
+// stale values (renamed or deleted elsewhere) drop out; (empty), values in use and text filters stay
+assert.deepEqual(dropStale({ mood: ['Calm', 'Gone', EMPTY], type: ['Old'], note: 'zz' }, items), {
+  mood: ['Calm', EMPTY],
+  type: [],
+  note: 'zz',
+});
+assert.deepEqual(f('', dropStale({ type: ['Old'] }, items)), names(items));
 
 // sort: title (case-insensitive, numeric)
 const s = (by: string | null, desc = false, list = items) => names(sortItems(list, { by, desc }));

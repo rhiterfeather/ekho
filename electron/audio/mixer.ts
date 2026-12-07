@@ -128,6 +128,8 @@ export function registerAudio(win: BrowserWindow): void {
   mwc.on('render-process-gone', (_e, d) => {
     ready = false;
     captured.clear();
+    // Destroyed: Ekho is quitting and the mixer went with it (as for the main window in main.ts).
+    if (d.reason === 'clean-exit' || mwc.isDestroyed()) return;
     const now = Date.now();
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     if (crashes.length > 3) {
