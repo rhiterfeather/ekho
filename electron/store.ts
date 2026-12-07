@@ -47,7 +47,8 @@ const loadedRoots = new Set<string>();
 function readData(file: string): EkhoData {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); // editors may add a BOM
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('not an object');
-  // ponytail: Ekho writes this file; until the first public release its shape changes freely (no migrations).
+  // ponytail: no format version yet. Released libraries hold v0.1.0 files: the first change to this shape adds a version
+  // field and migrates older files here.
   return raw as EkhoData;
 }
 
