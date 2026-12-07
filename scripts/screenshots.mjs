@@ -1,6 +1,6 @@
 // README screenshots: turns raw captures of the Ekho window on a solid magenta (#FF00FF) desktop into the images in
-// docs/screenshots/: transparent background, Windows' window shadow (scripts/screenshot-shadow.png), the same neutral
-// border and rounded corners on every shot, Discord server icons blurred.
+// docs/screenshots/: transparent background, Windows' window shadow (scripts/screenshot-shadow.png), clean rounded
+// corners, Discord server icons blurred.
 //
 // Capture: Ekho at its default size (1280x800, not maximized), 100% display scaling, magenta desktop. Win+Shift+S,
 // rectangle around the whole window with magenta on every side, save as PNG to docs/screenshots/raw/<name>.png.
@@ -18,14 +18,13 @@ const rawDir = path.join(root, 'docs', 'screenshots', 'raw');
 const outDir = path.join(root, 'docs', 'screenshots');
 const shadowFile = path.join(root, 'scripts', 'screenshot-shadow.png');
 
-const WIN_W = 1282; // window incl. its 1px border
+const WIN_W = 1282; // window incl. its 1px border (Ekho paints it the frame's color)
 const WIN_H = 801;
 const M = { l: 32, t: 10, r: 31, b: 63 }; // room for the shadow around the window
 const W = WIN_W + M.l + M.r;
 const H = WIN_H + M.t + M.b;
 const RADIUS = 8; // Windows 11 window corners
 const CORNER = 10; // corner squares hold only the window frame's flat color (around the panels)
-const BORDER = { gray: 94, alpha: 0.5 }; // Windows' unfocused window border, measured on magenta
 
 const isBg = (r, g, b) => g <= 8 && Math.abs(r - b) <= 8; // magenta, or magenta darkened by the shadow
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -201,21 +200,18 @@ function processShot(name, shadow) {
       const s = shadow[o + 3] / 255;
       const wx = x - M.l,
         wy = y - M.t;
-      const outer = coverage(wx, wy, 0, 0, WIN_W, WIN_H, RADIUS);
-      if (outer === 0) {
+      const inside = coverage(wx, wy, 0, 0, WIN_W, WIN_H, RADIUS);
+      if (inside === 0) {
         data[o + 3] = Math.round(s * 255);
         continue;
       }
-      // Content (in the corners: the frame's flat color, so nothing Windows drew there shows), the border, the shadow.
-      const inner = coverage(wx, wy, 1, 1, WIN_W - 1, WIN_H - 1, RADIUS - 1);
+      // In the corners, the frame's flat color: nothing Windows blended with the magenta there shows.
       const inCorner = Math.min(wx, WIN_W - 1 - wx) < CORNER && Math.min(wy, WIN_H - 1 - wy) < CORNER;
-      const c =
-        inner === 1 && !inCorner
-          ? at(wx, wy)
-          : at(Math.max(CORNER, Math.min(WIN_W - 1 - CORNER, wx)), Math.max(CORNER, Math.min(WIN_H - 1 - CORNER, wy)));
-      const border = outer - inner;
-      const a = inner + border * (BORDER.alpha + (1 - BORDER.alpha) * s) + (1 - outer) * s;
-      for (let k = 0; k < 3; k++) data[o + k] = Math.round((inner * c[k] + border * BORDER.alpha * BORDER.gray) / a);
+      const c = inCorner
+        ? at(Math.max(CORNER, Math.min(WIN_W - 1 - CORNER, wx)), Math.max(CORNER, Math.min(WIN_H - 1 - CORNER, wy)))
+        : at(wx, wy);
+      const a = inside + (1 - inside) * s; // the window over the shadow
+      for (let k = 0; k < 3; k++) data[o + k] = Math.round((inside * c[k]) / a);
       data[o + 3] = Math.round(a * 255);
     }
   encode(path.join(outDir, name + '.png'), { w: W, h: H, data });
