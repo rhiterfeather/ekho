@@ -25,19 +25,18 @@
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",
-    "@angular/cdk": "^22.3.0",
+    "@angular/cdk": "^22.3.2",
     "@angular/cli": "^22.3.0",
-    "@angular/common": "^22.3.0",
-    "@angular/compiler": "^22.3.0",
-    "@angular/compiler-cli": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
     "@types/node": "^22.20.5",
-    "electron": "^45.4.1",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
-    "material-symbols": "^0.49.0",
     "prettier": "^3.8.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
@@ -55,6 +54,14 @@
       "dist-electron/**",
       "!**/*.map"
     ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "win": {
       "target": "nsis",
       "icon": "public/ekho-icon.png"

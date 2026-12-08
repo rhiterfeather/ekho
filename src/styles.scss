@@ -181,7 +181,13 @@ a {
   outline-offset: 1px;
 }
 
-// Icons (Material Symbols Rounded)
+// Icons: Material Symbols Rounded, Apache License 2.0 (license: public/fonts/MaterialSymbols-LICENSE.txt), trimmed to
+// the icons Ekho uses at this weight, grade and optical size: after using a new icon, run node scripts/icons.mjs.
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-display: block; // no icon names flashing as text while it loads
+  src: url('./fonts/material-symbols-rounded.woff2') format('woff2');
+}
 .icon {
   font-family: 'Material Symbols Rounded';
   font-weight: normal;

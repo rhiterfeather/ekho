@@ -52,7 +52,6 @@
               }
             ],
             "styles": [
-              "material-symbols/rounded.css",
               "@angular/cdk/overlay-prebuilt.css",
               "src/styles.scss"
             ]
