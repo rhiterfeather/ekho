@@ -186,14 +186,6 @@ import { valuesOf } from './crate-filter';
       min-height: 32px;
       color: var(--text);
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .icon-btn.fav.active {
-      color: var(--gold);
-    }
     .editor {
       flex: 1;
       min-width: 0;

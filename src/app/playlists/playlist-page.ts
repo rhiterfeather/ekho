@@ -17,7 +17,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
   template: `
     <div class="page">
       @if (playlist(); as p) {
-        <div class="head">
+        <div class="collection-head">
           <button class="icon-btn" type="button" title="All playlists" routerLink="/playlists">
             <span aria-hidden="true" class="icon">arrow_back</span>
           </button>
@@ -122,28 +122,6 @@ import { PlaylistPlayer } from '../player/playlist-player';
     </div>
   `,
   styles: `
-    .head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      h1 {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 22px;
-        font-weight: 600;
-      }
-    }
-    .sub {
-      color: var(--text-dim);
-    }
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
     .list {
       display: flex;
       flex-direction: column;

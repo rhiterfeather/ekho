@@ -75,7 +75,7 @@ export interface AddToDialogData {
     </div>
     <div class="buttons">
       <button class="btn" type="button" (click)="create()"><span aria-hidden="true" class="icon">add</span>New {{ opts.kind }}…</button>
-      <span class="grow"></span>
+      <span class="spacer"></span>
       <button class="btn" type="button" (click)="ref.close()">Cancel</button>
     </div>
   `,
@@ -120,9 +120,6 @@ export interface AddToDialogData {
     .list .message {
       padding: 12px;
       text-align: center;
-    }
-    .grow {
-      flex: 1;
     }
   `,
 })

@@ -1,6 +1,6 @@
 import { Component, input, model, output } from '@angular/core';
 import type { Category } from '../../../shared/data';
-import { EMPTY, toggleValue, type Filters, type countValues } from './crate-filter';
+import { EMPTY, activeValues, toggleValue, type Filters, type countValues } from './crate-filter';
 
 export interface Facet {
   cat: Category;
@@ -114,11 +114,6 @@ const COLLAPSED = new Set<string>();
     .input {
       width: 100%;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
     .opt {
       display: flex;
       align-items: center;
@@ -151,8 +146,7 @@ export class CrateFilterPanel {
   }
   /** Selected values (or 1 for a typed text filter): shown on the header, so a collapsed section still says it filters. */
   protected activeIn(catId: string): number {
-    const f = this.filters()[catId];
-    return Array.isArray(f) ? f.length : f?.trim() ? 1 : 0;
+    return activeValues(this.filters()[catId]).length;
   }
 
   protected isOn(catId: string, value: string): boolean {

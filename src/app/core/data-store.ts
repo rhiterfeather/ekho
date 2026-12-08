@@ -1,4 +1,3 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, inject, signal } from '@angular/core';
 import {
   emptyData,
@@ -13,6 +12,7 @@ import {
 } from '../../../shared/data';
 import { ekho, ipcErrorMessage } from './ekho';
 import { NotifyService } from './notify';
+import { moveById } from './order';
 
 const SAVE_DELAY_MS = 400;
 
@@ -233,12 +233,8 @@ export class DataStore {
   /** Moves a playlist, soundboard or crate to another one's place in its list. */
   reorder(list: CollectionList, id: string, toId: string): void {
     this.update((d) => {
-      const items: { id: string }[] = [...d[list]];
-      const from = items.findIndex((x) => x.id === id);
-      const to = items.findIndex((x) => x.id === toId);
-      if (from < 0 || to < 0 || from === to) return d;
-      moveItemInArray(items, from, to);
-      return { ...d, [list]: items };
+      const items = moveById<{ id: string }, string>(d[list], (x) => x.id, id, toId);
+      return items ? { ...d, [list]: items } : d;
     });
   }
 }

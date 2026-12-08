@@ -23,6 +23,11 @@ export function valuesOf(v: CategoryValue | undefined): string[] {
   return (Array.isArray(v) ? v : v === undefined ? [] : [v]).filter((s) => s.trim() !== '');
 }
 
+/** What a filter is set to: its selected values, or the typed text (if not blank). */
+export function activeValues(f: string[] | string | undefined): string[] {
+  return Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
+}
+
 const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.toLowerCase());
 
 export function matchesSearch(item: Item, query: string): boolean {

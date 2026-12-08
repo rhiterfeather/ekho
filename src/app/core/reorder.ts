@@ -1,21 +1,12 @@
 import { Directive, ElementRef, inject, input, output, signal } from '@angular/core';
 
-/** Items in the saved order; anything unsaved keeps its default position after. */
-export function savedOrder<T>(items: readonly T[], order: readonly string[], key: (item: T) => string): T[] {
-  const rank = (item: T) => {
-    const i = order.indexOf(key(item));
-    return i < 0 ? order.length : i;
-  };
-  return [...items].sort((a, b) => rank(a) - rank(b));
-}
-
 /** The item being dragged by an ekhoReorder element and its list; null for other drags (library files, text). */
 let dragging: { id: string; list: Element | null } | null = null;
 
 /**
  * Drag-to-reorder within one list (native drag and drop; the list is the items' parent element): drop an item
  * on another and `moved` fires on the target with the dragged item's id; move it to the target's place
- * (`moveItemInArray` semantics). The target gets the `drop-over` class while an item is over it.
+ * (`moveById` in order.ts). The target gets the `drop-over` class while an item is over it.
  */
 @Directive({
   selector: '[ekhoReorder]',

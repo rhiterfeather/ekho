@@ -1,8 +1,8 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Directive, ElementRef, Injectable, computed, inject, input } from '@angular/core';
 import { looksVirtual, type AudioDevice } from '../../../shared/audio';
 import type { AudioInput } from '../../../shared/settings';
 import { ekho, mainState } from '../core/ekho';
+import { moveById } from '../core/order';
 import { SettingsStore } from '../core/settings-store';
 
 /** The connected audio devices (as the mixer reports them) and the input devices mixed in (saved in the settings). */
@@ -28,12 +28,8 @@ export class AudioDevicesService {
 
   /** Moves an input to another one's place (sidebar drag); the Settings list follows the same order. */
   move(from: string, to: string): void {
-    const inputs = [...this.inputs()];
-    const i = inputs.findIndex((x) => x.deviceId === from);
-    const j = inputs.findIndex((x) => x.deviceId === to);
-    if (i < 0 || j < 0) return;
-    moveItemInArray(inputs, i, j);
-    void this.settings.set({ inputs });
+    const inputs = moveById(this.inputs(), (x) => x.deviceId, from, to);
+    if (inputs) void this.settings.set({ inputs });
   }
 
   remove(deviceId: string): void {

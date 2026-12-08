@@ -1,7 +1,7 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
 import { KeyClick } from './core/key-click';
-import { Reorder, savedOrder } from './core/reorder';
+import { moveById, savedOrder } from './core/order';
+import { Reorder } from './core/reorder';
 import { SettingsStore } from './core/settings-store';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { leaveSettings } from './core/leave-settings';
@@ -50,9 +50,8 @@ export class App {
   protected readonly hasInputs = computed(() => !!this.settings.settings()?.inputs.length);
   protected readonly nav = computed(() => savedOrder(App.NAV, this.settings.settings()?.navOrder ?? [], (n) => n.path));
   protected move(from: string, to: string): void {
-    const paths = this.nav().map((n) => n.path);
-    moveItemInArray(paths, paths.indexOf(from), paths.indexOf(to));
-    void this.settings.set({ navOrder: paths });
+    const nav = moveById(this.nav(), (n) => n.path, from, to);
+    if (nav) void this.settings.set({ navOrder: nav.map((n) => n.path) });
   }
   /** The gear opens Settings; clicked while Settings is showing, it goes back. */
   protected toggleSettings(): void {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { discordOrder, outputsForMode, selectOutput } from './discord.ts';
+import { discordOrder, selectOutput } from './discord.ts';
 
 // Two guilds: g1 has a1 + a2, g2 has b1.
 const guilds: Record<string, string> = { a1: 'g1', a2: 'g1', b1: 'g2' };
@@ -24,12 +24,6 @@ assert.deepEqual(multi(['local', 'a1'], 'b1'), ['local', 'a1', 'b1']);
 assert.deepEqual(multi(['local', 'a1', 'b1'], 'a2'), ['local', 'b1', 'a2']);
 assert.deepEqual(multi(['gone'], 'a1'), ['gone', 'a1']); // unknown (deleted) channels never block a guild
 assert.deepEqual(multi([], 'local'), ['local']);
-
-// Turning multiple outputs off keeps only the first selected output.
-assert.deepEqual(outputsForMode(['local', 'a1', 'b1'], false), ['local']);
-assert.deepEqual(outputsForMode(['b1', 'local'], false), ['b1']);
-assert.deepEqual(outputsForMode([], false), []);
-assert.deepEqual(outputsForMode(['local', 'a1'], true), ['local', 'a1']);
 
 // Discord's sidebar order: uncategorized first, then categories by position; positions tie-break by snowflake id.
 const cat = (id: string, position: number) => ({ id, position });

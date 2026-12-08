@@ -1,8 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import type { Soundboard, SoundboardSound } from '../../../shared/data';
-import { BrowserTabs } from '../browser/browser-tabs';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
@@ -19,7 +18,7 @@ import { SoundboardPlayer } from './soundboard-player';
   template: `
     @if (board(); as b) {
       <div class="page">
-        <div class="head">
+        <div class="collection-head">
           <button class="icon-btn" type="button" title="All soundboards" routerLink="/soundboards">
             <span aria-hidden="true" class="icon">arrow_back</span>
           </button>
@@ -55,7 +54,9 @@ import { SoundboardPlayer } from './soundboard-player';
             <span aria-hidden="true" class="icon">tune</span>Reset sound volumes
           </button>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add sounds</button>
+          <a class="btn" routerLink="/library" [queryParams]="{ addTo: 'soundboard:' + b.id }"
+            ><span aria-hidden="true" class="icon">add</span>Add sounds</a
+          >
           <button class="btn danger" type="button" (click)="actions.remove('soundboards', b, true)">
             <span aria-hidden="true" class="icon">delete</span>Delete
           </button>
@@ -65,13 +66,13 @@ import { SoundboardPlayer } from './soundboard-player';
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
             <p>This soundboard is empty. Add sounds from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()">
-              <span aria-hidden="true" class="icon">add</span>Add sounds
-            </button>
+            <a class="btn primary" routerLink="/library" [queryParams]="{ addTo: 'soundboard:' + b.id }"
+              ><span aria-hidden="true" class="icon">add</span>Add sounds</a
+            >
           </div>
         } @else {
           <div class="searchbar">
-            <span aria-hidden="true" class="icon dim">search</span>
+            <span aria-hidden="true" class="icon">search</span>
             <input
               class="input search"
               type="search"
@@ -166,42 +167,6 @@ import { SoundboardPlayer } from './soundboard-player';
     /* Sounds are green (cards, player bar chips and volume): primary buttons, sliders and active toggles here follow. */
     :host {
       --fill: var(--green);
-    }
-    .head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      h1 {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 22px;
-        font-weight: 600;
-      }
-    }
-    .sub {
-      color: var(--text-dim);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .searchbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .search {
-      flex: 1;
-      max-width: 420px;
-    }
-    .dim {
-      color: var(--text-dim);
     }
     .btn.on {
       border-color: var(--green);
@@ -298,8 +263,6 @@ export class SoundboardPage {
   private readonly library = inject(LibraryStore);
   private readonly dialogs = inject(DialogService);
   protected readonly actions = inject(CollectionActions);
-  private readonly router = inject(Router);
-  private readonly tabs = inject(BrowserTabs);
   private readonly reveal = inject(Reveal);
 
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
@@ -356,10 +319,5 @@ export class SoundboardPage {
 
   protected removeSound(soundId: string): void {
     this.updateBoard((b) => ({ ...b, sounds: b.sounds.filter((s) => s.id !== soundId) }));
-  }
-
-  protected addTracks(): void {
-    this.tabs.showHome();
-    void this.router.navigate(['/library'], { queryParams: { addTo: 'soundboard:' + this.id() } });
   }
 }

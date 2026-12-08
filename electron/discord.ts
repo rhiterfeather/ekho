@@ -1,15 +1,7 @@
 import { app, safeStorage, type BrowserWindow } from 'electron';
 import type { AudioPlayer, VoiceConnection, VoiceConnectionState } from '@discordjs/voice';
 import type { Client, Guild, VoiceChannel } from 'discord.js';
-import {
-  discordOrder,
-  LOCAL_OUTPUT,
-  outputsForMode,
-  selectOutput,
-  type DiscordGuild,
-  type DiscordState,
-  type DiscordStatus,
-} from '../shared/discord.ts';
+import { discordOrder, LOCAL_OUTPUT, selectOutput, type DiscordGuild, type DiscordState, type DiscordStatus } from '../shared/discord.ts';
 import { onPcm } from './audio/mixer.ts';
 import { createOpusFeed, type OpusFeed } from './audio/opus.ts';
 import { emit, handle } from './ipc.ts';
@@ -384,7 +376,7 @@ export function registerDiscord(w: BrowserWindow): void {
 
   settingsEvents.on('changed', (next, prev) => {
     if (prev.multipleOutputs && !next.multipleOutputs && next.outputs.length > 1) {
-      updateSettings({ outputs: outputsForMode(next.outputs, false) }); // emits 'changed' again
+      updateSettings({ outputs: next.outputs.slice(0, 1) }); // multiple outputs turned off: keep the first; emits 'changed' again
     } else if (next.multipleOutputs !== prev.multipleOutputs || next.outputs.join() !== prev.outputs.join()) {
       sync();
     }

@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { DataStore } from '../core/data-store';
@@ -237,12 +237,21 @@ export class LibraryPage {
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
 
-  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  /** Cleared on another target or folder (add-mode checks stay); items that no longer exist drop out. */
+  protected readonly selected = linkedSignal<{ addTo?: string; cwd: string; nodes: ReadonlyMap<string, TreeNode> }, ReadonlySet<string>>({
+    source: () => ({ addTo: this.addTo(), cwd: this.cwd(), nodes: this.lib.tree().nodes }),
+    computation: (now, prev) => {
+      if (!prev || now.addTo !== prev.source.addTo || now.cwd !== prev.source.cwd) return new Set();
+      const keep = [...prev.value].filter((p) => now.nodes.has(p));
+      return keep.length === prev.value.size ? prev.value : new Set(keep);
+    },
+  });
   /**
-   * Add mode: the paths the user checked or unchecked, relative to what the target holds. Not a copy of the target:
-   * a track it holds can be re-linked to a new path while picking (moved outside Ekho), and must stay checked.
+   * Add mode: the paths the user checked or unchecked, relative to what the target holds (cleared on another target).
+   * Not a copy of the target: a track it holds can be re-linked to a new path while picking (moved outside Ekho), and
+   * must stay checked.
    */
-  private readonly toggled = signal<ReadonlySet<string>>(new Set());
+  private readonly toggled = linkedSignal<string | undefined, ReadonlySet<string>>({ source: this.addTo, computation: () => new Set() });
   /** Add mode: the tracks the target should hold. */
   protected readonly checked = computed<ReadonlySet<string>>(() => {
     const out = new Set(this.target()?.has);
@@ -294,33 +303,11 @@ export class LibraryPage {
   });
 
   constructor() {
-    // Another target (or none): start from a clean selection; add mode starts with what the target holds checked.
-    effect(() => {
-      this.addTo();
-      untracked(() => {
-        this.toggled.set(new Set());
-        this.selected.set(new Set());
-      });
-    });
-    // Entering another folder clears the selection (add-mode checks stay).
-    effect(() => {
-      this.cwd();
-      untracked(() => this.selected.set(new Set()));
-    });
     // The folder in the URL is gone: show (and link to) its nearest existing ancestor.
     effect(() => {
       const cwd = this.cwd(),
         dir = this.dir() ?? '';
       if (this.lib.scan() && cwd !== dir) untracked(() => this.go(cwd, true));
-    });
-    // Forget selected items that no longer exist.
-    effect(() => {
-      const nodes = this.lib.tree().nodes;
-      untracked(() => {
-        const sel = this.selected();
-        const keep = [...sel].filter((p) => nodes.has(p));
-        if (keep.length !== sel.size) this.selected.set(new Set(keep));
-      });
     });
   }
 

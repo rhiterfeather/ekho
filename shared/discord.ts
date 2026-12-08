@@ -60,11 +60,6 @@ export function selectOutput(
   return [...outputs.filter((o) => guild === undefined || guildOf(o) !== guild), id];
 }
 
-/** The selected outputs after switching the mode: turning multiple outputs off keeps only the first one. */
-export function outputsForMode(outputs: readonly string[], multiple: boolean): string[] {
-  return multiple ? [...outputs] : outputs.slice(0, 1);
-}
-
 export interface SortableChannel {
   id: string;
   /** Discord's raw position. */

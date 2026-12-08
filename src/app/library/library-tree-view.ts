@@ -60,44 +60,14 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         }
         @if (!n.isFolder && lib.membership().get(n.path); as m) {
           <span class="member">
-            @if (m.playlists.length) {
-              <span
-                role="img"
-                [attr.aria-label]="inList(m.playlists, 'playlist')"
-                [title]="
-                  m.playlists.join(
-                    '
-'
-                  )
-                "
-                ><span aria-hidden="true" class="icon">queue_music</span>{{ m.playlists.length }}</span
-              >
-            }
-            @if (m.boards.length) {
-              <span
-                role="img"
-                [attr.aria-label]="inList(m.boards, 'soundboard')"
-                [title]="
-                  m.boards.join(
-                    '
-'
-                  )
-                "
-                ><span aria-hidden="true" class="icon">grid_view</span>{{ m.boards.length }}</span
-              >
-            }
-            @if (m.crates.length) {
-              <span
-                role="img"
-                [attr.aria-label]="inList(m.crates, 'crate')"
-                [title]="
-                  m.crates.join(
-                    '
-'
-                  )
-                "
-                ><span aria-hidden="true" class="icon">inventory_2</span>{{ m.crates.length }}</span
-              >
+            @for (b of badges; track b.key) {
+              @let names = m[b.key];
+              @if (names.length) {
+                <span role="img" [attr.aria-label]="inList(names, b.noun)" [title]="lines(names)"
+                  ><span aria-hidden="true" class="icon">{{ b.icon }}</span
+                  >{{ names.length }}</span
+                >
+              }
             }
           </span>
         }
@@ -282,9 +252,18 @@ export class LibraryTreeView {
     return s === 2 ? 'true' : s === 1 ? 'mixed' : 'false';
   }
 
+  /** A track's usage badges: what holds it (LibraryStore.membership). */
+  protected readonly badges = [
+    { key: 'playlists', icon: 'queue_music', noun: 'playlist' },
+    { key: 'boards', icon: 'grid_view', noun: 'soundboard' },
+    { key: 'crates', icon: 'inventory_2', noun: 'crate' },
+  ] as const;
   /** Spoken name of a usage badge ("In 2 playlists"); its tooltip, read as the description, lists them. */
   protected inList(names: string[], noun: string): string {
     return `In ${plural(names.length, noun)}`;
+  }
+  protected lines(names: string[]): string {
+    return names.join('\n');
   }
 
   private nodeAt(e: Event): TreeNode | null {

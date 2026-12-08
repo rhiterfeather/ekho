@@ -244,12 +244,6 @@ export interface ShownTrack {
       text-transform: inherit;
       cursor: pointer;
     }
-    .dot {
-      flex: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
     .menu-title {
       padding: 6px 12px 4px;
       color: var(--text-faint);
@@ -332,9 +326,6 @@ export interface ShownTrack {
     .icon-btn {
       width: 30px;
       height: 30px;
-    }
-    .icon-btn.fav.active {
-      color: var(--gold);
     }
   `,
 })

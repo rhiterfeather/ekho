@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { BrowserTabs } from '../browser/browser-tabs';
+import { RouterLink } from '@angular/router';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { trackName } from '../core/media';
@@ -10,6 +9,7 @@ import { sameList } from '../core/same-list';
 import { LibraryStore } from '../library/library-store';
 import {
   EMPTY,
+  activeValues,
   countValues,
   dropStale,
   filterItems,
@@ -45,7 +45,7 @@ const VIEWS = new Map<string, View>();
   template: `
     @if (crate(); as c) {
       <div class="page">
-        <div class="head">
+        <div class="collection-head">
           <button class="icon-btn" type="button" title="All crates" routerLink="/crates">
             <span aria-hidden="true" class="icon">arrow_back</span>
           </button>
@@ -57,9 +57,9 @@ const VIEWS = new Map<string, View>();
           </h1>
           <span class="sub">{{ c.tracks.length | plural: 'track' }}</span>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="manageCategories()">
-            <span aria-hidden="true" class="icon">sell</span>Manage categories
-          </button>
+          <a class="btn" routerLink="/categories" [queryParams]="{ crate: c.id }"
+            ><span aria-hidden="true" class="icon">sell</span>Manage categories</a
+          >
         </div>
         <div class="toolbar">
           <button
@@ -72,7 +72,9 @@ const VIEWS = new Map<string, View>();
             <span aria-hidden="true" class="icon">stop</span>Stop
           </button>
           <span class="spacer"></span>
-          <button class="btn" type="button" (click)="addTracks()"><span aria-hidden="true" class="icon">add</span>Add tracks</button>
+          <a class="btn" routerLink="/library" [queryParams]="{ addTo: 'crate:' + c.id }"
+            ><span aria-hidden="true" class="icon">add</span>Add tracks</a
+          >
           <button class="btn danger" type="button" (click)="actions.remove('crates', c, true)">
             <span aria-hidden="true" class="icon">delete</span>Delete
           </button>
@@ -82,15 +84,15 @@ const VIEWS = new Map<string, View>();
           <div class="empty-state">
             <span aria-hidden="true" class="icon">library_music</span>
             <p>This crate is empty. Add tracks from your library.</p>
-            <button class="btn primary" type="button" (click)="addTracks()">
-              <span aria-hidden="true" class="icon">add</span>Add tracks
-            </button>
+            <a class="btn primary" routerLink="/library" [queryParams]="{ addTo: 'crate:' + c.id }"
+              ><span aria-hidden="true" class="icon">add</span>Add tracks</a
+            >
           </div>
         } @else {
           <ekho-crate-pins [crate]="c" />
 
           <div class="searchbar">
-            <span aria-hidden="true" class="icon dim">search</span>
+            <span aria-hidden="true" class="icon">search</span>
             <input
               class="input search"
               type="search"
@@ -158,7 +160,7 @@ const VIEWS = new Map<string, View>();
               />
             }
             @if (shown().length === 0) {
-              <div class="empty-state grow">
+              <div class="empty-state spacer">
                 <span aria-hidden="true" class="icon">search_off</span>
                 <p>No tracks match.</p>
                 <button class="btn" type="button" (click)="clearAll()">Clear search and filters</button>
@@ -198,47 +200,25 @@ const VIEWS = new Map<string, View>();
       flex-direction: column;
       height: 100%;
     }
-    .head,
+    .collection-head,
     .toolbar,
     .searchbar,
     .active-filters {
       flex: none;
     }
-    .dim {
-      color: var(--text-dim);
-    }
-    .head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      h1 {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 22px;
-        font-weight: 600;
-      }
-    }
-    .sub {
-      color: var(--text-dim);
-    }
     .toolbar {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+    .searchbar {
+      flex-wrap: wrap;
     }
     /* ".active-filters", not ".active": that would also match every active .icon-btn */
-    .toolbar,
-    .searchbar,
     .active-filters {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       margin-bottom: 14px;
-    }
-    .search {
-      flex: 1;
-      max-width: 420px;
     }
     .btn.on {
       border-color: var(--yellow);
@@ -263,9 +243,6 @@ const VIEWS = new Map<string, View>();
       gap: 16px;
       min-height: 200px; /* a very short window scrolls the page instead of squashing the table */
     }
-    .grow {
-      flex: 1;
-    }
   `,
 })
 export class CratePage {
@@ -276,8 +253,6 @@ export class CratePage {
   protected readonly player = inject(CratePlayer);
   private readonly library = inject(LibraryStore);
   protected readonly actions = inject(CollectionActions);
-  private readonly router = inject(Router);
-  private readonly tabs = inject(BrowserTabs);
   private readonly reveal = inject(Reveal);
 
   protected readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.id()));
@@ -331,17 +306,15 @@ export class CratePage {
   protected readonly favCount = computed(() => (this.crate()?.tracks ?? []).filter((t) => t.favorite).length);
   /** Only filters of the shown categories: a deleted or unused category's leftover filter neither filters nor counts. */
   protected readonly activeChips = computed(() =>
-    this.usedCats().flatMap((c) => {
-      const f = this.filters()[c.id];
-      const vals = Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
-      return vals.map((value) => ({
+    this.usedCats().flatMap((c) =>
+      activeValues(this.filters()[c.id]).map((value) => ({
         key: c.id + '|' + value,
         catId: c.id,
         value,
         color: c.color,
         label: `${c.name}: ${value === EMPTY ? '(empty)' : value}`,
-      }));
-    }),
+      })),
+    ),
   );
 
   constructor() {
@@ -374,14 +347,5 @@ export class CratePage {
     const { sort, filters } = this.view();
     const { [catId]: _dropped, ...rest } = filters;
     this.setView({ filters: rest, sort: sort.by === catId ? { by: null, desc: false } : sort });
-  }
-
-  protected addTracks(): void {
-    this.tabs.showHome();
-    void this.router.navigate(['/library'], { queryParams: { addTo: 'crate:' + this.id() } });
-  }
-
-  protected manageCategories(): void {
-    void this.router.navigate(['/categories'], { queryParams: { crate: this.id() } });
   }
 }

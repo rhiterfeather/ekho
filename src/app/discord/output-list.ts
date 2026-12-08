@@ -1,9 +1,9 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LOCAL_OUTPUT } from '../../../shared/discord';
 import { BrowserTabs } from '../browser/browser-tabs';
-import { Reorder, savedOrder } from '../core/reorder';
+import { moveById, savedOrder } from '../core/order';
+import { Reorder } from '../core/reorder';
 import { SettingsStore } from '../core/settings-store';
 import { DiscordService } from './discord';
 
@@ -169,9 +169,8 @@ export class OutputList {
   protected readonly brokenIcons = signal<ReadonlySet<string>>(new Set());
 
   protected move(from: string, to: string): void {
-    const ids = this.guilds().map((g) => g.id);
-    moveItemInArray(ids, ids.indexOf(from), ids.indexOf(to));
-    void this.settings.set({ guildOrder: ids });
+    const guilds = moveById(this.guilds(), (g) => g.id, from, to);
+    if (guilds) void this.settings.set({ guildOrder: guilds.map((g) => g.id) });
   }
 
   protected iconFailed(id: string): void {

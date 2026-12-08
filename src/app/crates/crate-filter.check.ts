@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import type { Category } from '../../../shared/data.ts';
 import {
   EMPTY,
+  activeValues,
   countValues,
   dropStale,
   filterItems,
@@ -94,3 +95,9 @@ assert.notEqual(sortItems(items, { by: null, desc: false }), items); // a copy
 assert.deepEqual(nextSort({ by: null, desc: false }, null), { by: null, desc: true });
 assert.deepEqual(nextSort({ by: null, desc: true }, 'mood'), { by: 'mood', desc: false });
 console.log('crate-filter ok');
+
+// activeValues
+assert.deepEqual(activeValues(['a', EMPTY]), ['a', EMPTY]);
+assert.deepEqual(activeValues('  rain '), ['rain']);
+assert.deepEqual(activeValues('   '), []);
+assert.deepEqual(activeValues(undefined), []);

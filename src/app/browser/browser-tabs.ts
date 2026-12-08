@@ -1,8 +1,8 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import type { Bounds } from '../../../shared/tabs';
 import { ekho, ipcErrorMessage } from '../core/ekho';
 import { NotifyService } from '../core/notify';
+import { moveById } from '../core/order';
 import { sameList } from '../core/same-list';
 import { SettingsStore } from '../core/settings-store';
 import { hostOf, resolveInput } from './url-input';
@@ -93,12 +93,8 @@ export class BrowserTabs {
 
   /** Moves tab `id` to the place of tab `toId`; the saved URLs follow the order. */
   move(id: number, toId: number): void {
-    const list = [...this.tabs()];
-    const from = list.findIndex((t) => t.id === id);
-    const to = list.findIndex((t) => t.id === toId);
-    if (from < 0 || to < 0) return;
-    moveItemInArray(list, from, to);
-    this.tabs.set(list);
+    const list = moveById(this.tabs(), (t) => t.id, id, toId);
+    if (list) this.tabs.set(list);
   }
 
   toggleMute(id: number): void {

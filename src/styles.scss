@@ -279,6 +279,10 @@ a {
   &.active {
     color: var(--fill, var(--yellow));
   }
+  // A favorite star (crate tables and track pages).
+  &.fav.active {
+    color: var(--gold);
+  }
   // Filled yellow (the main play buttons).
   &.accent {
     background: var(--yellow);
@@ -569,6 +573,14 @@ select.input {
   font-variant-numeric: tabular-nums;
 }
 
+// A category color swatch; set its background.
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
 // Status dot
 .led {
   display: inline-block;
@@ -618,6 +630,43 @@ select.input {
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+// One playlist, soundboard or crate: back button, name (with rename) and count; then a toolbar and a search row.
+.collection-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .sub {
+    color: var(--text-dim);
+  }
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  > .icon {
+    color: var(--text-dim);
+  }
+  > .search {
+    flex: 1;
+    max-width: 420px;
   }
 }
 .empty-state {
@@ -676,8 +725,7 @@ select.input {
 .cdk-overlay-dark-backdrop {
   background: color-mix(in srgb, var(--bg-0) 70%, transparent);
 }
-.ekho-dialog .cdk-dialog-container,
-.cdk-dialog-container.ekho-dialog {
+.ekho-dialog .cdk-dialog-container {
   outline: none;
 }
 .ekho-dialog-body {

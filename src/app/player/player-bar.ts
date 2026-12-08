@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, ElementRef, computed, effect, inject, resource, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
@@ -47,32 +48,13 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 @Component({
   selector: 'ekho-player-bar',
-  imports: [SoundboardNowPlaying, RouterLink],
+  imports: [SoundboardNowPlaying, RouterLink, NgTemplateOutlet],
   template: `
     <div class="boards">
       <ekho-soundboard-now-playing />
       <div class="vol sounds">
-        <button
-          class="icon-btn"
-          [class.active]="v.soundsMuted()"
-          [title]="v.soundsMuted() ? 'Unmute sounds' : 'Mute sounds'"
-          (click)="v.soundsMuted.set(!v.soundsMuted())"
-        >
-          <span aria-hidden="true" class="icon">{{ volIcon(v.soundsMuted(), v.sounds()) }}</span>
-        </button>
-        <input
-          class="slider"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          aria-label="Sounds volume"
-          title="Sounds volume"
-          [value]="v.sounds()"
-          [style.--p]="v.sounds() * 100 + '%'"
-          #soundsBar
-          (input)="v.sounds.set(+soundsBar.value)"
-          (change)="v.save()"
+        <ng-container
+          *ngTemplateOutlet="volume; context: { muted: v.soundsMuted, level: v.sounds, what: 'sounds', label: 'Sounds volume' }"
         />
       </div>
     </div>
@@ -170,30 +152,30 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       </div>
 
       <div class="vol">
-        <button
-          class="icon-btn"
-          [class.active]="v.musicMuted()"
-          [title]="v.musicMuted() ? 'Unmute music' : 'Mute music'"
-          (click)="v.musicMuted.set(!v.musicMuted())"
-        >
-          <span aria-hidden="true" class="icon">{{ volIcon(v.musicMuted(), v.music()) }}</span>
-        </button>
-        <input
-          class="slider"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          aria-label="Music volume"
-          title="Music volume"
-          [value]="v.music()"
-          [style.--p]="v.music() * 100 + '%'"
-          #musicBar
-          (input)="v.music.set(+musicBar.value)"
-          (change)="v.save()"
-        />
+        <ng-container *ngTemplateOutlet="volume; context: { muted: v.musicMuted, level: v.music, what: 'music', label: 'Music volume' }" />
       </div>
     </div>
+
+    <!-- A mute button and volume slider; muted and level are Volumes signals. -->
+    <ng-template #volume let-muted="muted" let-level="level" let-what="what" let-label="label">
+      <button class="icon-btn" [class.active]="muted()" [title]="(muted() ? 'Unmute ' : 'Mute ') + what" (click)="muted.set(!muted())">
+        <span aria-hidden="true" class="icon">{{ volIcon(muted(), level()) }}</span>
+      </button>
+      <input
+        class="slider"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        [attr.aria-label]="label"
+        [title]="label"
+        [value]="level()"
+        [style.--p]="level() * 100 + '%'"
+        #bar
+        (input)="level.set(+bar.value)"
+        (change)="v.save()"
+      />
+    </ng-template>
   `,
   styles: `
     /* 126px (8 + 32 + 6 + 72 + 8) until the sound chips wrap: the bar grows upward, so the music row and both volume

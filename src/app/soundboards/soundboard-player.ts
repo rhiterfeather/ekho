@@ -8,7 +8,6 @@ import { Volumes } from '../player/volumes';
 interface PlayingSound {
   soundId: string;
   boardId: string;
-  path: string;
   name: string;
   boardName: string;
   /** 0..1 */
@@ -43,7 +42,6 @@ export class SoundboardPlayer {
             {
               soundId,
               boardId,
-              path: sound.path,
               name: trackName(sound.path),
               boardName: board.name,
               progress: progress[soundId] ?? 0,
