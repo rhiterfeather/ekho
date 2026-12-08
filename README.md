@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/ekho-icon.svg" alt="Ekho logo" width="112" height="112" />
+  <img src="public/ekho-icon.svg" alt="Ekho logo" width="160" height="160" />
 </p>
 
 <h1 align="center">Ekho</h1>
