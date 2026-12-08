@@ -5,6 +5,9 @@ const known = signal<ReadonlyMap<string, number>>(new Map());
 let queued = new Set<string>();
 let queue = Promise.resolve();
 let knownRoot: string | null = null;
+/** Lengths read since the last flush: published together, not one signal change (and page update) per file. */
+const pending = new Map<string, number>();
+let flushing: ReturnType<typeof setTimeout> | undefined;
 
 /** Length in seconds of each track read so far, by library path (of the library last passed to loadDurations). */
 export const durations = known.asReadonly();
@@ -18,20 +21,29 @@ export function loadDurations(root: string | null, paths: readonly string[]): vo
   if (root !== knownRoot) {
     knownRoot = root;
     known.set(new Map());
+    pending.clear();
     queued = new Set(); // reads still queued for the old library find their set replaced and drop their result
   }
   const mine = queued;
   for (const path of paths) {
-    if (mine.has(path) || untracked(known).has(path)) continue;
+    if (mine.has(path) || pending.has(path) || untracked(known).has(path)) continue;
     mine.add(path);
     queue = queue.then(async () => {
       if (mine !== queued) return;
       const seconds = await read(path);
       if (mine !== queued) return;
       mine.delete(path);
-      if (Number.isFinite(seconds)) known.update((m) => new Map(m).set(path, seconds));
+      if (!Number.isFinite(seconds)) return;
+      pending.set(path, seconds);
+      flushing ??= setTimeout(flush, 250);
     });
   }
+}
+
+function flush(): void {
+  flushing = undefined;
+  known.update((m) => new Map([...m, ...pending]));
+  pending.clear();
 }
 
 function read(path: string): Promise<number> {

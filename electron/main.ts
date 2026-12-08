@@ -4,6 +4,7 @@ import path from 'node:path';
 import { registerAudio } from './audio/mixer.ts';
 import { selfTestAudio } from './audio/selftest.ts';
 import { registerDiscord } from './discord.ts';
+import { emit } from './ipc.ts';
 import { registerLibrary } from './library.ts';
 import { registerMediaProtocol, registerMediaScheme } from './media-protocol.ts';
 import { notify, setNotifyTarget } from './notify.ts';
@@ -103,6 +104,8 @@ function createWindow(): BrowserWindow {
   if (!smoke || env['EKHO_SMOKE_SHOW'] === '1') win.once('ready-to-show', () => win.show());
 
   const wc = win.webContents;
+  for (const ev of ['minimize', 'restore', 'hide', 'show'] as const)
+    win.on(ev as 'show', () => emit(wc, 'app:window-shown', win.isVisible() && !win.isMinimized()));
   wc.on('will-navigate', (e, url) => {
     if (url !== wc.getURL()) e.preventDefault();
   });

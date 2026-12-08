@@ -28,6 +28,8 @@ export interface ShownTrack {
 /**
  * A crate's track table: click a row to play or stop it; favorite, pin and loop per track; sortable title and category
  * columns; the column picker. The page decides which rows are shown and in what order (search, filters, sort).
+ * ponytail: every row is rendered. 3000 tracks open in ~0.7 s and re-sort in ~0.3 s (dev build), mostly the browser's
+ * table layout; content-visibility can't help table rows. Virtual scrolling (or grid rows) if crates get that big.
  */
 @Component({
   selector: 'ekho-crate-table',

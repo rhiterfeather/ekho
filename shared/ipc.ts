@@ -68,6 +68,11 @@ export interface Events {
   'app:notify': NotifyPayload;
   /** An update finished downloading: its version. */
   'app:update-ready': string;
+  /**
+   * The main window went off screen (minimized, hidden: false) or came back (true). The page can't tell by itself:
+   * with backgroundThrottling off, document.visibilityState stays 'visible' and animation frames keep running.
+   */
+  'app:window-shown': boolean;
   'library:changed': LibraryScan;
   'tabs:updated': TabUpdate;
   'tabs:media': TabMedia;

@@ -18,8 +18,8 @@ let seq = 0;
 const hidden = (name: string) => name.startsWith('.') || name.startsWith('$') || name === 'System Volume Information';
 const byName = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 
-/** Recursive walk of the library: every folder (also empty ones) and the audio files with their file id. */
-async function scanRoot(r: string): Promise<LibraryScan> {
+/** Recursive walk of the library (or of its folder `under`): every folder (also empty ones) and the audio files with their file id. */
+async function scanRoot(r: string, under = ''): Promise<LibraryScan> {
   const folders: string[] = [];
   const files: LibraryFile[] = [];
   async function walk(rel: string): Promise<void> {
@@ -43,7 +43,7 @@ async function scanRoot(r: string): Promise<LibraryScan> {
     }
     await Promise.all(jobs);
   }
-  await walk('');
+  await walk(under);
   folders.sort(byName);
   files.sort((a, b) => byName(a.path, b.path));
   return { root: r, folders, files };
@@ -138,12 +138,19 @@ function topLevel(rels: unknown): string[] {
   return [...new Set(rels)].filter((p) => !rels.some((q) => q !== p && p.startsWith(q + '/')));
 }
 
-/** Audio files that changed path when `from` (a file or folder) became `to`. */
-function movedFiles(files: LibraryFile[], from: string, to: string): PathMove[] {
+/** The audio files at or under `rel` (a file or a folder): only that part of the library is read. */
+async function audioUnder(rel: string): Promise<string[]> {
+  // Gone already: the move itself fails with a clear message. lstat: like the scan, links aren't followed.
+  if (!(await fs.promises.lstat(abs(rel)).catch(() => null))?.isDirectory()) return isAudioPath(rel) ? [rel] : [];
+  return (await scanRoot(root!, rel)).files.map((f) => f.path);
+}
+
+/** Audio files that changed path when `from` (a file or folder) became `to`; `files` were listed before the move. */
+function movedFiles(files: string[], from: string, to: string): PathMove[] {
   const out: PathMove[] = [];
   for (const f of files) {
-    if (f.path === from) out.push({ from, to });
-    else if (f.path.startsWith(from + '/')) out.push({ from: f.path, to: to + f.path.slice(from.length) });
+    if (f === from) out.push({ from, to });
+    else if (f.startsWith(from + '/')) out.push({ from: f, to: to + f.slice(from.length) });
   }
   return out;
 }
@@ -205,11 +212,11 @@ export function registerLibrary(window: BrowserWindow): void {
       taken.add(to.toLowerCase());
       plan.push({ from, to });
     }
-    const { files } = await scanRoot(root);
+    const before = await Promise.all(plan.map((m) => audioUnder(m.from)));
     const moves: PathMove[] = [];
-    for (const m of plan) {
+    for (const [i, m] of plan.entries()) {
       await rename(m.from, m.to);
-      moves.push(...movedFiles(files, m.from, m.to));
+      moves.push(...movedFiles(before[i], m.from, m.to));
     }
     return moves;
   });
@@ -224,7 +231,7 @@ export function registerLibrary(window: BrowserWindow): void {
     if (to === rel) return { path: rel, moves: [] };
     // Windows paths are case-insensitive: a case-only rename "exists" but is allowed.
     if (to.toLowerCase() !== rel.toLowerCase() && exists(abs(to))) throw new Error(`"${baseOf(to)}" already exists`);
-    const { files } = await scanRoot(root);
+    const files = await audioUnder(rel);
     await rename(rel, to);
     return { path: to, moves: movedFiles(files, rel, to) };
   });

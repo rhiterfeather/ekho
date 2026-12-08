@@ -1,7 +1,8 @@
-import { Component, ElementRef, computed, effect, inject, resource, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, resource, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
+import { ekho } from '../core/ekho';
 import { formatTime } from '../core/format-time';
 import { artUrl, tileColors } from '../core/media';
 import { Reveal } from '../core/reveal';
@@ -394,6 +395,8 @@ export class PlayerBar {
   private auraTime = 0;
   /** The aura's painter, for the canvas it paints (a new one each time the canvas is recreated). */
   private aura: Aura | null = null;
+  /** False while Ekho's window is minimized or hidden: the aura stops there. */
+  private readonly onScreen = signal(true);
 
   /** Transport and scrubber act on whichever player holds the deck. Volume is app-wide (Volumes). */
   protected readonly deck = computed<DeckPlayer>(() => (this.crate() ? this.cr : this.pl));
@@ -402,7 +405,8 @@ export class PlayerBar {
   protected readonly seekPct = computed(() => (this.deck().duration() ? (this.deck().currentTime() / this.deck().duration()) * 100 : 0));
 
   constructor() {
-    // Paints the aura: every frame while the music plays (and motion isn't reduced), else once.
+    inject(DestroyRef).onDestroy(ekho.on('app:window-shown', (v) => this.onScreen.set(v)));
+    // Paints the aura: up to 30 times a second while the music plays, Ekho is on screen and motion isn't reduced; else once.
     effect((onCleanup) => {
       const canvas = this.auraCanvas()?.nativeElement;
       if (this.aura?.canvas !== canvas) {
@@ -413,7 +417,7 @@ export class PlayerBar {
       const swatches = this.swatches();
       if (!aura || !swatches?.length) return;
       aura.setSwatches(swatches);
-      const moving = this.deck().playing() && !reducedMotion.matches;
+      const moving = this.deck().playing() && this.onScreen() && !reducedMotion.matches;
       let last = performance.now();
       let frame = 0;
       const paint = (now: number) => {
@@ -421,8 +425,10 @@ export class PlayerBar {
         if (moving) this.auraTime += Math.min(0.25, (now - last) / 1000);
         last = now;
         aura.draw(this.auraTime);
-        if (moving) frame = requestAnimationFrame(paint);
+        if (moving) frame = requestAnimationFrame(skip);
       };
+      // A slow drift on a 48 px thumbnail: 30 frames a second look the same as a 144 Hz display's every frame.
+      const skip = (now: number) => (now - last < 1000 / 31 ? (frame = requestAnimationFrame(skip)) : paint(now));
       paint(last);
       onCleanup(() => cancelAnimationFrame(frame));
     });
