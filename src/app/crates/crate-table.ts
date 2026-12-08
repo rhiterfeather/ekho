@@ -1,12 +1,16 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, inject, input, model, output } from '@angular/core';
+import { Component, ElementRef, afterNextRender, inject, input, model, output } from '@angular/core';
 import { Router } from '@angular/router';
 import type { Category, CategoryValue, Crate, CrateTrack } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { KeyClick } from '../core/key-click';
+import { Reveal } from '../core/reveal';
 import { EqBars } from '../player/eq-bars';
 import { nextSort, type Sort } from './crate-filter';
 import { CratePlayer } from './crate-player';
+
+/** The table's scroll when Edit details opened a track: restored when the table comes straight back from that page. */
+let scroll: ScrollToOptions = {};
 
 /** A crate track's display data (everything that does not change when a flag is toggled). */
 export interface Row {
@@ -342,6 +346,17 @@ export class CrateTable {
   protected readonly store = inject(DataStore);
   protected readonly player = inject(CratePlayer);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    // The table renders after the navigation to its crate has finished: did that one come from the details page?
+    const from = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
+    // A "Where is that?" reveal does its own scrolling.
+    const revealing = !!inject(Reveal).target();
+    afterNextRender(() => {
+      if (!revealing && from.startsWith(`/crates/${this.crate().id}/tracks/`)) this.host.scrollTo(scroll);
+    });
+  }
 
   protected sortBy(by: string | null): void {
     this.sort.set(nextSort(this.sort(), by));
@@ -381,6 +396,7 @@ export class CrateTable {
   }
 
   protected edit(trackId: string): void {
+    scroll = { left: this.host.scrollLeft, top: this.host.scrollTop };
     void this.router.navigate(['/crates', this.crate().id, 'tracks', trackId]);
   }
 
