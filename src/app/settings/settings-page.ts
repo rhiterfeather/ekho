@@ -42,10 +42,11 @@ import { DiscordSettings } from '../discord/discord-settings';
             <div class="row ready">
               <p class="note">
                 @if (autoUpdate()) {
-                  Ekho {{ version }} will install when you quit, or you can restart to install it now. Restarting stops all audio and
-                  briefly disconnects Discord.
+                  Ekho {{ version }} will install when you quit, or you can restart to install it now. Restarting stops all audio: Discord
+                  reconnects by itself, but you need to start playback again.
                 } @else {
-                  Restart to install Ekho {{ version }}. Restarting stops all audio and briefly disconnects Discord.
+                  Restart to install Ekho {{ version }}. Restarting stops all audio: Discord reconnects by itself, but you need to start
+                  playback again.
                 }
               </p>
               <button class="btn primary" type="button" [disabled]="restarting()" (click)="restart()">Restart now</button>
