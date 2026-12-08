@@ -1,12 +1,14 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { KeyClick } from '../core/key-click';
+import { moveById } from '../core/order';
+import { Reorder } from '../core/reorder';
 import { SettingsStore } from '../core/settings-store';
 import { BrowserTabs } from './browser-tabs';
 
-/** Collapsible sidebar section. "+" bookmarks the active browser tab; click opens it in a new tab. */
+/** Collapsible sidebar section. "+" bookmarks the active browser tab; click opens it in a new tab; drag to reorder. */
 @Component({
   selector: 'ekho-bookmarks',
-  imports: [KeyClick],
+  imports: [KeyClick, Reorder],
   template: `
     <div class="head">
       <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
@@ -56,7 +58,16 @@ import { BrowserTabs } from './browser-tabs';
             />
           </div>
         } @else {
-          <div class="row" [class.current]="b.id === saved()?.id" role="button" ekhoKeyClick [title]="b.url" (click)="tabs.open(b.url)">
+          <div
+            class="row"
+            [class.current]="b.id === saved()?.id"
+            role="button"
+            ekhoKeyClick
+            [title]="b.url"
+            (click)="tabs.open(b.url)"
+            [ekhoReorder]="b.id"
+            (moved)="move($event, b.id)"
+          >
             <span aria-hidden="true" class="icon" [class.filled]="b.id === saved()?.id">bookmark</span>
             <span class="name">{{ b.name }}</span>
             <button type="button" class="act" title="Rename" (click)="$event.stopPropagation(); draft.set({ id: b.id, url: b.url })">
@@ -137,6 +148,10 @@ import { BrowserTabs } from './browser-tabs';
       }
       .act {
         visibility: hidden;
+      }
+      // Inside the row: :host scrolls, so it clips an outline drawn outside the last row.
+      &.drop-over {
+        outline-offset: -2px;
       }
     }
     .name {
@@ -226,6 +241,12 @@ export class Bookmarks {
     const list = this.bookmarks();
     const next = d.id ? list.map((x) => (x.id === d.id ? { ...x, name } : x)) : [...list, { id: crypto.randomUUID(), name, url: d.url }];
     void this.settings.set({ bookmarks: next });
+  }
+
+  /** Drag to reorder: bookmark `from` takes bookmark `to`'s place. */
+  protected move(from: string, to: string): void {
+    const next = moveById(this.bookmarks(), (b) => b.id, from, to);
+    if (next) void this.settings.set({ bookmarks: next });
   }
 
   protected remove(id: string): void {
