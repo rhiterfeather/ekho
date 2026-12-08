@@ -1,10 +1,12 @@
 # Push a tag like v0.1.0 (matching package.json "version") -> builds the Windows installer and attaches it, with the
 # auto-update manifest (latest.yml) and its blockmap, to a draft GitHub Release. Review the notes, then publish by hand.
+# Run it by hand (Actions > Release > Run workflow) to build and smoke-test without a tag or a release.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -22,12 +24,17 @@ jobs:
           node-version: 24
           cache: npm
       - name: Tag matches package.json version
+        if: github.event_name == 'push'
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
       - run: npm run check
       - run: npm run build
       - run: npx electron-builder --win --publish never
+      # The packaged app as users get it (fuses, asar, bundled renderer) must start and load cleanly.
+      - name: Smoke test the packaged app
+        run: node scripts/smoke.mjs ci --app release/win-unpacked/Ekho.exe
       - name: Draft release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" release/*.exe release/*.blockmap release/latest.yml --draft --generate-notes --title "Ekho $GITHUB_REF_NAME"

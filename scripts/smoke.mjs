@@ -1,6 +1,7 @@
 // Isolated headless-ish test run. Everything lives in .build-check/<name>/, so parallel agents never collide.
 // Usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot file.png] [--hold ms] [--fresh]
-//                               [--script file.js] [--no-library] [--no-build] [--env KEY=VALUE]...
+//                               [--script file.js] [--no-library] [--no-build] [--env KEY=VALUE]... [--app Ekho.exe]
+// --app runs a packaged build (release/win-unpacked/Ekho.exe: its fuses, asar and bundled renderer) instead of building one.
 // --script runs file.js in the renderer after --hold, before the screenshot (see EKHO_SMOKE_SCRIPT in main.ts).
 // Exits with the app's exit code (0 = EKHO_SMOKE_OK).
 import { spawnSync } from 'node:child_process';
@@ -14,7 +15,7 @@ const args = process.argv.slice(2);
 const name = args[0];
 if (!name || name.startsWith('--')) {
   console.error(
-    'usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot f.png] [--hold ms] [--fresh] [--no-library] [--no-build] [--env K=V]',
+    'usage: node scripts/smoke.mjs <name> [--route /x] [--screenshot f.png] [--hold ms] [--fresh] [--no-library] [--no-build] [--env K=V] [--app Ekho.exe]',
   );
   process.exit(2);
 }
@@ -65,7 +66,8 @@ function wav(file, freq, seconds) {
 
 if (flag('--fresh')) fs.rmSync(base, { recursive: true, force: true });
 
-if (!flag('--no-build')) {
+const packaged = opt('--app') && path.resolve(root, opt('--app'));
+if (!flag('--no-build') && !packaged) {
   run(process.execPath, ['node_modules/@angular/cli/bin/ng.js', 'build', '--configuration', 'development', '--output-path', renderer], {
     CI: '1',
   });
@@ -86,7 +88,8 @@ if (!flag('--no-library') && !fs.existsSync(path.join(library, 'notes.txt'))) {
   fs.mkdirSync(path.join(library, 'Empty Folder'), { recursive: true });
 }
 
-const env = { ...process.env, EKHO_SMOKE: '1', EKHO_USER_DATA: userData, EKHO_RENDERER_DIR: path.join(renderer, 'browser') };
+const env = { ...process.env, EKHO_SMOKE: '1', EKHO_USER_DATA: userData };
+if (!packaged) env.EKHO_RENDERER_DIR = path.join(renderer, 'browser');
 delete env.ELECTRON_RUN_AS_NODE;
 if (!flag('--no-library')) env.EKHO_LIBRARY = library;
 else fs.rmSync(path.join(userData, 'settings.json'), { force: true }); // a previous run's library must not leak in
@@ -105,6 +108,7 @@ if (opt('--screenshot')) env.EKHO_SMOKE_SCREENSHOT = path.resolve(root, opt('--s
 if (opt('--script')) env.EKHO_SMOKE_SCRIPT = path.resolve(root, opt('--script'));
 Object.assign(env, extraEnv);
 
-const electron = createRequire(import.meta.url)('electron');
-const r = spawnSync(electron, [path.join(electronOut, 'main.js')], { cwd: root, stdio: 'inherit', env });
+const r = packaged
+  ? spawnSync(packaged, [], { cwd: root, stdio: 'inherit', env })
+  : spawnSync(createRequire(import.meta.url)('electron'), [path.join(electronOut, 'main.js')], { cwd: root, stdio: 'inherit', env });
 process.exit(r.status ?? 1);
