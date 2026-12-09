@@ -29,11 +29,27 @@ export function optionUsage(tracks: Record<string, TrackMeta>): Map<string, numb
 }
 export const usageKey = (catId: string, value: string) => `${catId}\n${value}`;
 
+/** Alphabetical, case-insensitive, numbers in numeric order ("2" before "10"). Options are stored in this order. */
+export const sortValues = (values: readonly string[]): string[] =>
+  [...values].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }));
+
+/** Sorts every category's options; returns `d` itself when they already are (so no save is triggered). */
+export function sortAllOptions(d: EkhoData): EkhoData {
+  let changed = false;
+  const categories = d.categories.map((c) => {
+    const options = sortValues(c.options);
+    if (options.every((o, i) => o === c.options[i])) return c;
+    changed = true;
+    return { ...c, options };
+  });
+  return changed ? { ...d, categories } : d;
+}
+
 export function addOption(d: EkhoData, catId: string, value: string): EkhoData {
   const v = value.trim();
   return !v || d.categories.find((c) => c.id === catId)?.options.includes(v) !== false
     ? d
-    : { ...d, categories: d.categories.map((c) => (c.id === catId ? { ...c, options: [...c.options, v] } : c)) };
+    : { ...d, categories: d.categories.map((c) => (c.id === catId ? { ...c, options: sortValues([...c.options, v]) } : c)) };
 }
 
 /** Renames the option and the value on every track; renaming onto an existing option merges the two. */
@@ -44,7 +60,9 @@ export function renameOption(d: EkhoData, catId: string, from: string, to: strin
   const next = mapValues(d, catId, (vals) => dedupe(vals.map((x) => (x === from ? v : x))));
   return {
     ...next,
-    categories: next.categories.map((c) => (c.id === catId ? { ...c, options: dedupe(c.options.map((o) => (o === from ? v : o))) } : c)),
+    categories: next.categories.map((c) =>
+      c.id === catId ? { ...c, options: sortValues(dedupe(c.options.map((o) => (o === from ? v : o)))) } : c,
+    ),
   };
 }
 

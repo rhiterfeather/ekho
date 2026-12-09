@@ -9,7 +9,7 @@ import { CHIP_COLORS } from '../core/media';
 import { plural } from '../core/plural';
 import { sameList } from '../core/same-list';
 import { valuesOf } from '../crates/crate-filter';
-import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops';
+import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, sortAllOptions, usageKey } from './category-ops';
 import { DeleteValueDialog, type DeleteValueOptions } from './delete-value-dialog';
 
 const TYPES: { type: CategoryType; label: string; help: string }[] = [
@@ -278,6 +278,11 @@ export class CategoriesPage {
   private readonly usedColors = computed(() => this.categories().map((c) => c.color), { equal: sameList });
   /** Picking a swatch overrides the default until the used colors change (e.g. after Create). */
   protected readonly newColor = linkedSignal(() => nextColor(this.usedColors(), CHIP_COLORS));
+
+  constructor() {
+    // Options are stored sorted; this catches libraries saved before that.
+    this.store.update(sortAllOptions);
+  }
 
   /** The <select> only offers TYPES values. */
   protected typeOf(value: string): CategoryType {

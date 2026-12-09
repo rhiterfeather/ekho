@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Category, CategoryValue, CrateTrack } from '../../../shared/data';
+import { sortValues } from '../categories/category-ops';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { trackName } from '../core/media';
@@ -296,7 +297,7 @@ export class CrateTrackPage {
   protected many(c: Category): string[] {
     return valuesOf(this.values()[c.id]);
   }
-  /** The options plus draft values that are not options (e.g. a select value whose option was deleted). */
+  /** The options plus draft values that are not options (not expected: option edits update every track, but a hand-edited library.json could have them). */
   protected optionsWith(c: Category): string[] {
     return [...c.options, ...this.many(c).filter((v) => !c.options.includes(v))];
   }
@@ -332,7 +333,7 @@ export class CrateTrackPage {
       // New tags join the category's options.
       categories: d.categories.map((c) => {
         const fresh = c.type === 'tags' ? valuesOf(clean[c.id]).filter((v) => !c.options.includes(v)) : [];
-        return fresh.length ? { ...c, options: [...c.options, ...fresh] } : c;
+        return fresh.length ? { ...c, options: sortValues([...c.options, ...fresh]) } : c;
       }),
       tracks: { ...d.tracks, [t.path]: { ...d.tracks[t.path], values: clean } },
       crates: d.crates.map((c) =>

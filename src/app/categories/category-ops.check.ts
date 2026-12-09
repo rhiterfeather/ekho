@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
-import { addOption, deleteCategory, deleteOption, nextColor, optionUsage, renameOption, usageKey } from './category-ops.ts';
+import {
+  addOption,
+  deleteCategory,
+  deleteOption,
+  nextColor,
+  optionUsage,
+  renameOption,
+  sortAllOptions,
+  sortValues,
+  usageKey,
+} from './category-ops.ts';
 
 const base = () =>
   ({
@@ -52,7 +62,7 @@ assert.ok(!('t' in d.tracks['a'].values) && d.tracks['a'].values['m']);
 // add: trims, ignores duplicates and blanks
 assert.equal(addOption(base(), 'm', 'Calm').categories[0].options.length, 2);
 assert.equal(addOption(base(), 'm', '  ').categories[0].options.length, 2);
-assert.deepEqual(addOption(base(), 'm', ' Epic ').categories[0].options, ['Calm', 'Tense', 'Epic']);
+assert.deepEqual(addOption(base(), 'm', ' Epic ').categories[0].options, ['Calm', 'Epic', 'Tense']);
 
 d = deleteCategory(base(), 'm');
 assert.deepEqual(
@@ -68,4 +78,11 @@ assert.equal(nextColor([], ['a', 'b', 'c']), 'a');
 assert.equal(nextColor(['a', 'c', 'x'], ['a', 'b', 'c']), 'b');
 assert.equal(nextColor(['a', 'b', 'c', 'a', 'c'], ['a', 'b', 'c']), 'b');
 assert.equal(nextColor(['b', 'a', 'c'], ['a', 'b', 'c']), 'a');
+
+assert.deepEqual(sortValues(['b', 'A', '10', '2']), ['2', '10', 'A', 'b']);
+assert.deepEqual(addOption(base(), 'm', 'Brave').categories[0].options, ['Brave', 'Calm', 'Tense']);
+const unsorted = { ...base(), categories: [{ ...base().categories[0], options: ['Tense', 'Calm'] }] };
+assert.deepEqual(sortAllOptions(unsorted).categories[0].options, ['Calm', 'Tense']);
+const sortedData = base();
+assert.equal(sortAllOptions(sortedData), sortedData);
 console.log('category-ops ok');
