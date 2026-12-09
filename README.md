@@ -78,7 +78,7 @@ Download `Ekho-Setup-<version>.exe` from [Releases](https://github.com/rhiterfea
 
 The installer isn't code-signed yet, so Windows SmartScreen will warn you about it: click **More info → Run anyway**.
 
-On first launch, pick your library folder. To stream to Discord, open **Settings → Discord** and follow the steps.
+On first launch, pick your library folder to use playlists, soundboards and crates; browser tabs and Discord streaming work without one. To stream to Discord, open **Settings → Discord** and follow the steps.
 
 Ekho updates itself: new versions download in the background and install the next time you quit Ekho, or right away from **Settings**. You can turn automatic updates off in **Settings → Updates**.
 
