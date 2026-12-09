@@ -96,6 +96,10 @@ npm start       # run in development
 npm run dist    # build the Windows installer into release/
 ```
 
+## AI use
+
+Ekho was built with AI coding tools.
+
 ## Credits and license
 
 Inspired by [Kenku FM](https://github.com/owlbear-rodeo/kenku-fm), and released under the same license as a nod to it. No Kenku code is used in Ekho.
