@@ -71,7 +71,6 @@ import { valuesOf } from './crate-filter';
                           class="chip toggle"
                           type="button"
                           [class.on]="many(c).includes(o)"
-                          [disabled]="c.type === 'select' && !!one(c) && !many(c).includes(o)"
                           [style.--c]="c.color"
                           (click)="toggle(c, o)"
                         >
@@ -210,10 +209,6 @@ import { valuesOf } from './crate-filter';
         background: color-mix(in srgb, var(--c) 28%, transparent);
       }
     }
-    .chip.toggle:disabled {
-      opacity: 0.2;
-      cursor: not-allowed;
-    }
     .add {
       display: flex;
       gap: 8px;
@@ -311,7 +306,9 @@ export class CrateTrackPage {
   }
   protected toggle(c: Category, option: string): void {
     const cur = this.many(c);
-    this.values.update((v) => ({ ...v, [c.id]: cur.includes(option) ? cur.filter((x) => x !== option) : [...cur, option] }));
+    // A single select swaps its value; clicking the selected one clears it.
+    const next = cur.includes(option) ? cur.filter((x) => x !== option) : c.type === 'select' ? [option] : [...cur, option];
+    this.values.update((v) => ({ ...v, [c.id]: next }));
   }
   /** Adds the typed tag (an existing option matches case-insensitively) and selects it. */
   protected addTag(c: Category, input: HTMLInputElement): void {
