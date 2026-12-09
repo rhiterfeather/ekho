@@ -1,4 +1,5 @@
 import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray, type CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CollectionActions } from '../core/collection-tile';
@@ -8,12 +9,13 @@ import { formatTime } from '../core/format-time';
 import { LibraryStore } from '../library/library-store';
 import { trackName } from '../core/media';
 import { PluralPipe } from '../core/plural';
+import { Reveal } from '../core/reveal';
 import { EqBars } from '../player/eq-bars';
 import { PlaylistPlayer } from '../player/playlist-player';
 
 @Component({
   selector: 'ekho-playlist-page',
-  imports: [RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars, PluralPipe],
+  imports: [CdkContextMenuTrigger, CdkMenu, CdkMenuItem, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, EqBars, PluralPipe],
   template: `
     <div class="page">
       @if (playlist(); as p) {
@@ -74,6 +76,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
               <div
                 class="row"
                 cdkDrag
+                [cdkContextMenuTriggerFor]="menu"
                 [attr.data-reveal]="e.id"
                 [class.playing]="current() && player.entryId() === e.id"
                 [class.missing]="library.isMissing(e.path)"
@@ -101,6 +104,18 @@ import { PlaylistPlayer } from '../player/playlist-player';
                   <span aria-hidden="true" class="icon">close</span>
                 </button>
               </div>
+              <ng-template #menu>
+                <div class="menu" cdkMenu>
+                  @if (!library.isMissing(e.path)) {
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="reveal.inLibrary(e.path)">
+                      <span aria-hidden="true" class="icon">library_music</span>Show in library
+                    </button>
+                  }
+                  <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeEntry(e.id)">
+                    <span aria-hidden="true" class="icon">playlist_remove</span>Remove from playlist
+                  </button>
+                </div>
+              </ng-template>
             }
           </div>
         } @else {
@@ -201,6 +216,7 @@ export class PlaylistPage {
   /** Route param. */
   readonly id = input.required<string>();
 
+  protected readonly reveal = inject(Reveal);
   protected readonly store = inject(DataStore);
   protected readonly player = inject(PlaylistPlayer);
   protected readonly library = inject(LibraryStore);

@@ -1,4 +1,4 @@
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, ElementRef, afterNextRender, inject, input, model, output } from '@angular/core';
 import { Router } from '@angular/router';
 import type { Category, CategoryValue, Crate, CrateTrack } from '../../../shared/data';
@@ -37,7 +37,7 @@ export interface ShownTrack {
  */
 @Component({
   selector: 'ekho-crate-table',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, KeyClick],
+  imports: [CdkContextMenuTrigger, CdkMenu, CdkMenuItem, CdkMenuTrigger, EqBars, KeyClick],
   template: `
     @let c = crate();
     <table class="tracks">
@@ -109,6 +109,7 @@ export interface ShownTrack {
         @for (s of shown(); track s.t.id) {
           <tr
             ekhoKeyClick
+            [cdkContextMenuTriggerFor]="menu"
             [attr.data-reveal]="s.t.id"
             [class.playing]="player.isCurrent(s.t.id)"
             [class.missing]="s.row.missing"
@@ -177,6 +178,11 @@ export interface ShownTrack {
                   <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit(s.t.id)">
                     <span aria-hidden="true" class="icon">edit</span>Edit details
                   </button>
+                  @if (!s.row.missing) {
+                    <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="reveal.inLibrary(s.row.path)">
+                      <span aria-hidden="true" class="icon">library_music</span>Show in library
+                    </button>
+                  }
                   <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="remove(s.row.path)">
                     <span aria-hidden="true" class="icon">playlist_remove</span>Remove from crate
                   </button>
@@ -346,13 +352,14 @@ export class CrateTable {
   protected readonly store = inject(DataStore);
   protected readonly player = inject(CratePlayer);
   private readonly router = inject(Router);
+  protected readonly reveal = inject(Reveal);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     // The table renders after the navigation to its crate has finished: did that one come from the details page?
     const from = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
     // A "Where is that?" reveal does its own scrolling.
-    const revealing = !!inject(Reveal).target();
+    const revealing = !!this.reveal.target();
     afterNextRender(() => {
       if (!revealing && from.startsWith(`/crates/${this.crate().id}/tracks/`)) this.host.scrollTo(scroll);
     });
@@ -395,7 +402,8 @@ export class CrateTable {
     this.store.removeFromCrate(this.crate().id, new Set([path]));
   }
 
-  protected edit(trackId: string): void {
+  /** Also for the page (a pin's "Edit details"), so the table's scroll is saved. */
+  edit(trackId: string): void {
     scroll = { left: this.host.scrollLeft, top: this.host.scrollTop };
     void this.router.navigate(['/crates', this.crate().id, 'tracks', trackId]);
   }

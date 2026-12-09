@@ -1,4 +1,4 @@
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Soundboard, SoundboardSound } from '../../../shared/data';
@@ -14,7 +14,7 @@ import { SoundboardPlayer } from './soundboard-player';
 
 @Component({
   selector: 'ekho-soundboard-page',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, KeyClick],
+  imports: [CdkContextMenuTrigger, CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, PluralPipe, KeyClick],
   template: `
     @if (board(); as b) {
       <div class="page">
@@ -96,6 +96,7 @@ import { SoundboardPlayer } from './soundboard-player';
                   class="card sound"
                   role="button"
                   ekhoKeyClick
+                  [cdkContextMenuTriggerFor]="menu"
                   [attr.data-reveal]="r.sound.id"
                   [class.playing]="player.isPlaying(r.sound.id)"
                   [class.missing]="r.missing"
@@ -138,6 +139,11 @@ import { SoundboardPlayer } from './soundboard-player';
                     </button>
                     <ng-template #menu>
                       <div class="menu" cdkMenu>
+                        @if (!r.missing) {
+                          <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="reveal.inLibrary(r.sound.path)">
+                            <span aria-hidden="true" class="icon">library_music</span>Show in library
+                          </button>
+                        }
                         <button class="menu-item danger" type="button" cdkMenuItem (cdkMenuItemTriggered)="removeSound(r.sound.id)">
                           <span aria-hidden="true" class="icon">playlist_remove</span>Remove from soundboard
                         </button>
@@ -263,7 +269,7 @@ export class SoundboardPage {
   private readonly library = inject(LibraryStore);
   private readonly dialogs = inject(DialogService);
   protected readonly actions = inject(CollectionActions);
-  private readonly reveal = inject(Reveal);
+  protected readonly reveal = inject(Reveal);
 
   protected readonly board = computed(() => this.store.data().soundboards.find((b) => b.id === this.id()));
 

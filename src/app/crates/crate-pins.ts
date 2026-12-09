@@ -1,8 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem } from '@angular/cdk/menu';
+import { Component, computed, inject, input, output } from '@angular/core';
 import type { Crate } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { KeyClick } from '../core/key-click';
 import { trackName } from '../core/media';
+import { Reveal } from '../core/reveal';
 import { LibraryStore } from '../library/library-store';
 import { EqBars } from '../player/eq-bars';
 import { CratePlayer } from './crate-player';
@@ -10,7 +12,7 @@ import { CratePlayer } from './crate-player';
 /** A crate's pinned tracks, in pin order: a strip of chips that play (or stop) their track. Hidden while nothing is pinned. */
 @Component({
   selector: 'ekho-crate-pins',
-  imports: [EqBars, KeyClick],
+  imports: [CdkContextMenuTrigger, CdkMenu, CdkMenuItem, EqBars, KeyClick],
   host: { role: 'group', 'aria-label': 'Pinned tracks', '[hidden]': '!chips().length' },
   template: `
     <span aria-hidden="true" class="icon pin-ic filled">push_pin</span>
@@ -19,6 +21,7 @@ import { CratePlayer } from './crate-player';
         class="pin"
         role="button"
         ekhoKeyClick
+        [cdkContextMenuTriggerFor]="menu"
         [class.playing]="player.isCurrent(p.id)"
         [class.missing]="p.missing"
         [title]="p.path"
@@ -32,6 +35,18 @@ import { CratePlayer } from './crate-player';
           <span aria-hidden="true" class="icon">close</span>
         </button>
       </div>
+      <ng-template #menu>
+        <div class="menu" cdkMenu>
+          <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="edit.emit(p.id)">
+            <span aria-hidden="true" class="icon">edit</span>Edit details
+          </button>
+          @if (!p.missing) {
+            <button class="menu-item" type="button" cdkMenuItem (cdkMenuItemTriggered)="reveal.inLibrary(p.path)">
+              <span aria-hidden="true" class="icon">library_music</span>Show in library
+            </button>
+          }
+        </div>
+      </ng-template>
     }
   `,
   styles: `
@@ -108,7 +123,10 @@ import { CratePlayer } from './crate-player';
 })
 export class CratePins {
   readonly crate = input.required<Crate>();
+  /** "Edit details" on a pin: the track id. */
+  readonly edit = output<string>();
 
+  protected readonly reveal = inject(Reveal);
   protected readonly store = inject(DataStore);
   protected readonly player = inject(CratePlayer);
   private readonly library = inject(LibraryStore);

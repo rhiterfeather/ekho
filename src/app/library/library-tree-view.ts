@@ -33,6 +33,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         class="row"
         role="treeitem"
         [attr.data-path]="n.path"
+        [attr.data-reveal]="n.path"
         [attr.tabindex]="n.path === tabStop() ? 0 : -1"
         [attr.aria-level]="n.depth - root().depth"
         [attr.aria-expanded]="n.isFolder ? lib.expanded().has(n.path) : null"

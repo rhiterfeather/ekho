@@ -7,6 +7,7 @@ import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
 import { NotifyService } from '../core/notify';
 import { plural } from '../core/plural';
+import { Reveal } from '../core/reveal';
 import { ADD_KINDS, AddToDialog, type AddKind as Kind } from './add-to-dialog';
 import { LibraryStore } from './library-store';
 import { pickDiff, pickSummary } from './library-pick';
@@ -303,6 +304,12 @@ export class LibraryPage {
   });
 
   constructor() {
+    // "Show in library": select the file being revealed.
+    const revealing = inject(Reveal).target;
+    effect(() => {
+      const path = revealing();
+      if (path && this.lib.tree().nodes.has(path)) untracked(() => this.selected.set(new Set([path])));
+    });
     // The folder in the URL is gone: show (and link to) its nearest existing ancestor.
     effect(() => {
       const cwd = this.cwd(),

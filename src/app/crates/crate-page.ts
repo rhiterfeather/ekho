@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, input, linkedSignal, untracked, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
 import { trackName } from '../core/media';
@@ -89,7 +89,7 @@ const VIEWS = new Map<string, View>();
             >
           </div>
         } @else {
-          <ekho-crate-pins [crate]="c" />
+          <ekho-crate-pins [crate]="c" (edit)="editTrack(c.id, $event)" />
 
           <div class="searchbar">
             <span aria-hidden="true" class="icon">search</span>
@@ -254,6 +254,8 @@ export class CratePage {
   private readonly library = inject(LibraryStore);
   protected readonly actions = inject(CollectionActions);
   private readonly reveal = inject(Reveal);
+  private readonly table = viewChild(CrateTable);
+  private readonly router = inject(Router);
 
   protected readonly crate = computed(() => this.store.data().crates.find((c) => c.id === this.id()));
   protected readonly view = linkedSignal(() => VIEWS.get(this.id()) ?? DEFAULT_VIEW);
@@ -347,5 +349,12 @@ export class CratePage {
     const { sort, filters } = this.view();
     const { [catId]: _dropped, ...rest } = filters;
     this.setView({ filters: rest, sort: sort.by === catId ? { by: null, desc: false } : sort });
+  }
+
+  protected editTrack(crateId: string, trackId: string): void {
+    // No table while nothing matches the search: there is no scroll to save.
+    const table = this.table();
+    if (table) table.edit(trackId);
+    else void this.router.navigate(['/crates', crateId, 'tracks', trackId]);
   }
 }
