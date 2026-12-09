@@ -16,6 +16,7 @@ import { SettingsStore } from '../core/settings-store';
         <button class="btn primary" type="button" (click)="choose()">
           <span aria-hidden="true" class="icon">folder_open</span>Choose library folder…
         </button>
+        <p>Just want to stream from the web? Open a browser tab above.</p>
       </div>
     </div>
   `,
