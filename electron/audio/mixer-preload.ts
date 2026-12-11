@@ -1,10 +1,10 @@
 // Hidden mixer window (sandboxed preload; mixer.html is an empty page). Tab-captures every source main hands
-// over plus the audio input devices in the settings, mixes them in Web Audio and feeds two outputs: the local
-// <audio> element ("This Computer", on the chosen device) and 20 ms PCM frames for Discord (mixer.worklet.js ->
+// over plus the audio input devices in the settings, mixes them in Web Audio and feeds two outputs: the context
+// output ("This Computer", on the chosen device) and 20 ms PCM frames for Discord (mixer.worklet.js ->
 // 'mixer:pcm' -> main).
 //
 //   tab sources ──gain(mute)──┬──────────────────────────> toDiscord -> PCM frames
-//                             └──────────────────────────> toLocal   -> <audio> (setSinkId)
+//                             └──────────────────────────> toLocal   -> localOut (on/off) -> ctx.destination (setSinkId)
 //   inputs ──gain(volume/mute)┬─> toDiscord
 //                             └─gain(Include in This Computer output)─> toLocal
 import { contextBridge, ipcRenderer } from 'electron';
@@ -28,7 +28,11 @@ interface OpenInput {
 const ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'playback' });
 const toDiscord = ctx.createGain();
 const toLocal = ctx.createGain();
-const local = document.createElement('audio');
+/** Plays "This Computer" straight from the context: a MediaStream in an <audio> element needed seconds to settle after launch. */
+const localOut = ctx.createGain();
+const silent = process.argv.includes('--ekho-silent'); // test runs: never audible
+// AudioContext.setSinkId is missing from the DOM typings.
+const output = ctx as AudioContext & { sinkId: string | { type: string }; setSinkId(id: string): Promise<void> };
 const sources = new Map<number, Source>();
 const muted = new Set<number>();
 /** Latest capture request per source id: a slower, older getUserMedia must not win. */
@@ -46,12 +50,10 @@ const fail = (message: string) => ipcRenderer.send('mixer:error', message);
 const ramp = (g: GainNode, v: number) => g.gain.setTargetAtTime(v, ctx.currentTime, 0.015); // short: no click
 
 async function start(): Promise<void> {
-  const out = ctx.createMediaStreamDestination();
-  toLocal.connect(out);
-  local.srcObject = out.stream;
-  local.muted = true; // until main says 'local' is selected
-  if (process.argv.includes('--ekho-silent')) local.volume = 0; // test runs: never audible
-  document.body.append(local);
+  localOut.gain.value = 0; // until main says 'local' is selected
+  const speakers = ctx.createGain();
+  speakers.gain.value = silent ? 0 : 1;
+  toLocal.connect(localOut).connect(speakers).connect(ctx.destination);
   await ctx.audioWorklet.addModule('mixer.worklet.js');
   pcm = new AudioWorkletNode(ctx, 'ekho-pcm-frames', {
     numberOfInputs: 1,
@@ -66,7 +68,6 @@ async function start(): Promise<void> {
   pcm.port.postMessage(streaming);
   toDiscord.connect(pcm);
   await ctx.resume();
-  await local.play();
   navigator.mediaDevices.addEventListener('devicechange', () => queue(syncDevices));
   ipcRenderer.send('mixer:ready');
 }
@@ -127,7 +128,7 @@ ipcRenderer.on('mixer:set-muted', (_e, id: number, mute: boolean) => {
 });
 
 ipcRenderer.on('mixer:local', (_e, on: boolean) => {
-  local.muted = !on;
+  localOut.gain.value = on ? 1 : 0;
 });
 
 ipcRenderer.on('mixer:stream', (_e, on: boolean) => {
@@ -218,12 +219,12 @@ async function syncDevices(): Promise<void> {
 
   // This Computer's device: the saved one when connected, else the system default ('').
   const sink = wantedDevice ? (findDevice(devices.outputs, wantedDevice.id, wantedDevice.label)?.id ?? '') : '';
-  if (local.sinkId !== sink) {
+  if (output.sinkId !== sink) {
     try {
-      await local.setSinkId(sink);
+      await output.setSinkId(sink);
     } catch (err) {
       fail(`Could not play on the chosen device. Using the system default instead. (${(err as Error).message || err})`);
-      await local.setSinkId('').catch(() => undefined);
+      await output.setSinkId('').catch(() => undefined);
     }
   }
   ipcRenderer.send('mixer:devices', { ...devices, inputState });
@@ -243,10 +244,12 @@ ipcRenderer.on('mixer:input-volume', (_e, key: string, volume: number) => {
 });
 
 // Test runs (silent): the self-test reads the local mix's loudest sample over 1 s (the speakers are at volume 0).
-if (process.argv.includes('--ekho-silent')) {
+if (silent) {
   const meter = ctx.createAnalyser();
   toLocal.connect(meter);
   contextBridge.exposeInMainWorld('__ekhoTest', {
+    sinkId: () => output.sinkId,
+    localState: () => ({ on: localOut.gain.value === 1, running: ctx.state === 'running' }),
     localPeak: async () => {
       const buf = new Float32Array(meter.fftSize);
       let max = 0;

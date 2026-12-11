@@ -52,11 +52,11 @@ async function run(win: BrowserWindow): Promise<string> {
   const local = async (outputs: string[]) => {
     updateSettings({ outputs });
     await sleep(150);
-    return mixer.executeJavaScript('(({ muted, volume, paused }) => ({ muted, volume, paused }))(document.querySelector("audio"))');
+    return mixer.executeJavaScript('window.__ekhoTest.localState()') as Promise<{ on: boolean; running: boolean }>;
   };
   const localOn = await local([LOCAL_OUTPUT]);
   const localOff = await local([]);
-  if (localOn.muted || localOn.paused || localOn.volume !== 0 || !localOff.muted) {
+  if (!localOn.on || !localOn.running || localOff.on) {
     throw new Error(`local output state is wrong: ${JSON.stringify({ localOn, localOff })}`);
   }
 
@@ -183,7 +183,7 @@ async function run(win: BrowserWindow): Promise<string> {
     let sinkId = '';
     if (out) {
       updateSettings({ localDevice: out });
-      const sink = () => mixer.executeJavaScript('document.querySelector("audio").sinkId') as Promise<string>;
+      const sink = () => mixer.executeJavaScript('window.__ekhoTest.sinkId()') as Promise<string>;
       for (const end = Date.now() + 5000; (sinkId = await sink()) !== out.id && Date.now() < end;) await sleep(100);
     }
     const inputs = {
