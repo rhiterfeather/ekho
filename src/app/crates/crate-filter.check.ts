@@ -6,6 +6,7 @@ import {
   countValues,
   dropStale,
   filterItems,
+  has,
   isUsed,
   matchesSearch,
   nextSort,
@@ -38,6 +39,9 @@ assert.deepEqual(f('drizzle'), []);
 assert.deepEqual(f('oor cre'), ['Door Creak']);
 assert.deepEqual(f('  '), names(items));
 assert.ok(!matchesSearch(items[3], 'x'));
+// underscores count as spaces, both ways
+assert.ok(has('Fantasy_City', 'fantasy city') && has('Fantasy_City', 'fantasy_city') && has('Fantasy City', 'fantasy_city'));
+assert.ok(!has('Fantasy_City', 'fantasy town'));
 // OR within a category
 assert.deepEqual(f('', { mood: ['Calm', 'Epic'] }), ['Rain', 'Drums']);
 // AND across categories

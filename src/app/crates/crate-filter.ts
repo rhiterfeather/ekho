@@ -28,7 +28,11 @@ export function activeValues(f: string[] | string | undefined): string[] {
   return Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
 }
 
-const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.toLowerCase());
+/** Case-insensitive substring match; underscores count as spaces ("fantasy city" finds Fantasy_City, and vice versa). */
+export const has = (hay: string, needle: string) => {
+  const n = (s: string) => s.toLowerCase().replaceAll('_', ' ');
+  return n(hay).includes(n(needle));
+};
 
 export function matchesSearch(item: Item, query: string): boolean {
   const q = query.trim();

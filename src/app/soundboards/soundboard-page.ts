@@ -1,6 +1,7 @@
 import { CdkContextMenuTrigger, CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { has } from '../crates/crate-filter';
 import type { Soundboard, SoundboardSound } from '../../../shared/data';
 import { CollectionActions } from '../core/collection-tile';
 import { DataStore } from '../core/data-store';
@@ -282,8 +283,8 @@ export class SoundboardPage {
   // ponytail: not remembered: a one-word search is quick to retype, and a stale one would silently hide sounds.
   protected readonly search = linkedSignal({ source: this.id, computation: () => '' });
   protected readonly shown = computed(() => {
-    const q = this.search().trim().toLowerCase();
-    return q ? this.sounds().filter((r) => r.name.toLowerCase().includes(q)) : this.sounds();
+    const q = this.search().trim();
+    return q ? this.sounds().filter((r) => has(r.name, q)) : this.sounds();
   });
 
   constructor() {
