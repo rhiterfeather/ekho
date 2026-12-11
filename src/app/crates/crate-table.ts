@@ -9,7 +9,7 @@ import { EqBars } from '../player/eq-bars';
 import { nextSort, type Sort } from './crate-filter';
 import { CratePlayer } from './crate-player';
 
-/** The table's scroll when Edit details opened a track: restored when the table comes straight back from that page. */
+/** The table's scroll when it left for a track's details or the categories page: restored when it comes straight back. */
 let scroll: ScrollToOptions = {};
 
 /** A crate track's display data (everything that does not change when a flag is toggled). */
@@ -356,12 +356,13 @@ export class CrateTable {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
-    // The table renders after the navigation to its crate has finished: did that one come from the details page?
+    // The table renders after the navigation to its crate has finished: did that one come from the details or categories page?
     const from = this.router.lastSuccessfulNavigation()?.previousNavigation?.finalUrl?.toString() ?? '';
     // A "Where is that?" reveal does its own scrolling.
     const revealing = !!this.reveal.target();
     afterNextRender(() => {
-      if (!revealing && from.startsWith(`/crates/${this.crate().id}/tracks/`)) this.host.scrollTo(scroll);
+      if (!revealing && (from.startsWith(`/crates/${this.crate().id}/tracks/`) || from === `/categories?crate=${this.crate().id}`))
+        this.host.scrollTo(scroll);
     });
   }
 
@@ -408,7 +409,9 @@ export class CrateTable {
     void this.router.navigate(['/crates', this.crate().id, 'tracks', trackId]);
   }
 
-  protected manageCategories(): void {
+  /** Also for the page's button, so the table's scroll is saved. */
+  manageCategories(): void {
+    scroll = { left: this.host.scrollLeft, top: this.host.scrollTop };
     void this.router.navigate(['/categories'], { queryParams: { crate: this.crate().id } });
   }
 }

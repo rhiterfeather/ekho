@@ -57,9 +57,9 @@ const VIEWS = new Map<string, View>();
           </h1>
           <span class="sub">{{ c.tracks.length | plural: 'track' }}</span>
           <span class="spacer"></span>
-          <a class="btn" routerLink="/categories" [queryParams]="{ crate: c.id }"
-            ><span aria-hidden="true" class="icon">sell</span>Manage categories</a
-          >
+          <button class="btn" type="button" (click)="manageCategories(c.id)">
+            <span aria-hidden="true" class="icon">sell</span>Manage categories
+          </button>
         </div>
         <div class="toolbar">
           <button
@@ -349,6 +349,12 @@ export class CratePage {
     const { sort, filters } = this.view();
     const { [catId]: _dropped, ...rest } = filters;
     this.setView({ filters: rest, sort: sort.by === catId ? { by: null, desc: false } : sort });
+  }
+
+  protected manageCategories(crateId: string): void {
+    const table = this.table();
+    if (table) table.manageCategories();
+    else void this.router.navigate(['/categories'], { queryParams: { crate: crateId } });
   }
 
   protected editTrack(crateId: string, trackId: string): void {
