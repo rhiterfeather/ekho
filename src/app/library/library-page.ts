@@ -160,11 +160,11 @@ import { LibraryTreeView } from './library-tree-view';
       gap: 12px;
       margin-bottom: 18px;
       padding: 10px 14px;
-      border: 1px solid var(--warn);
+      border: 1px solid var(--accent);
       border-radius: var(--radius);
-      background: color-mix(in srgb, var(--warn) 10%, var(--bg-2));
+      background: color-mix(in srgb, var(--accent) 10%, var(--bg-2));
       .icon {
-        color: var(--warn);
+        color: var(--accent);
       }
       .what {
         flex: 1;

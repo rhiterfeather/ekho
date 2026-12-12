@@ -144,7 +144,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
       .check {
         color: var(--text-faint);
         &.on {
-          color: var(--warn);
+          color: var(--select);
         }
       }
       .name {

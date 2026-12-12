@@ -189,6 +189,9 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
     .warn {
       margin-bottom: 10px;
       color: var(--text-dim);
+      .icon {
+        color: var(--warn);
+      }
     }
   `,
 })
