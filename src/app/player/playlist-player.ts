@@ -74,7 +74,7 @@ export class PlaylistPlayer extends DeckPlayer {
     }
   }
 
-  previous(): void {
+  override previous(): void {
     const p = this.playlist();
     if (!p || !this.queue.cur) return;
     this.dir = -1;

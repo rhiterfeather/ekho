@@ -112,7 +112,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
           >
             <span aria-hidden="true" class="icon">shuffle</span>
           </button>
-          <button class="icon-btn" [disabled]="!pl.playlist()" title="Previous" (click)="pl.previous()">
+          <button class="icon-btn" [disabled]="!active()" [title]="crate() ? 'Restart track' : 'Previous'" (click)="deck().previous()">
             <span aria-hidden="true" class="icon filled">skip_previous</span>
           </button>
           <button class="icon-btn accent" [disabled]="!active()" [title]="deck().playing() ? 'Pause' : 'Play'" (click)="deck().toggle()">

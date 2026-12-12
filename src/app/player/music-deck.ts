@@ -80,6 +80,11 @@ export abstract class DeckPlayer {
     else this.audio.pause();
   }
 
+  /** The player bar's Previous: back to the start of the track (PlaylistPlayer may go to the previous track instead). */
+  previous(): void {
+    if (this.loaded()) this.seek(0);
+  }
+
   seek(seconds: number): void {
     this.audio.currentTime = seconds;
     this.currentTime.set(seconds);
