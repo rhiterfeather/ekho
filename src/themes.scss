@@ -21,13 +21,13 @@
 
   --accent: #f8b11f; // primary accent: music playback, primary buttons, focus, glows
   --sound: #b8bb26; // sounds (sound tray, soundboards) / connected
-  --warn: #fe8019; // notices that need attention
-  --accent-alt: #d79921; // favorites, pending states (joining a voice channel), status text
+  --warn: #fe8019; // notices that need attention: warning notes and toasts
+  --accent-alt: #d79921; // favorites, pending states (joining a voice channel), status text, folder icons
   --danger: #fb4934; // danger / missing
   --select: #86c370; // selected items (aqua)
 
   // Gradients of playlist, soundboard and crate tiles without an image, in order (core/media.ts tileColors); also the
-  // colors offered for category chips (themeTileColors).
+  // colors offered for category chips (themeTileColors) and the browser home page bookmark icons.
   --tile-1: #f8b11f; // golden yellow
   --tile-2: #6fabc4; // blue
   --tile-3: #fe8019; // orange (gruvbox's bright orange)

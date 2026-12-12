@@ -12,7 +12,8 @@ let win: BrowserWindow | null = null;
 let root: string | null = null;
 let watcher: fs.FSWatcher | null = null;
 let timer: NodeJS.Timeout | undefined;
-let warned = false;
+// The toast shown since the last good scan: one per problem, but an error still follows a warning.
+let warned: 'warn' | 'error' | null = null;
 let seq = 0;
 
 const hidden = (name: string) => name.startsWith('.') || name.startsWith('$') || name === 'System Volume Information';
@@ -55,17 +56,17 @@ async function refresh(): Promise<void> {
   const mine = ++seq;
   try {
     const scan = await scanRoot(root);
-    warned = false;
+    warned = null;
     if (mine === seq && win && !win.isDestroyed()) ipc.emit(win.webContents, 'library:changed', scan);
   } catch (err) {
     warn(`The library folder can't be read: ${(err as Error).message}`);
   }
 }
 
-function warn(message: string): void {
-  if (warned) return;
-  warned = true;
-  notify('error', message);
+function warn(message: string, kind: 'warn' | 'error' = 'error'): void {
+  if (warned === 'error' || warned === kind) return;
+  warned = kind;
+  notify(kind, message);
 }
 
 /** Start (or restart) scanning/watching the library at `root`; null stops. */
@@ -74,7 +75,7 @@ export function startLibrary(newRoot: string | null): void {
   watcher = null;
   clearTimeout(timer);
   root = newRoot;
-  warned = false;
+  warned = null;
   if (!newRoot) return;
   try {
     const w = fs.watch(newRoot, { recursive: true }, (_event, name) => {
@@ -90,7 +91,7 @@ export function startLibrary(newRoot: string | null): void {
       warn(`Lost access to the library folder. Once it is available, choose it again in Settings. (${err.message})`);
     });
   } catch (err) {
-    warn(`Ekho can't watch the library folder: ${(err as Error).message}`);
+    warn(`Ekho can't watch the library folder: ${(err as Error).message}`, 'warn');
   }
   void refresh();
 }

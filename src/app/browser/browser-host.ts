@@ -3,10 +3,10 @@ import { ekho } from '../core/ekho';
 import { BrowserTabs } from './browser-tabs';
 
 const QUICK_LINKS = [
-  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--danger)' },
-  { name: 'Freesound', url: 'https://freesound.org', icon: 'graphic_eq', color: 'var(--warn)' },
-  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--accent-alt)' },
-  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--sound)' },
+  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--tile-5)' },
+  { name: 'Freesound', url: 'https://freesound.org', icon: 'graphic_eq', color: 'var(--tile-3)' },
+  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--tile-1)' },
+  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--tile-9)' },
 ];
 
 // Fills the content area while a browser tab is active. The tab's native view sits exactly on the

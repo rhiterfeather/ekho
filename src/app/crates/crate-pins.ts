@@ -24,7 +24,7 @@ import { CratePlayer } from './crate-player';
         [cdkContextMenuTriggerFor]="menu"
         [class.playing]="player.isCurrent(p.id)"
         [class.missing]="p.missing"
-        [title]="p.path"
+        [title]="p.missing ? 'Missing from the library: ' + p.path : p.path"
         (click)="player.toggleTrack(crate().id, p.id)"
       >
         @if (player.isCurrent(p.id)) {
@@ -75,7 +75,7 @@ import { CratePlayer } from './crate-player';
       max-width: 240px;
       height: 28px;
       padding: 0 4px 0 12px;
-      border: 1px solid transparent; // accent while playing
+      border: 1px solid transparent; // accent while playing, danger when missing
       border-radius: 14px;
       background: var(--bg-3);
       font-size: 12.5px;
@@ -90,9 +90,14 @@ import { CratePlayer } from './crate-player';
         color: var(--accent);
         box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
       }
+      // Faded contents and a half-strength red border, like every missing track: the pin itself keeps full opacity, so its
+      // focus ring does too.
       &.missing {
-        opacity: 0.5;
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
         cursor: not-allowed;
+        > * {
+          opacity: 0.5;
+        }
       }
       ekho-eq-bars {
         font-size: 13px;

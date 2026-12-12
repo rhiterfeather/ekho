@@ -136,7 +136,7 @@ export function registerAudio(win: BrowserWindow): void {
       notify('error', `Audio keeps stopping and has been turned off. Restart Ekho to try again. (${d.reason})`);
       return;
     }
-    notify('error', `Audio stopped (${d.reason}). Restarting it.`);
+    notify('warn', `Audio stopped (${d.reason}). Restarting it.`);
     mwc.reload();
   });
   void m.loadFile(path.join(__dirname, 'mixer.html'));

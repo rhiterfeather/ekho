@@ -113,14 +113,14 @@ export interface ShownTrack {
             [attr.data-reveal]="s.t.id"
             [class.playing]="player.isCurrent(s.t.id)"
             [class.missing]="s.row.missing"
-            [title]="s.row.missing ? 'Missing from the library' : ''"
+            [attr.title]="s.row.missing ? 'Missing from the library: ' + s.row.path : null"
             (click)="player.toggleTrack(c.id, s.t.id)"
           >
             <td class="state">
               @if (player.isCurrent(s.t.id)) {
                 <ekho-eq-bars [playing]="player.playing()" />
               } @else {
-                <span aria-hidden="true" class="icon filled">{{ s.row.missing ? 'block' : 'play_arrow' }}</span>
+                <span aria-hidden="true" class="icon filled">{{ s.row.missing ? 'error' : 'play_arrow' }}</span>
               }
             </td>
             <td (click)="$event.stopPropagation()">
@@ -147,7 +147,9 @@ export interface ShownTrack {
                 <span aria-hidden="true" class="icon" [class.filled]="s.pinned">push_pin</span>
               </button>
             </td>
-            <td class="title" [title]="s.row.path">{{ s.row.name }}</td>
+            <td class="title" [attr.title]="s.row.missing ? null : s.row.path">
+              <span>{{ s.row.name }}</span>
+            </td>
             @for (cat of categories(); track cat.id; let i = $index) {
               <td>
                 <div class="chips">
@@ -297,14 +299,22 @@ export interface ShownTrack {
       &.playing .state {
         color: var(--accent);
       }
+      // The half-strength red border of every missing track; the focus ring (also an outline) wins while focused.
+      &.missing:not(:focus-visible) {
+        outline: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+        outline-offset: -1px;
+      }
       &.missing {
         cursor: not-allowed;
-        .title,
-        .chips {
-          opacity: 0.45;
+        // Faded contents like every missing track: the cells' contents only, so the separator line stays.
+        > td > * {
+          opacity: 0.5;
         }
         .title {
           text-decoration: line-through;
+        }
+        .state {
+          color: var(--danger);
         }
       }
     }

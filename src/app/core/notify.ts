@@ -30,6 +30,6 @@ export class NotifyService {
   private show(kind: Toast['kind'], message: string): void {
     const id = this.nextId++;
     this.toasts.update((t) => [...t, { id, kind, message }]);
-    setTimeout(() => this.dismiss(id), kind === 'error' ? 8000 : 4000);
+    setTimeout(() => this.dismiss(id), kind === 'info' ? 4000 : 8000);
   }
 }

@@ -183,7 +183,7 @@ ekho-browser-host {
   align-items: flex-start;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid transparent; // red on an error
+  border: 1px solid transparent; // red on an error, orange on a warning
   border-radius: var(--radius);
   background: var(--bg-tray); // a step above the sidebar it floats over
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
@@ -204,6 +204,12 @@ ekho-browser-host {
     border-color: color-mix(in srgb, var(--danger) 60%, var(--bg-tray));
     .icon {
       color: var(--danger);
+    }
+  }
+  &.warn {
+    border-color: color-mix(in srgb, var(--warn) 60%, var(--bg-tray));
+    .icon {
+      color: var(--warn);
     }
   }
 }

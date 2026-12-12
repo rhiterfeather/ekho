@@ -101,16 +101,14 @@ import { SoundboardPlayer } from './soundboard-player';
                   [attr.data-reveal]="r.sound.id"
                   [class.playing]="player.isPlaying(r.sound.id)"
                   [class.missing]="r.missing"
+                  [attr.title]="r.missing ? 'Missing from the library: ' + r.sound.path : null"
                   (click)="player.toggle(b.id, r.sound.id)"
                 >
                   <div class="top">
                     <span aria-hidden="true" class="icon state filled">{{
                       player.isPlaying(r.sound.id) ? 'stop_circle' : 'play_circle'
                     }}</span>
-                    <span class="title" [title]="r.sound.path">{{ r.name }}</span>
-                    @if (r.missing) {
-                      <span class="badge miss">missing</span>
-                    }
+                    <span class="title" [attr.title]="r.missing ? null : r.sound.path">{{ r.name }}</span>
                   </div>
                   <div class="controls" (click)="$event.stopPropagation()">
                     <button
@@ -206,9 +204,17 @@ import { SoundboardPlayer } from './soundboard-player';
           0 0 14px color-mix(in srgb, var(--sound) 45%, transparent),
           inset 0 0 18px color-mix(in srgb, var(--sound) 10%, transparent);
       }
+      // Faded contents and a half-strength red border, like every missing track: the card itself keeps full opacity, so its
+      // focus ring does too.
       &.missing {
-        opacity: 0.5;
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
         cursor: not-allowed;
+        > * {
+          opacity: 0.5;
+        }
+        .title {
+          text-decoration: line-through;
+        }
       }
     }
     .top {
@@ -230,10 +236,6 @@ import { SoundboardPlayer } from './soundboard-player';
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .badge.miss {
-      background: color-mix(in srgb, var(--danger) 22%, transparent);
-      color: var(--danger);
     }
     .controls {
       display: flex;

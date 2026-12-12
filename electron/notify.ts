@@ -10,6 +10,6 @@ export function setNotifyTarget(win: BrowserWindow): void {
 
 /** Shows a toast in the main window. */
 export function notify(kind: NotifyPayload['kind'], message: string): void {
-  if (kind === 'error') console.error(`[notify:error] ${message}`);
+  if (kind !== 'info') console.error(`[notify:${kind}] ${message}`);
   if (target && !target.isDestroyed()) emit(target.webContents, 'app:notify', { kind, message });
 }

@@ -73,13 +73,15 @@ import { PlaylistPlayer } from '../player/playlist-player';
         @if (p.entries.length) {
           <div class="list" cdkDropList (cdkDropListDropped)="drop($event)">
             @for (e of p.entries; track e.id; let i = $index) {
+              @let missing = library.isMissing(e.path);
               <div
                 class="row"
                 cdkDrag
                 [cdkContextMenuTriggerFor]="menu"
                 [attr.data-reveal]="e.id"
                 [class.playing]="current() && player.entryId() === e.id"
-                [class.missing]="library.isMissing(e.path)"
+                [class.missing]="missing"
+                [attr.title]="missing ? 'Missing from the library: ' + e.path : null"
                 tabindex="0"
                 aria-keyshortcuts="Enter"
                 (dblclick)="!$any($event.target).closest('button') && player.play(p.id, e.id)"
@@ -93,10 +95,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                     {{ i + 1 }}
                   }
                 </span>
-                <span class="title" [title]="e.path">{{ name(e.path) }}</span>
-                @if (library.isMissing(e.path)) {
-                  <span class="chip" style="--c: var(--danger)">missing</span>
-                }
+                <span class="title" [attr.title]="missing ? null : e.path">{{ name(e.path) }}</span>
                 @if (seconds(e.path); as s) {
                   <span class="time mono">{{ fmt(s) }}</span>
                 }
@@ -148,7 +147,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
       gap: 12px;
       height: 42px;
       padding: 0 8px 0 4px;
-      border: 1px solid transparent; // accent while playing
+      border: 1px solid transparent; // accent while playing, danger when missing
       border-radius: 8px;
       background: var(--bg-2);
       &:hover {
@@ -161,9 +160,16 @@ import { PlaylistPlayer } from '../player/playlist-player';
           color: var(--accent);
         }
       }
-      &.missing .title {
-        color: var(--text-faint);
-        text-decoration: line-through;
+      // Faded contents and a half-strength red border, like every missing track: the row itself keeps full opacity, so its
+      // focus ring does too.
+      &.missing {
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+        > * {
+          opacity: 0.5;
+        }
+        .title {
+          text-decoration: line-through;
+        }
       }
     }
     .grip {

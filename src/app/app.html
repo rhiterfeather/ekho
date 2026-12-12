@@ -60,9 +60,10 @@
         ekhoKeyClick
         aria-description="Dismiss"
         [class.error]="t.kind === 'error'"
+        [class.warn]="t.kind === 'warn'"
         (click)="notify.dismiss(t.id)"
       >
-        <span aria-hidden="true" class="icon">{{ t.kind === 'error' ? 'error' : 'info' }}</span>
+        <span aria-hidden="true" class="icon">{{ t.kind === 'error' ? 'error' : t.kind === 'warn' ? 'warning' : 'info' }}</span>
         <span class="msg">{{ t.message }}</span>
       </div>
     }

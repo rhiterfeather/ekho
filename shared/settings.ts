@@ -68,6 +68,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 /** Payload of the `app:notify` event (main -> renderer toast). */
 export interface NotifyPayload {
-  kind: 'info' | 'error';
+  kind: 'info' | 'warn' | 'error';
   message: string;
 }
