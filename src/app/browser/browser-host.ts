@@ -3,10 +3,10 @@ import { ekho } from '../core/ekho';
 import { BrowserTabs } from './browser-tabs';
 
 const QUICK_LINKS = [
-  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--red)' },
-  { name: 'Freesound', url: 'https://freesound.org', icon: 'graphic_eq', color: 'var(--orange)' },
-  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--gold)' },
-  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--green)' },
+  { name: 'YouTube', url: 'https://www.youtube.com', icon: 'smart_display', color: 'var(--danger)' },
+  { name: 'Freesound', url: 'https://freesound.org', icon: 'graphic_eq', color: 'var(--warn)' },
+  { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'cloud', color: 'var(--accent-alt)' },
+  { name: 'Tabletop Audio', url: 'https://tabletopaudio.com', icon: 'casino', color: 'var(--sound)' },
 ];
 
 // Fills the content area while a browser tab is active. The tab's native view sits exactly on the
@@ -108,7 +108,7 @@ const QUICK_LINKS = [
       font-size: 13px;
     }
     .muted {
-      color: var(--red);
+      color: var(--danger);
     }
     .area {
       position: relative;
@@ -123,7 +123,7 @@ const QUICK_LINKS = [
       align-items: center;
       justify-content: center;
       gap: 22px;
-      background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--yellow) 9%, var(--bg-0)), var(--bg-0) 70%);
+      background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 9%, var(--bg-0)), var(--bg-0) 70%);
     }
     h1 {
       font-size: 30px;

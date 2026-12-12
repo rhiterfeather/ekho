@@ -157,7 +157,7 @@ import { valuesOf } from './crate-filter';
       margin: 4px 0 18px;
       color: var(--text-dim);
       a {
-        color: var(--yellow);
+        color: var(--accent);
       }
     }
     .card {
@@ -219,7 +219,7 @@ import { valuesOf } from './crate-filter';
       }
     }
     .link {
-      color: var(--yellow);
+      color: var(--accent);
     }
     .note {
       display: flex;

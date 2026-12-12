@@ -73,7 +73,7 @@ const MARGIN = 32;
         cursor: grabbing;
       }
       &:focus-visible {
-        outline: 2px solid var(--yellow);
+        outline: 2px solid var(--accent);
         outline-offset: -2px;
       }
     }

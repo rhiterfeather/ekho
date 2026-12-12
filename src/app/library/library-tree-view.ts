@@ -82,7 +82,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
     :host {
       display: block;
       padding: 6px;
-      border: 1px solid transparent; // yellow while dropping onto the library root
+      border: 1px solid transparent; // accent while dropping onto the library root
       border-radius: var(--radius);
       // Thin muted separators: a 1px line after every 32px row. Relies on rows being exactly 32px high.
       background-color: var(--bg-2);
@@ -90,7 +90,7 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
       background-origin: content-box;
       background-repeat: no-repeat; // the gradient already fills the content box; no stray lines in the padding
       &.drop-root {
-        border-color: var(--yellow);
+        border-color: var(--accent);
       }
     }
     .hint {
@@ -123,8 +123,8 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         border-color: color-mix(in srgb, var(--select) 45%, transparent);
       }
       &.drop {
-        background: color-mix(in srgb, var(--yellow) 22%, var(--bg-tray));
-        border-color: var(--yellow);
+        background: color-mix(in srgb, var(--accent) 22%, var(--bg-tray));
+        border-color: var(--accent);
       }
       .chev {
         color: var(--text-dim);
@@ -138,13 +138,13 @@ import { canMoveTo, dirOf, visibleRows, type TreeNode } from './library-tree';
         color: var(--text-dim);
         font-size: 18px;
         &.filled {
-          color: var(--gold);
+          color: var(--accent-alt);
         }
       }
       .check {
         color: var(--text-faint);
         &.on {
-          color: var(--orange);
+          color: var(--warn);
         }
       }
       .name {

@@ -136,7 +136,7 @@ import { DiscordService } from './discord';
       align-items: flex-start;
       gap: 6px;
       margin-top: 10px;
-      color: var(--red);
+      color: var(--danger);
       font-size: 13px;
       user-select: text;
       .icon {
@@ -229,7 +229,7 @@ import { DiscordService } from './discord';
         font-weight: 600;
       }
       a {
-        color: var(--yellow);
+        color: var(--accent);
         &:hover {
           text-decoration: underline;
         }

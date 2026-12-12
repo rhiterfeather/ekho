@@ -137,10 +137,10 @@ type Led = 'on' | 'joining' | 'error';
     .link {
       cursor: pointer;
       &:hover {
-        color: var(--yellow);
+        color: var(--accent);
       }
       &.error {
-        color: color-mix(in srgb, var(--red) 70%, var(--text-faint));
+        color: color-mix(in srgb, var(--danger) 70%, var(--text-faint));
       }
     }
   `,

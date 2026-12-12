@@ -121,7 +121,7 @@ const COLLAPSED = new Set<string>();
       padding: 2px 0;
       cursor: pointer;
       input {
-        accent-color: var(--yellow);
+        accent-color: var(--accent);
       }
       .lbl {
         flex: 1;

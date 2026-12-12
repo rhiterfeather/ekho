@@ -5,12 +5,12 @@ import { BrowserTabs } from '../browser/browser-tabs';
 import { DataStore } from '../core/data-store';
 import { ekho } from '../core/ekho';
 import { formatTime } from '../core/format-time';
-import { artUrl, tileColors } from '../core/media';
+import { artUrl, cssRgb, tileColors } from '../core/media';
 import { Reveal } from '../core/reveal';
 import { CratePlayer } from '../crates/crate-player';
 import { SoundboardNowPlaying } from '../soundboards/soundboard-now-playing';
 import type { DeckPlayer } from './music-deck';
-import { Aura, gradientSwatches, palette, type Rgb, type Swatch } from './aura';
+import { Aura, gradientSwatches, palette, type Swatch } from './aura';
 import { PlaylistPlayer } from './playlist-player';
 import { Volumes } from './volumes';
 
@@ -36,11 +36,6 @@ async function artColors(art: string): Promise<{ average: string; swatches: Swat
   for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += px[i + k];
   return { average: css(sum.map((s) => Math.round(s / (n * n)))), swatches: palette(px, 5) };
 }
-
-const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-/** The tile gradient's ground (styles.scss --bg-1) and icon color (.tile > .art), for tiles without an image. */
-const BG_1: Rgb = [0x1f, 0x1b, 0x16];
-const ICON: Rgb = [0xfb, 0xf1, 0xc7];
 
 /** The aura canvas's size in pixels: the 48px thumb at the screen's pixel density (as of startup). */
 const AURA = Math.round(48 * devicePixelRatio);
@@ -266,7 +261,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       text-align: left;
       cursor: pointer;
       &:hover {
-        color: var(--yellow);
+        color: var(--accent);
       }
     }
     .list {
@@ -276,7 +271,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       color: var(--text-dim);
       font-size: 12px;
       &:hover {
-        color: var(--yellow);
+        color: var(--accent);
       }
       .icon {
         margin-right: 4px;
@@ -327,11 +322,11 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
           height: 28px;
           margin: 0 2px; /* same center as the music mute button below */
           &.active {
-            color: var(--green);
+            color: var(--sound);
           }
         }
         .slider {
-          --fill: var(--green);
+          --fill: var(--sound);
         }
       }
     }
@@ -362,7 +357,8 @@ export class PlayerBar {
   /** The aura's colors: the image's, else the tile gradient's and its icon's. Null while an image is loading (or has none). */
   protected readonly swatches = computed(() => {
     const color = this.tileColor();
-    if (color) return gradientSwatches(hexRgb(color), BG_1, ICON);
+    // The tile gradient's color, its ground and its icon (.tile > .art).
+    if (color) return gradientSwatches(cssRgb(color), cssRgb('var(--bg-1)'), cssRgb('var(--text-bright)'));
     const fromArt = this.art()?.swatches;
     return fromArt?.length ? fromArt : null;
   });

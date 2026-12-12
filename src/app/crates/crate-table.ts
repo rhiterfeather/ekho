@@ -271,7 +271,7 @@ export interface ShownTrack {
       font-size: 16px;
       color: var(--text-faint);
       &.on {
-        color: var(--yellow);
+        color: var(--accent);
       }
     }
     td {
@@ -291,11 +291,11 @@ export interface ShownTrack {
         background: var(--bg-tray);
       }
       &.playing td {
-        background: color-mix(in srgb, var(--yellow) 9%, var(--bg-2));
+        background: color-mix(in srgb, var(--accent) 9%, var(--bg-2));
       }
       &.playing .title,
       &.playing .state {
-        color: var(--yellow);
+        color: var(--accent);
       }
       &.missing {
         cursor: not-allowed;

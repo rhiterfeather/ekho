@@ -1,0 +1,41 @@
+// Every color of the app (the theme). Imported by styles.scss. Components use these tokens, never color literals.
+// --bg-0, --bg-chrome and --text-dim are copied in electron/main.ts (COLORS: the main process paints the window frame).
+// Colors read from code (player bar aura: --bg-1, --text-bright, --tile-*) may be any CSS color.
+// Derived tokens (--line, --select-bg, --glow) are in styles.scss and follow these.
+
+:root {
+  --bg-0: #1f1b16; // backdrop
+  --bg-1: #1f1b16; // boxes set into a card or dialog (darker than it); the page's color, so not for surfaces on the page
+  --bg-chrome: #2b251d; // the window frame: sidebar, tab bar, player bar
+  --bg-tray: #342d23; // a step up from the frame and cards: sound tray, logo plate, card hover, menus, toasts
+  --bg-2: #2b251d; // cards / panels
+  --bg-3: #3f362a; // hover / inputs / buttons
+  --bg-4: #52462f; // hover on --bg-3 (buttons)
+  // Surfaces are set apart by their fill, not outlines; what floats over the page (menus, dialogs, dropdowns, toasts)
+  // by its shadow. Borders mark states only (selected, playing, focus, drop, error).
+  --border: #5e4f39;
+  --text-bright: #fbf1c7; // tile icons, slider thumbs
+  --text: #ebdbb2;
+  --text-dim: #d5c4a1;
+  --text-faint: #a89984;
+
+  --accent: #f8b11f; // primary accent: music playback, primary buttons, focus, glows
+  --sound: #b8bb26; // sounds (sound tray, soundboards) / connected
+  --warn: #fe8019; // notices that need attention, checked items in the library tree
+  --accent-alt: #d79921; // favorites, pending states (joining a voice channel), status text
+  --danger: #fb4934; // danger / missing
+  --select: #86c370; // selected items (aqua)
+
+  // Gradients of playlist, soundboard and crate tiles without an image, in order (core/media.ts tileColors); also the
+  // colors offered for category chips (themeTileColors).
+  --tile-1: #f8b11f; // golden yellow
+  --tile-2: #6fabc4; // blue
+  --tile-3: #fe8019; // orange (gruvbox's bright orange)
+  --tile-4: #86c370; // aqua
+  --tile-5: #fb4934; // red
+  --tile-6: #ebc97c; // butter
+  --tile-7: #327b69; // teal
+  --tile-8: #a2340f; // rust (darker and redder than gruvbox's faded orange, to stay apart from the orange)
+  --tile-9: #b8bb26; // green
+  --tile-10: #ad507d; // plum (gruvbox's faded purple #8f3f71, lightened to read on dark and nudged redder)
+}

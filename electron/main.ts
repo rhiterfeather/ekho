@@ -16,7 +16,7 @@ import { registerUpdater } from './updater.ts';
 const env = process.env;
 const smoke = env['EKHO_SMOKE'] === '1';
 
-// Copies of renderer tokens (src/styles.scss), which don't reach the main process: change both together.
+// Copies of renderer tokens (src/themes.scss), which don't reach the main process: change both together.
 const COLORS = {
   backdrop: '#1f1b16', // --bg-0
   frame: '#2b251d', // --bg-chrome

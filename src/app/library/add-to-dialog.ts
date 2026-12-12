@@ -107,7 +107,7 @@ export interface AddToDialogData {
         background: var(--bg-3);
       }
       .icon {
-        color: var(--yellow);
+        color: var(--accent);
       }
       .name {
         flex: 1;

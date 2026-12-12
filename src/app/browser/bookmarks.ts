@@ -166,7 +166,7 @@ import { BrowserTabs } from './browser-tabs';
       min-width: 0;
       height: 22px;
       padding: 0 6px;
-      border: 1px solid var(--yellow);
+      border: 1px solid var(--accent);
       border-radius: 5px;
       background: var(--bg-0);
       color: var(--text);
@@ -190,7 +190,7 @@ import { BrowserTabs } from './browser-tabs';
       }
       &:hover:not(:disabled) {
         background: var(--bg-3);
-        color: var(--yellow);
+        color: var(--accent);
       }
       &:disabled {
         opacity: 0.35;

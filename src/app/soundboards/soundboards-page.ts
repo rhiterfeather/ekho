@@ -54,14 +54,14 @@ import { SoundboardPlayer } from './soundboard-player';
     </div>
   `,
   styles: `
-    /* Sounds are green app-wide (pads, sound tray); several can play at once, so a live board glows green
-       instead of taking the yellow "current" state crates and playlists use. */
+    /* Sounds use --sound app-wide (pads, sound tray); several can play at once, so a live board glows in it
+       instead of taking the accent "current" state crates and playlists use. */
     .board.live {
-      border-color: var(--green);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--green) 45%, transparent);
+      border-color: var(--sound);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--sound) 45%, transparent);
     }
     .board .now {
-      color: var(--green);
+      color: var(--sound);
     }
   `,
 })

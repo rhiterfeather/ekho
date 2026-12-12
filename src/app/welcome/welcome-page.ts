@@ -42,7 +42,7 @@ import { SettingsStore } from '../core/settings-store';
       font-weight: 700;
       letter-spacing: 0.45em;
       padding-left: 0.45em;
-      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--yellow) 40%, transparent));
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 40%, transparent));
     }
     p {
       color: var(--text-dim);
@@ -52,7 +52,7 @@ import { SettingsStore } from '../core/settings-store';
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      color: var(--red);
+      color: var(--danger);
       text-align: left;
       user-select: text;
     }

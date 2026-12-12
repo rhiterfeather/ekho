@@ -65,7 +65,7 @@ import { CratePlayer } from './crate-player';
       }
     }
     .pin-ic {
-      color: var(--yellow);
+      color: var(--accent);
       font-size: 18px;
     }
     .pin {
@@ -75,7 +75,7 @@ import { CratePlayer } from './crate-player';
       max-width: 240px;
       height: 28px;
       padding: 0 4px 0 12px;
-      border: 1px solid transparent; // yellow while playing
+      border: 1px solid transparent; // accent while playing
       border-radius: 14px;
       background: var(--bg-3);
       font-size: 12.5px;
@@ -85,10 +85,10 @@ import { CratePlayer } from './crate-player';
         background: var(--bg-4);
       }
       &.playing {
-        border-color: var(--yellow);
-        background: color-mix(in srgb, var(--yellow) 12%, var(--bg-3));
-        color: var(--yellow);
-        box-shadow: 0 0 8px color-mix(in srgb, var(--yellow) 30%, transparent);
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 12%, var(--bg-3));
+        color: var(--accent);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
       }
       &.missing {
         opacity: 0.5;
@@ -115,7 +115,7 @@ import { CratePlayer } from './crate-player';
         }
         &:hover {
           background: var(--bg-3);
-          color: var(--red);
+          color: var(--danger);
         }
       }
     }

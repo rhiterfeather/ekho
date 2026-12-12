@@ -221,8 +221,8 @@ const VIEWS = new Map<string, View>();
       margin-bottom: 14px;
     }
     .btn.on {
-      border-color: var(--yellow);
-      color: var(--yellow);
+      border-color: var(--accent);
+      color: var(--accent);
     }
     .btn.small {
       height: 24px;

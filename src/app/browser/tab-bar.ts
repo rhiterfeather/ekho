@@ -4,7 +4,7 @@ import { Reorder } from '../core/reorder';
 import { BrowserTabs } from './browser-tabs';
 
 // The 40px row above the content; it is the window's drag region. The 140px right padding keeps tabs
-// clear of the native window buttons (titleBarOverlay). The active tab is the page's color, outlined in aqua, and runs into it.
+// clear of the native window buttons (titleBarOverlay). The active tab is the page's color, outlined in the select color, and runs into it.
 @Component({
   selector: 'ekho-tab-bar',
   imports: [KeyClick, Reorder],
@@ -21,8 +21,8 @@ import { BrowserTabs } from './browser-tabs';
       <svg aria-hidden="true" class="logo" viewBox="0 0 648 648">
         <defs>
           <linearGradient id="ekho-logo" gradientUnits="userSpaceOnUse" x1="0" y1="648" x2="648" y2="0">
-            <stop offset="0" style="stop-color: var(--yellow)" />
-            <stop offset="0.5" style="stop-color: var(--green)" />
+            <stop offset="0" style="stop-color: var(--accent)" />
+            <stop offset="0.5" style="stop-color: var(--sound)" />
             <stop offset="1" style="stop-color: var(--select)" />
           </linearGradient>
         </defs>
@@ -88,10 +88,10 @@ import { BrowserTabs } from './browser-tabs';
     $gap: 3px;
     $tab-gap: $gap;
     $add-gap: 2px; // before the + button
-    // A foot's curve, outlined in aqua that fades down it. Gradients can't fade along a curve, so the foot is cut into $n
+    // A foot's curve, outlined in the select color that fades down it. Gradients can't fade along a curve, so the foot is cut into $n
     // slices, each the same arc (its center kept at the foot's corner) in a slightly fainter tint. $x: 0 left, 100% right.
     $n: 5;
-    $tail: 12%; // aqua at the foot of the side lines, where the arc starts fading from
+    $tail: 12%; // select color at the foot of the side lines, where the arc starts fading from
     @function foot($x) {
       $layers: ();
       @for $i from 0 to $n {
@@ -221,7 +221,7 @@ import { BrowserTabs } from './browser-tabs';
         padding: 0 5px 1px 9px;
         border: 1px solid transparent;
         border-bottom: 0;
-        // Aqua outline (the border area) on the top and sides: 60% at the top, fading to $tail by the curved feet, which
+        // Select-colored outline (the border area) on the top and sides: 60% at the top, fading to $tail by the curved feet, which
         // carry it on, fading out down to the page.
         background:
           linear-gradient(var(--bg-0), var(--bg-0)) padding-box,
@@ -291,7 +291,7 @@ import { BrowserTabs } from './browser-tabs';
       height: 14px;
       margin: 1px;
       border: 2px solid var(--bg-3);
-      border-top-color: var(--yellow);
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -320,8 +320,8 @@ import { BrowserTabs } from './browser-tabs';
         background: var(--bg-3);
       }
       &.muted {
-        color: var(--red);
-        background: color-mix(in srgb, var(--red) 16%, transparent);
+        color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 16%, transparent);
       }
     }
     .add {
@@ -340,7 +340,7 @@ import { BrowserTabs } from './browser-tabs';
       cursor: pointer;
       &:hover {
         background: var(--bg-3);
-        color: var(--yellow);
+        color: var(--accent);
       }
     }
   `,

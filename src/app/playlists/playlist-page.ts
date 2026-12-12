@@ -95,7 +95,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
                 </span>
                 <span class="title" [title]="e.path">{{ name(e.path) }}</span>
                 @if (library.isMissing(e.path)) {
-                  <span class="chip" style="--c: var(--red)">missing</span>
+                  <span class="chip" style="--c: var(--danger)">missing</span>
                 }
                 @if (seconds(e.path); as s) {
                   <span class="time mono">{{ fmt(s) }}</span>
@@ -148,17 +148,17 @@ import { PlaylistPlayer } from '../player/playlist-player';
       gap: 12px;
       height: 42px;
       padding: 0 8px 0 4px;
-      border: 1px solid transparent; // yellow while playing
+      border: 1px solid transparent; // accent while playing
       border-radius: 8px;
       background: var(--bg-2);
       &:hover {
         background: var(--bg-tray);
       }
       &.playing {
-        border-color: color-mix(in srgb, var(--yellow) 55%, transparent);
-        background: color-mix(in srgb, var(--yellow) 10%, var(--bg-2));
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--bg-2));
         .title {
-          color: var(--yellow);
+          color: var(--accent);
         }
       }
       &.missing .title {
@@ -178,7 +178,7 @@ import { PlaylistPlayer } from '../player/playlist-player';
       font-size: 12.5px;
     }
     .eq {
-      color: var(--yellow);
+      color: var(--accent);
       font-size: 16px;
     }
     .title {

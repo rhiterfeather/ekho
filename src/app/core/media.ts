@@ -21,22 +21,39 @@ export function repoint(a: HTMLAudioElement, path: string): void {
 /** URL of a tile image (Collection.art, a fixed-shape file name in <library>/.ekho/art). */
 export const artUrl = (art: string): string => 'ekho-media://art/' + art;
 
-/** Gruvbox-based palette for category chips (any CSS color is allowed, these are the defaults to offer). */
-export const CHIP_COLORS: readonly string[] = [
-  '#f8b11f', // golden yellow
-  '#6fabc4', // blue
-  '#fe8019', // orange (gruvbox's bright orange)
-  '#86c370', // aqua
-  '#fb4934', // red
-  '#ebc97c', // butter
-  '#327b69', // teal
-  '#a2340f', // rust (darker and redder than gruvbox's faded orange, to stay apart from the orange)
-  '#b8bb26', // green
-  '#ad507d', // plum (gruvbox's faded purple #8f3f71, lightened to read on dark and nudged redder)
-];
+/** How many --tile-* colors themes.scss has. */
+const TILE_COLORS = 10;
 
-/** Gradient color per collection tile, null for tiles with art: the palette in order as if tiles with art weren't there. */
+/** A CSS color (var() included) as RGB, as the page paints it. */
+export function cssRgb(color: string): [number, number, number] {
+  const probe = document.createElement('i');
+  probe.style.color = color;
+  document.body.append(probe);
+  const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = getComputedStyle(probe).color;
+  probe.remove();
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b];
+}
+
+/** The tile colors (themes.scss --tile-*) as hex: the colors offered for category chips, which store the hex. */
+export function themeTileColors(): string[] {
+  return Array.from(
+    { length: TILE_COLORS },
+    (_, i) =>
+      '#' +
+      cssRgb(`var(--tile-${i + 1})`)
+        .map((v) => v.toString(16).padStart(2, '0'))
+        .join(''),
+  );
+}
+
+/**
+ * Gradient color per collection tile, null for tiles with art: the tile colors (`var(--tile-<n>)`) in order as if tiles
+ * with art weren't there.
+ */
 export function tileColors(items: readonly Collection[]): (string | null)[] {
   let n = 0;
-  return items.map((c) => (c.art ? null : CHIP_COLORS[n++ % CHIP_COLORS.length]));
+  return items.map((c) => (c.art ? null : `var(--tile-${(n++ % TILE_COLORS) + 1})`));
 }

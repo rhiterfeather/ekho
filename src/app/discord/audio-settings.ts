@@ -155,7 +155,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
       font-weight: 400;
     }
     .status {
-      color: var(--gold);
+      color: var(--accent-alt);
       font-size: 12px;
     }
     .vol {
@@ -184,7 +184,7 @@ import { AudioDevicesService, InputVolume } from './audio-devices';
       }
     }
     .error {
-      color: var(--red);
+      color: var(--danger);
     }
     .warn {
       margin-bottom: 10px;

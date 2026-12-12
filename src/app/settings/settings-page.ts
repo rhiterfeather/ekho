@@ -98,7 +98,7 @@ import { DiscordSettings } from '../discord/discord-settings';
     }
     .error {
       margin-top: 10px;
-      color: var(--red);
+      color: var(--danger);
     }
     .note {
       flex: 1;
@@ -115,7 +115,7 @@ import { DiscordSettings } from '../discord/discord-settings';
       color: var(--text-faint);
       font-size: 12.5px;
       a {
-        color: var(--yellow);
+        color: var(--accent);
         &:hover {
           text-decoration: underline;
         }

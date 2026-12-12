@@ -171,13 +171,13 @@ import { SoundboardPlayer } from './soundboard-player';
     }
   `,
   styles: `
-    /* Sounds are green (cards, player bar chips and volume): primary buttons, sliders and active toggles here follow. */
+    /* Sounds use --sound (cards, player bar chips and volume): primary buttons, sliders and active toggles here follow. */
     :host {
-      --fill: var(--green);
+      --fill: var(--sound);
     }
     .btn.on {
-      border-color: var(--green);
-      color: var(--green);
+      border-color: var(--sound);
+      color: var(--sound);
     }
     .grid {
       display: grid;
@@ -201,10 +201,10 @@ import { SoundboardPlayer } from './soundboard-player';
         background: var(--bg-tray);
       }
       &.playing {
-        border-color: var(--green);
+        border-color: var(--sound);
         box-shadow:
-          0 0 14px color-mix(in srgb, var(--green) 45%, transparent),
-          inset 0 0 18px color-mix(in srgb, var(--green) 10%, transparent);
+          0 0 14px color-mix(in srgb, var(--sound) 45%, transparent),
+          inset 0 0 18px color-mix(in srgb, var(--sound) 10%, transparent);
       }
       &.missing {
         opacity: 0.5;
@@ -221,7 +221,7 @@ import { SoundboardPlayer } from './soundboard-player';
       color: var(--text-faint);
     }
     .playing .state {
-      color: var(--green);
+      color: var(--sound);
     }
     .title {
       flex: 1;
@@ -232,8 +232,8 @@ import { SoundboardPlayer } from './soundboard-player';
       white-space: nowrap;
     }
     .badge.miss {
-      background: color-mix(in srgb, var(--red) 22%, transparent);
-      color: var(--red);
+      background: color-mix(in srgb, var(--danger) 22%, transparent);
+      color: var(--danger);
     }
     .controls {
       display: flex;
@@ -255,8 +255,8 @@ import { SoundboardPlayer } from './soundboard-player';
       left: 0;
       bottom: 0;
       height: 3px;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+      background: var(--sound);
+      box-shadow: 0 0 8px var(--sound);
       transition: width 0.1s linear;
     }
   `,

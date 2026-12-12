@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import type { Category, CategoryType } from '../../../shared/data';
 import { DataStore } from '../core/data-store';
 import { DialogService } from '../core/dialogs';
-import { CHIP_COLORS } from '../core/media';
+import { themeTileColors } from '../core/media';
 import { plural } from '../core/plural';
 import { sameList } from '../core/same-list';
 import { valuesOf } from '../crates/crate-filter';
@@ -271,13 +271,14 @@ export class CategoriesPage {
   readonly crate = input<string>();
 
   protected readonly types = TYPES;
-  protected readonly colors = CHIP_COLORS;
+  /** The colors offered: the tile colors (themes.scss). */
+  protected readonly colors = themeTileColors();
   protected readonly categories = computed(() => this.store.data().categories);
   protected readonly newName = signal('');
   protected readonly newType = signal<CategoryType>('select');
   private readonly usedColors = computed(() => this.categories().map((c) => c.color), { equal: sameList });
   /** Picking a swatch overrides the default until the used colors change (e.g. after Create). */
-  protected readonly newColor = linkedSignal(() => nextColor(this.usedColors(), CHIP_COLORS));
+  protected readonly newColor = linkedSignal(() => nextColor(this.usedColors(), this.colors));
 
   constructor() {
     // Options are stored sorted; this catches libraries saved before that.
