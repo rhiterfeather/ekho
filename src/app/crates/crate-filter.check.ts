@@ -39,9 +39,13 @@ assert.deepEqual(f('drizzle'), []);
 assert.deepEqual(f('oor cre'), ['Door Creak']);
 assert.deepEqual(f('  '), names(items));
 assert.ok(!matchesSearch(items[3], 'x'));
-// underscores count as spaces, both ways
+// underscores and dashes count as spaces, both ways
 assert.ok(has('Fantasy_City', 'fantasy city') && has('Fantasy_City', 'fantasy_city') && has('Fantasy City', 'fantasy_city'));
 assert.ok(!has('Fantasy_City', 'fantasy town'));
+assert.ok(has('Fantasy-City', 'fantasy city') && has('Fantasy City', 'fantasy-city') && has('Fantasy_City', 'fantasy-city'));
+assert.ok(has('Fantasy - City', 'fantasy city') && has('Fantasy – City', 'fantasy city'));
+// only separators typed so far: everything still matches
+assert.ok(has('Rain', '-') && has('Rain', ' _ - ') && !has('Rain', '-x'));
 // OR within a category
 assert.deepEqual(f('', { mood: ['Calm', 'Epic'] }), ['Rain', 'Drums']);
 // AND across categories
@@ -104,4 +108,5 @@ console.log('crate-filter ok');
 assert.deepEqual(activeValues(['a', EMPTY]), ['a', EMPTY]);
 assert.deepEqual(activeValues('  rain '), ['rain']);
 assert.deepEqual(activeValues('   '), []);
+assert.deepEqual(activeValues(' -_ '), []);
 assert.deepEqual(activeValues(undefined), []);

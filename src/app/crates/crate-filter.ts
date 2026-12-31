@@ -23,20 +23,22 @@ export function valuesOf(v: CategoryValue | undefined): string[] {
   return (Array.isArray(v) ? v : v === undefined ? [] : [v]).filter((s) => s.trim() !== '');
 }
 
+/** Lowercase, with each run of spaces, underscores and dashes as one space. */
+const normalize = (s: string) => s.toLowerCase().replace(/[\s_\-–—]+/g, ' ');
+
+/** Nothing but spaces, underscores and dashes: not searched for yet. */
+const isBlank = (s: string) => !normalize(s).trim();
+
+/** Case-insensitive substring match on the normalized text ("fantasy city" finds Fantasy_City and Fantasy - City, and vice versa). */
+export const has = (hay: string, needle: string) => isBlank(needle) || normalize(hay).includes(normalize(needle));
+
 /** What a filter is set to: its selected values, or the typed text (if not blank). */
 export function activeValues(f: string[] | string | undefined): string[] {
-  return Array.isArray(f) ? f : f?.trim() ? [f.trim()] : [];
+  return Array.isArray(f) ? f : f && !isBlank(f) ? [f.trim()] : [];
 }
 
-/** Case-insensitive substring match; underscores count as spaces ("fantasy city" finds Fantasy_City, and vice versa). */
-export const has = (hay: string, needle: string) => {
-  const n = (s: string) => s.toLowerCase().replaceAll('_', ' ');
-  return n(hay).includes(n(needle));
-};
-
 export function matchesSearch(item: Item, query: string): boolean {
-  const q = query.trim();
-  return !q || has(item.name, q); // names only; everything else is a filter
+  return has(item.name, query.trim()); // names only; everything else is a filter
 }
 
 /** OR within a category, AND across categories. Empty selections are ignored. */
@@ -44,7 +46,7 @@ function matchesFilters(item: Item, categories: readonly Category[], filters: Fi
   return categories.every((c) => {
     const f = filters[c.id];
     const vals = valuesOf(item.values[c.id]);
-    if (c.type === 'text') return typeof f !== 'string' || !f.trim() || vals.some((s) => has(s, f.trim()));
+    if (c.type === 'text') return typeof f !== 'string' || isBlank(f) || vals.some((s) => has(s, f.trim()));
     if (!Array.isArray(f) || !f.length) return true;
     return f.some((x) => (x === EMPTY ? vals.length === 0 : vals.includes(x)));
   });
